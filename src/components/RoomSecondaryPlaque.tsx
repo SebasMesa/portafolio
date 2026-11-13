@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
+import { emitAcousticPulse } from '../audio/audioBridge.ts';
 import type { PavilionLayout, RoomId } from '../scene/galleryLayout.ts';
 import { useI18n } from '../i18n/i18nContext.ts';
 import { preloadProjectDossier } from './projectDossierLoader.ts';
@@ -155,6 +156,7 @@ export default function RoomSecondaryPlaque({
                       : secondaryStyles['bayChip']
                   }
                   onClick={() => {
+                    emitAcousticPulse('bay');
                     onSelectRoom('II', bay.slug);
                   }}
                 >

@@ -50,6 +50,14 @@ export function DebugHud() {
         <span data-testid="hud-dpr">{telemetry.dpr}</span>
       </div>
       <div className={styles['row']}>
+        <span className={styles['label']}>GEOMETRIES</span>
+        <span data-testid="hud-geometries">{telemetry.geometries}</span>
+      </div>
+      <div className={styles['row']}>
+        <span className={styles['label']}>TEXTURES</span>
+        <span data-testid="hud-textures">{telemetry.textures}</span>
+      </div>
+      <div className={styles['row']}>
         <span className={styles['label']}>REDUCED</span>
         <span data-testid="hud-reduced">{quality.reducedMotion ? 'yes' : 'no'}</span>
       </div>

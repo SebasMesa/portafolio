@@ -14,7 +14,12 @@ export const ES_DICTIONARY: Dictionary = {
     languageSwitchLabel: 'Selector de idioma', // COPY-GEN
     languageChangedTo: 'Idioma cambiado a español', // COPY-GEN
     audioToggle: 'Acústica del recinto', // COPY-GEN
-    audioDisabledNote: 'En silencio por defecto', // COPY-GEN
+    audioActiveState: 'Activa', // COPY-GEN
+    audioMutedState: 'En silencio', // COPY-GEN
+    audioReducedNote: 'Desactivada por movimiento reducido', // COPY-GEN
+    audioEnabledAnnouncement: 'Acústica generativa del recinto activada', // COPY-GEN
+    audioMutedAnnouncement: 'Acústica del recinto silenciada', // COPY-GEN
+    audioReducedAnnouncement: 'Acústica desactivada por preferencia de movimiento reducido', // COPY-GEN
   },
   rooms: {
     I: {

@@ -18,11 +18,12 @@
 
 | Activo / Chunk | Presupuesto máximo (gzip) | Notas de control |
 | :--- | :---: | :--- |
-| **Entrada inicial crítica** (`index.html` + CSS base + `main/App` React sin 3D ni audio) | **≤ 75 KB** | React 19 + Router/hash + I18n + Zod mínimo + Poster CSS |
-| **Chunk motor 3D diferido** `vendor-r3f` (`three` + `@react-three/fiber` + shaders) | **≤ 260 KB** *(ratificado en Fase 2; ~247 KB medidos)* | Se carga de forma diferida tras el primer paint (`LCP < 300 ms`), manteniendo la entrada inicial crítica en `≤ 75 KB` y `60 FPS` reales en WebGL2 + GLSL 300 ES |
-| **Chunk coreografía scroll** (`gsap` + `ScrollTrigger` + `lenis`) | **≤ 45 KB** | Importación modular de `ScrollTrigger` únicamente (sin plugins GSAP ociosos) |
-| **Fuentes WOFF2 autoalojadas** *(críticas de primer vistazo)* | **≤ 120 KB** *(4 archivos)* | `MaziusDisplay-Regular` (~20,5 KB), `MaziusDisplay-Extraitalic` (~19,5 KB), `PlusJakartaSans` (~27,3 KB), `JetBrainsMono` (~40,4 KB) |
-| **Audio runtime** | **0 KB de media** | 100 % procedural en `AcousticsEngine.ts` (chunk diferido cargado únicamente al activar sonido) |
+| **Entrada inicial crítica** (`index.html` + CSS base + `main/App` + `vendor-react`) | **≤ 85 KB** *(ratificado en Fase 4; `80.48 KiB` reales medidos)* | React 19 + ReactDOM + Scheduler + Hash + I18n + `audioBridge` + Poster CSS, manteniendo el código propio inicial (`index-*.js`) en **`≤ 12 KB`** gzip (`10.73 KiB` medidos) |
+| **Chunk motor 3D diferido** (`vendor-r3f` + `vendor-three` + `PavilionScene`) | **≤ 260 KB** *(ratificado en Fase 2; `246.71 KiB` reales medidos)* | Cargado de forma diferida tras el primer paint (`LCP ~376 ms` medidos en frío), sin `<link rel="modulepreload">` bloqueante en `<head>` |
+| **Chunk coreografía scroll** (`gsap` + `ScrollTrigger` + `lenis`) | **≤ 45 KB** *(`41.62 KiB` medidos)* | Importación modular de `ScrollTrigger` únicamente (sin plugins GSAP ociosos) |
+| **Ficha editorial bajo demanda** (`ProjectDossier` + `Zod`) | **≤ 35 KB** *(`29.67 KiB` medidos)* | Cargada dinámicamente al entrar a Estancia II o navegar a `#obra/<slug>`, sin impacto en el arranque |
+| **Fuentes WOFF2 autoalojadas** *(críticas de primer vistazo)* | **≤ 120 KB** *(4 archivos WOFF2)* | `MaziusDisplay-Regular` (20.03 KiB), `MaziusDisplay-Extraitalic` (19.08 KiB), `PlusJakartaSans` (26.73 KiB), `JetBrainsMono` (39.49 KiB) |
+| **Audio runtime** | **0 KB de media** *(`2.20 KiB` chunk procedural diferido)* | 100 % procedural en `AcousticsEngine.ts` (cargado solo al activar audio por gesto del visitante) |
 
 ---
 

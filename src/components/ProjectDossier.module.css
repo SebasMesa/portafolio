@@ -321,8 +321,8 @@
 }
 
 .externalPrimary:hover {
-  background-color: var(--color-glaze-mid);
-  border-color: var(--color-glaze-mid);
+  background-color: var(--color-ink);
+  border-color: var(--color-ink);
 }
 
 .externalPrimary:focus-visible {

@@ -42,6 +42,12 @@ describe('projects Zod schema & factual catalog curation', () => {
       hasStack: true,
       hasLinks: false,
     });
+
+    const campusPlaque = BAY_MEDIA_CATALOG['campus']?.plaque;
+    expect(campusPlaque?.kicker.es).toContain('ESTANCIA II');
+    expect(campusPlaque?.kicker.en).toContain('ROOM II');
+    expect(campusPlaque?.noteLine.es).toContain('#obra/campus');
+    expect(campusPlaque?.noteLine.en).toContain('#obra/campus');
   });
 
   it('validates Bonco S.A.S with minimal profile + explicit WebP dimensions and omits unverified architecture sections', () => {

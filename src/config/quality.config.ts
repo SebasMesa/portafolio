@@ -25,6 +25,8 @@ export interface TelemetryStats {
   readonly drawCalls: number;
   readonly triangles: number;
   readonly dpr: number;
+  readonly geometries: number;
+  readonly textures: number;
 }
 
 interface NavigatorWithHardwareHints extends Navigator {
@@ -123,6 +125,8 @@ let currentTelemetry: TelemetryStats = {
   drawCalls: 0,
   triangles: 0,
   dpr: 1,
+  geometries: 0,
+  textures: 0,
 };
 
 const qualityListeners = new Set<() => void>();
@@ -219,6 +223,8 @@ export function recordRenderStats(
   drawCalls: number,
   triangles: number,
   dpr: number,
+  geometries: number,
+  textures: number,
 ): void {
   if (warmupFrames < WARMUP_FRAMES) {
     warmupFrames += 1;
@@ -239,6 +245,8 @@ export function recordRenderStats(
       drawCalls,
       triangles,
       dpr: Number(dpr.toFixed(2)),
+      geometries,
+      textures,
     };
     lastHudPublishAtMs = nowMs;
     emitTelemetry();

@@ -1,7 +1,8 @@
-import { useEffect, useMemo } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import * as THREE from 'three';
 import { useFrame, useThree } from '@react-three/fiber';
 import type { PaletteDefinition } from '../../config/theme.config.ts';
+import type { Locale } from '../../i18n/types.ts';
 import { BAY_MEDIA_CATALOG, type BayArchitecturalPlaqueSpec } from '../bayMediaCatalog.ts';
 import {
   resolveScrollStateFromProgress,
@@ -13,6 +14,7 @@ import { getScrollFrameState } from '../../scroll/scrollStore.ts';
 interface BayArtworkPlatesProps {
   readonly layout: PavilionLayout;
   readonly palette: PaletteDefinition;
+  readonly locale: Locale;
 }
 
 const BAY_ARTWORK_VERT = `
@@ -71,6 +73,7 @@ function drawArchitecturalPlaqueCanvas(
   canvas: HTMLCanvasElement,
   spec: BayArchitecturalPlaqueSpec,
   palette: PaletteDefinition,
+  locale: Locale,
 ): void {
   const ctx = canvas.getContext('2d');
   if (!ctx) return;
@@ -100,7 +103,7 @@ function drawArchitecturalPlaqueCanvas(
   // Epigrafe superior
   ctx.fillStyle = tokens.accentText;
   ctx.font = '500 26px "JetBrains Mono", monospace';
-  ctx.fillText(spec.kicker, leftX, 134);
+  ctx.fillText(spec.kicker[locale], leftX, 134);
 
   // Titulo monumental
   ctx.fillStyle = tokens.ink;
@@ -114,7 +117,7 @@ function drawArchitecturalPlaqueCanvas(
   // Subtitulo de categoria
   ctx.fillStyle = tokens.ink;
   ctx.font = '500 34px "Plus Jakarta Sans", system-ui, sans-serif';
-  ctx.fillText(spec.subline, leftX, 404);
+  ctx.fillText(spec.subline[locale], leftX, 404);
 
   // Bloques modulares del monorepo (distribuidos en banda superior visible sobre el zocalo)
   ctx.fillStyle = tokens.stoneElevated;
@@ -152,7 +155,7 @@ function drawArchitecturalPlaqueCanvas(
 
   ctx.fillStyle = tokens.inkMuted;
   ctx.font = '400 24px "Plus Jakarta Sans", system-ui, sans-serif';
-  ctx.fillText('Expediente técnico · #obra/campus', leftX, 754);
+  ctx.fillText(spec.noteLine[locale], leftX, 754);
 }
 
 interface PlateMaterialHandle {
@@ -205,6 +208,46 @@ interface BayPlateMountProps {
   readonly maxAnisotropy: number;
 }
 
+interface ArchitecturalPlaqueHandle {
+  readonly material: THREE.ShaderMaterial;
+  readonly geometry: THREE.PlaneGeometry;
+  readonly setDuskFactor: (value: number) => void;
+  readonly redraw: (spec: BayArchitecturalPlaqueSpec, palette: PaletteDefinition, locale: Locale) => void;
+  readonly dispose: () => void;
+}
+
+function createArchitecturalPlaqueHandle(
+  bay: ProjectBayLayout,
+  palette: PaletteDefinition,
+  maxAnisotropy: number,
+): ArchitecturalPlaqueHandle {
+  const cvs = document.createElement('canvas');
+  cvs.width = 1440;
+  cvs.height = 1040;
+
+  const tex = new THREE.CanvasTexture(cvs);
+  tex.colorSpace = THREE.SRGBColorSpace;
+  tex.anisotropy = maxAnisotropy;
+
+  const matHandle = createArtworkMaterial(palette, tex, 1, 0.28);
+  const geom = new THREE.PlaneGeometry(bay.width - 0.54, bay.height - 0.48);
+
+  return {
+    material: matHandle.material,
+    geometry: geom,
+    setDuskFactor: matHandle.setDuskFactor,
+    redraw: (spec, activePalette, locale) => {
+      drawArchitecturalPlaqueCanvas(cvs, spec, activePalette, locale);
+      tex.needsUpdate = true;
+    },
+    dispose: () => {
+      tex.dispose();
+      matHandle.material.dispose();
+      geom.dispose();
+    },
+  };
+}
+
 function BayImagePlate({
   bay,
   layout,
@@ -218,6 +261,9 @@ function BayImagePlate({
   readonly imageWidth: number;
   readonly imageHeight: number;
 }) {
+  const [loadedSrc, setLoadedSrc] = useState<string | null>(null);
+  const textureReady = loadedSrc === imageSrc;
+
   const { handle, fallbackTex, geometry } = useMemo(() => {
     const aspect = imageWidth / Math.max(imageHeight, 1);
     const maxW = Math.min(bay.width - 0.34, 2.2);
@@ -265,6 +311,7 @@ function BayImagePlate({
         texture.needsUpdate = true;
         loadedTexture = texture;
         handle.setLoadedTexture(texture);
+        setLoadedSrc(imageSrc);
       },
       undefined,
       () => {
@@ -286,6 +333,7 @@ function BayImagePlate({
   return (
     <mesh
       name={`artwork-plate-${bay.slug}`}
+      visible={textureReady}
       position={[bay.centerX, yOffset, bay.panelZ + 0.018]}
       geometry={geometry}
       material={handle.material}
@@ -298,25 +346,16 @@ function BayArchitecturalPlaquePlate({
   layout,
   plaqueSpec,
   palette,
+  locale,
   maxAnisotropy,
 }: BayPlateMountProps & {
   readonly plaqueSpec: BayArchitecturalPlaqueSpec;
+  readonly locale: Locale;
 }) {
-  const { canvas, texture, handle, geometry } = useMemo(() => {
-    const cvs = document.createElement('canvas');
-    cvs.width = 1440;
-    cvs.height = 1040;
-    drawArchitecturalPlaqueCanvas(cvs, plaqueSpec, palette);
-
-    const tex = new THREE.CanvasTexture(cvs);
-    tex.colorSpace = THREE.SRGBColorSpace;
-    tex.anisotropy = maxAnisotropy;
-    tex.needsUpdate = true;
-
-    const matHandle = createArtworkMaterial(palette, tex, 1, 0.28);
-    const geom = new THREE.PlaneGeometry(bay.width - 0.54, bay.height - 0.48);
-    return { canvas: cvs, texture: tex, handle: matHandle, geometry: geom };
-  }, [bay.height, bay.width, maxAnisotropy, palette, plaqueSpec]);
+  const plaqueHandle = useMemo(
+    () => createArchitecturalPlaqueHandle(bay, palette, maxAnisotropy),
+    [bay, maxAnisotropy, palette],
+  );
 
   useFrame(() => {
     const scroll = getScrollFrameState();
@@ -325,24 +364,28 @@ function BayArchitecturalPlaquePlate({
       scroll.progress,
       palette.shader.sunElevationDeg,
     );
-    handle.setDuskFactor(duskFactor);
+    plaqueHandle.setDuskFactor(duskFactor);
   });
 
   useEffect(() => {
     let active = true;
+    plaqueHandle.redraw(plaqueSpec, palette, locale);
+
     void document.fonts.ready.then(() => {
       if (!active) return;
-      drawArchitecturalPlaqueCanvas(canvas, plaqueSpec, palette);
-      texture.needsUpdate = true;
+      plaqueHandle.redraw(plaqueSpec, palette, locale);
     });
 
     return () => {
       active = false;
-      texture.dispose();
-      handle.material.dispose();
-      geometry.dispose();
     };
-  }, [canvas, geometry, handle, palette, plaqueSpec, texture]);
+  }, [locale, palette, plaqueHandle, plaqueSpec]);
+
+  useEffect(() => {
+    return () => {
+      plaqueHandle.dispose();
+    };
+  }, [plaqueHandle]);
 
   const yOffset = bay.featured ? bay.height * 0.5 + 0.14 : bay.height * 0.5 + 0.18;
 
@@ -350,8 +393,8 @@ function BayArchitecturalPlaquePlate({
     <mesh
       name={`plaque-plate-${bay.slug}`}
       position={[bay.centerX, yOffset, bay.panelZ + 0.018]}
-      geometry={geometry}
-      material={handle.material}
+      geometry={plaqueHandle.geometry}
+      material={plaqueHandle.material}
     />
   );
 }
@@ -360,7 +403,7 @@ function BayArchitecturalPlaquePlate({
  * Monta dentro de los vanos de Estancia II las capturas reales optimizadas (Bonco)
  * y las placas arquitectonicas caladas (Campus mientras llega su captura final).
  */
-export function BayArtworkPlates({ layout, palette }: BayArtworkPlatesProps) {
+export function BayArtworkPlates({ layout, palette, locale }: BayArtworkPlatesProps) {
   const { gl } = useThree();
   const maxAnisotropy = Math.min(gl.capabilities.getMaxAnisotropy(), 4);
 
@@ -393,6 +436,7 @@ export function BayArtworkPlates({ layout, palette }: BayArtworkPlatesProps) {
               layout={layout}
               plaqueSpec={media.plaque}
               palette={palette}
+              locale={locale}
               maxAnisotropy={maxAnisotropy}
             />
           );

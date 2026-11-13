@@ -140,7 +140,7 @@
   outline-offset: -2px;
 }
 
-.audioSlot {
+.audioButton {
   display: inline-flex;
   align-items: center;
   gap: 0.42rem;
@@ -148,10 +148,45 @@
   background-color: var(--color-stone);
   border: 1px solid var(--color-mortar);
   border-radius: var(--radius-plaque);
-  color: var(--color-ink-muted);
+  color: var(--color-ink);
   font-family: var(--font-mono);
   font-size: 0.75rem;
+  cursor: pointer;
+  transition: background-color 180ms ease, color 180ms ease, border-color 180ms ease;
+}
+
+.audioButton:hover {
+  background-color: var(--color-ink);
+  border-color: var(--color-ink);
+  color: var(--color-stone);
+}
+
+.audioButtonActive {
+  background-color: var(--color-glaze-deep);
+  border-color: var(--color-glaze-deep);
+  color: var(--color-stone);
+}
+
+.audioButtonActive:hover {
+  background-color: var(--color-ink);
+  border-color: var(--color-ink);
+  color: var(--color-stone);
+}
+
+.audioButton:focus-visible {
+  outline: 2px solid var(--color-focus-deep);
+  outline-offset: 2px;
+}
+
+.audioButton[aria-disabled='true'] {
+  color: var(--color-ink-muted);
   cursor: not-allowed;
+}
+
+.audioButton[aria-disabled='true']:hover {
+  background-color: var(--color-stone);
+  border-color: var(--color-mortar);
+  color: var(--color-ink-muted);
 }
 
 .audioDot {
@@ -161,8 +196,21 @@
   background-color: var(--color-ink-muted);
 }
 
+.audioButton:hover .audioDot,
+.audioButtonActive .audioDot {
+  background-color: var(--color-stone);
+}
+
+.audioButton[aria-disabled='true']:hover .audioDot {
+  background-color: var(--color-ink-muted);
+}
+
+.audioDotActive {
+  background-color: var(--color-caustic);
+}
+
 @media (max-width: 780px) {
-  .audioSlot {
+  .audioButton {
     padding: 0.28rem 0.5rem;
     font-size: 0.72rem;
   }

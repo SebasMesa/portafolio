@@ -1,6 +1,7 @@
 import { useCallback, useMemo, useRef, type RefObject } from 'react';
 import * as THREE from 'three';
 import { useFrame, type ThreeEvent } from '@react-three/fiber';
+import { emitAcousticPulse } from '../audio/audioBridge.ts';
 import { createRippleRing, MAX_RIPPLE_COUNT } from '../shaders/materialRegistry.ts';
 
 export interface RippleSyncTarget {
@@ -95,6 +96,7 @@ export function useCursorPhysicsBridge(options: CursorPhysicsOptions): CursorPhy
       sim.lastSpawnAt = options.elapsedRef.current;
       sim.lastWorldPoint.set(event.point.x, event.point.z);
       pushRipple(event.point.x, event.point.z, 1.0);
+      emitAcousticPulse('water');
     },
     [getSim, options.elapsedRef, options.maxRipples, options.reducedMotion, pushRipple],
   );

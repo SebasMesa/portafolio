@@ -6,6 +6,7 @@ import {
   recordRenderStats,
   type QualitySnapshot,
 } from '../config/quality.config.ts';
+import type { Locale } from '../i18n/types.ts';
 import {
   createCeramicMaterial,
   createWaterMaterial,
@@ -28,6 +29,7 @@ import { DuskPatioRoom } from './rooms/DuskPatioRoom.tsx';
 interface PavilionWorldProps {
   readonly layout: PavilionLayout;
   readonly quality: QualitySnapshot;
+  readonly locale: Locale;
   readonly onFirstFrame: () => void;
 }
 
@@ -36,7 +38,7 @@ interface PavilionWorldProps {
  * gestiona materiales compartidos WebGL2, evolucion atmosferica solar (24 -> 9 deg),
  * ondas de cursor y sincronia de camara en 0 FBOs.
  */
-export function PavilionWorld({ layout, quality, onFirstFrame }: PavilionWorldProps) {
+export function PavilionWorld({ layout, quality, locale, onFirstFrame }: PavilionWorldProps) {
   const palette = getActivePalette();
   const { gl } = useThree();
   const elapsedRef = useRef<number>(0);
@@ -233,6 +235,8 @@ export function PavilionWorld({ layout, quality, onFirstFrame }: PavilionWorldPr
       state.gl.info.render.calls,
       state.gl.info.render.triangles,
       state.viewport.dpr,
+      state.gl.info.memory.geometries,
+      state.gl.info.memory.textures,
     );
   });
 
@@ -266,6 +270,7 @@ export function PavilionWorld({ layout, quality, onFirstFrame }: PavilionWorldPr
       <BasinGalleryRoom
         layout={layout}
         palette={palette}
+        locale={locale}
         limestoneMaterial={resources.limestone.material}
         plateMaterial={resources.bayPlate.material}
         showCelosiaBeams={!isLowTier}

@@ -13,7 +13,12 @@ export const EN_DICTIONARY: Dictionary = {
     languageSwitchLabel: 'Language selector', // COPY-GEN
     languageChangedTo: 'Language switched to English', // COPY-GEN
     audioToggle: 'Room acoustics', // COPY-GEN
-    audioDisabledNote: 'Muted by default', // COPY-GEN
+    audioActiveState: 'Active', // COPY-GEN
+    audioMutedState: 'Muted', // COPY-GEN
+    audioReducedNote: 'Disabled by reduced motion', // COPY-GEN
+    audioEnabledAnnouncement: 'Generative room acoustics enabled', // COPY-GEN
+    audioMutedAnnouncement: 'Room acoustics muted', // COPY-GEN
+    audioReducedAnnouncement: 'Room acoustics disabled while reduced motion is active', // COPY-GEN
   },
   rooms: {
     I: {

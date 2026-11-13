@@ -18,7 +18,12 @@ export interface Dictionary {
     readonly languageSwitchLabel: string;
     readonly languageChangedTo: string;
     readonly audioToggle: string;
-    readonly audioDisabledNote: string;
+    readonly audioActiveState: string;
+    readonly audioMutedState: string;
+    readonly audioReducedNote: string;
+    readonly audioEnabledAnnouncement: string;
+    readonly audioMutedAnnouncement: string;
+    readonly audioReducedAnnouncement: string;
   };
   readonly rooms: Readonly<Record<RoomId, RoomNavCopy>>;
   readonly threshold: {

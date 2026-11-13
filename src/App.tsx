@@ -21,6 +21,11 @@ import {
   subscribeScrollLocation,
 } from './scroll/scrollStore.ts';
 import { useArchitecturalScroll } from './scroll/useArchitecturalScroll.ts';
+import {
+  disposeAcousticsBridge,
+  emitAcousticPulse,
+  syncAcousticsReducedMotion,
+} from './audio/audioBridge.ts';
 import { useI18n } from './i18n/i18nContext.ts';
 import { ArchitecturalPoster } from './components/ArchitecturalPoster.tsx';
 import { SiteHeader } from './components/SiteHeader.tsx';
@@ -66,7 +71,7 @@ class SceneErrorBoundary extends Component<SceneErrorBoundaryProps, SceneErrorBo
 export function App() {
   const quality = useSyncExternalStore(subscribeQuality, getQualitySnapshot);
   const locationState = useSyncExternalStore(subscribeScrollLocation, getScrollLocationSnapshot);
-  const { dict } = useI18n();
+  const { locale, dict } = useI18n();
   const palette = getActivePalette();
 
   const layout = useMemo(() => computePavilionLayout(INITIAL_PROJECTS), []);
@@ -82,10 +87,28 @@ export function App() {
   const savedScrollTopRef = useRef<number | null>(null);
   const activeDossierRef = useRef<string | null>(activeDossierSlug);
   const initialHashAppliedRef = useRef<boolean>(false);
+  const prevRoomRef = useRef(locationState.activeRoomId);
 
   useEffect(() => {
     activeDossierRef.current = activeDossierSlug;
   }, [activeDossierSlug]);
+
+  useEffect(() => {
+    syncAcousticsReducedMotion(quality.reducedMotion);
+  }, [quality.reducedMotion]);
+
+  useEffect(() => {
+    if (locationState.activeRoomId !== prevRoomRef.current) {
+      prevRoomRef.current = locationState.activeRoomId;
+      emitAcousticPulse('room');
+    }
+  }, [locationState.activeRoomId]);
+
+  useEffect(() => {
+    return () => {
+      disposeAcousticsBridge();
+    };
+  }, []);
 
   const { scrollToRoom, beginDossierMotion, endDossierMotion } = useArchitecturalScroll({
     scrollerRef,
@@ -117,6 +140,9 @@ export function App() {
     (slug: string, isInitialEntry: boolean) => {
       const bay = layout.bays.find((item) => item.slug === slug);
       preloadProjectDossier();
+      if (!isInitialEntry) {
+        emitAcousticPulse('dossier');
+      }
       if (bay) {
         if (savedScrollTopRef.current === null) {
           savedScrollTopRef.current =
@@ -149,6 +175,7 @@ export function App() {
       savedScrollTopRef.current = null;
       lastFocusedRef.current = null;
       setActiveDossierSlug(null);
+      emitAcousticPulse('dossier');
 
       if (clearUrlHash && window.location.hash.startsWith('#obra/')) {
         window.history.replaceState(null, '', window.location.pathname + window.location.search);
@@ -210,13 +237,19 @@ export function App() {
         <SiteHeader
           roomOrder={layout.roomOrder}
           activeRoomId={locationState.activeRoomId}
+          reducedMotion={quality.reducedMotion}
           onSelectRoom={scrollToRoom}
         />
 
         {mountScene ? (
           <SceneErrorBoundary>
             <Suspense fallback={null}>
-              <PavilionSceneLazy layout={layout} quality={quality} onReady={handleSceneReady} />
+              <PavilionSceneLazy
+                layout={layout}
+                quality={quality}
+                locale={locale}
+                onReady={handleSceneReady}
+              />
             </Suspense>
           </SceneErrorBoundary>
         ) : null}

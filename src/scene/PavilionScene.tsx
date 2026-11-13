@@ -1,12 +1,14 @@
 import * as THREE from 'three';
 import { Canvas } from '@react-three/fiber';
 import type { QualitySnapshot } from '../config/quality.config.ts';
+import type { Locale } from '../i18n/types.ts';
 import type { PavilionLayout } from './galleryLayout.ts';
 import { PavilionWorld } from './PavilionWorld.tsx';
 
 interface PavilionSceneProps {
   readonly layout: PavilionLayout;
   readonly quality: QualitySnapshot;
+  readonly locale: Locale;
   readonly onReady: () => void;
 }
 
@@ -14,7 +16,7 @@ interface PavilionSceneProps {
  * Contexto WebGL2 unico persistente de toda la aplicacion.
  * Ejecuta las 4 estancias arquitectonicas en una sola instancia sin FBOs.
  */
-export default function PavilionScene({ layout, quality, onReady }: PavilionSceneProps) {
+export default function PavilionScene({ layout, quality, locale, onReady }: PavilionSceneProps) {
   return (
     <Canvas
       dpr={[quality.spec.dpr[0], quality.spec.dpr[1]]}
@@ -40,7 +42,7 @@ export default function PavilionScene({ layout, quality, onReady }: PavilionScen
         touchAction: 'pan-y',
       }}
     >
-      <PavilionWorld layout={layout} quality={quality} onFirstFrame={onReady} />
+      <PavilionWorld layout={layout} quality={quality} locale={locale} onFirstFrame={onReady} />
     </Canvas>
   );
 }

@@ -107,6 +107,11 @@
   cursor: pointer;
 }
 
+.primaryAction:hover {
+  background-color: var(--color-ink);
+  border-color: var(--color-ink);
+}
+
 .primaryAction:focus-visible {
   outline: 2px solid var(--color-focus-deep);
   outline-offset: 2px;

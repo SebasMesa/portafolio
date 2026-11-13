@@ -1,3 +1,8 @@
+import { useEffect, useRef, useState } from 'react';
+import {
+  syncAcousticsReducedMotion,
+  toggleAcousticsAudio,
+} from '../audio/audioBridge.ts';
 import type { RoomId } from '../scene/galleryLayout.ts';
 import { useI18n } from '../i18n/i18nContext.ts';
 import styles from './SiteHeader.module.css';
@@ -5,19 +10,72 @@ import styles from './SiteHeader.module.css';
 interface SiteHeaderProps {
   readonly roomOrder: readonly RoomId[];
   readonly activeRoomId: RoomId;
+  readonly reducedMotion: boolean;
   readonly onSelectRoom: (roomId: RoomId) => void;
 }
 
 /**
  * Cabecera arquitectonica sobria sin selector de paleta ni glassmorphism.
- * Integra navegacion por estancias con foco visible, selector ES/EN y ranura reservada de acustica.
+ * Integra navegacion por estancias, selector ES/EN y control acustico procedural Web Audio API
+ * estrictamente silenciado por defecto hasta gesto explicito del visitante.
  */
 export function SiteHeader({
   roomOrder,
   activeRoomId,
+  reducedMotion,
   onSelectRoom,
 }: SiteHeaderProps) {
   const { locale, dict, setLocale } = useI18n();
+  const [audioEnabled, setAudioEnabled] = useState<boolean>(false);
+  const [audioAnnouncement, setAudioAnnouncement] = useState<string>('');
+  const audioRequestSeqRef = useRef<number>(0);
+  const lastAnnouncementRef = useRef<string>('');
+  const wasAudioEnabledRef = useRef<boolean>(false);
+
+  const announceAudio = (rawMessage: string): void => {
+    const nextMessage =
+      rawMessage === lastAnnouncementRef.current ? `${rawMessage}\u00A0` : rawMessage;
+    lastAnnouncementRef.current = nextMessage;
+    setAudioAnnouncement(nextMessage);
+  };
+
+  useEffect(() => {
+    syncAcousticsReducedMotion(reducedMotion);
+    if (reducedMotion && wasAudioEnabledRef.current) {
+      audioRequestSeqRef.current += 1;
+      wasAudioEnabledRef.current = false;
+      setAudioEnabled(false);
+      void toggleAcousticsAudio(false, true);
+      announceAudio(dict.header.audioReducedAnnouncement);
+    }
+  }, [dict.header.audioReducedAnnouncement, reducedMotion]);
+
+  const handleToggleAudio = (): void => {
+    if (reducedMotion) {
+      announceAudio(dict.header.audioReducedAnnouncement);
+      return;
+    }
+
+    const nextDesired = !audioEnabled;
+    const seq = (audioRequestSeqRef.current += 1);
+    void toggleAcousticsAudio(nextDesired, false)
+      .then((actualEnabled) => {
+        if (seq !== audioRequestSeqRef.current) return;
+        wasAudioEnabledRef.current = actualEnabled;
+        setAudioEnabled(actualEnabled);
+        announceAudio(
+          actualEnabled
+            ? dict.header.audioEnabledAnnouncement
+            : dict.header.audioMutedAnnouncement,
+        );
+      })
+      .catch(() => {
+        if (seq !== audioRequestSeqRef.current) return;
+        wasAudioEnabledRef.current = false;
+        setAudioEnabled(false);
+        announceAudio(dict.header.audioMutedAnnouncement);
+      });
+  };
 
   return (
     <header className={styles['headerRoot']}>
@@ -104,16 +162,44 @@ export function SiteHeader({
 
           <button
             type="button"
-            disabled
-            aria-disabled="true"
-            title={dict.header.audioDisabledNote}
-            aria-label={`${dict.header.audioToggle} · ${dict.header.audioDisabledNote}`}
-            className={styles['audioSlot']}
-            data-testid="audio-slot"
+            aria-pressed={!reducedMotion && audioEnabled}
+            aria-disabled={reducedMotion ? 'true' : undefined}
+            title={
+              reducedMotion
+                ? dict.header.audioReducedNote
+                : audioEnabled
+                  ? dict.header.audioActiveState
+                  : dict.header.audioMutedState
+            }
+            aria-label={`${dict.header.audioToggle} · ${
+              reducedMotion
+                ? dict.header.audioReducedNote
+                : audioEnabled
+                  ? dict.header.audioActiveState
+                  : dict.header.audioMutedState
+            }`}
+            className={
+              !reducedMotion && audioEnabled
+                ? `${styles['audioButton'] ?? ''} ${styles['audioButtonActive'] ?? ''}`
+                : styles['audioButton']
+            }
+            data-testid="audio-toggle"
+            onClick={handleToggleAudio}
           >
-            <span className={styles['audioDot']} aria-hidden="true" />
+            <span
+              className={
+                !reducedMotion && audioEnabled
+                  ? `${styles['audioDot'] ?? ''} ${styles['audioDotActive'] ?? ''}`
+                  : styles['audioDot']
+              }
+              aria-hidden="true"
+            />
             <span>{dict.header.audioToggle}</span>
           </button>
+
+          <span role="status" aria-live="polite" className="sr-only" data-testid="audio-status">
+            {audioAnnouncement}
+          </span>
         </div>
       </div>
     </header>
