@@ -1,0 +1,80 @@
+import type { Dictionary } from './types.ts';
+
+/**
+ * English dictionary keeping strict parity with ES_DICTIONARY and docs/copy-generado.md (COPY-GEN).
+ */
+export const EN_DICTIONARY: Dictionary = {
+  localeCode: 'en',
+  htmlTitle: 'Sebastian Mesa · Architectural Web Pavilion', // COPY-GEN
+  skipToContent: 'Skip to editorial narrative', // COPY-GEN
+  header: {
+    brandName: 'Sebastian Mesa',
+    navAriaLabel: 'Pavilion rooms', // COPY-GEN
+    languageSwitchLabel: 'Language selector', // COPY-GEN
+    languageChangedTo: 'Language switched to English', // COPY-GEN
+    audioToggle: 'Room acoustics', // COPY-GEN
+    audioDisabledNote: 'Muted by default', // COPY-GEN
+  },
+  rooms: {
+    I: {
+      index: '01',
+      shortLabel: 'Threshold', // COPY-GEN
+      fullTitle: 'Solar Threshold', // COPY-GEN
+    },
+    II: {
+      index: '02',
+      shortLabel: 'Gallery', // COPY-GEN
+      fullTitle: 'Basin Gallery', // COPY-GEN
+    },
+    III: {
+      index: '03',
+      shortLabel: 'Craft', // COPY-GEN
+      fullTitle: 'Limestone Wall', // COPY-GEN
+    },
+    IV: {
+      index: '04',
+      shortLabel: 'Patio', // COPY-GEN
+      fullTitle: 'Contact Patio', // COPY-GEN
+    },
+  },
+  threshold: {
+    eyebrow: 'Sebastian Mesa · Web Architecture', // COPY-GEN
+    firstName: 'Sebastian',
+    lastName: 'Mesa',
+    headline: 'Digital systems shaped with structural rigor and visual craft.', // COPY-GEN
+    location: 'Medellín, Colombia',
+    cta: 'Enter the basin', // COPY-GEN
+    waterPromptActive: 'Move cursor or tap over the water', // COPY-GEN
+    waterPromptReduced: 'Reduced motion active', // COPY-GEN
+  },
+  gallery: {
+    eyebrow: 'Room II · Basin Gallery', // COPY-GEN
+    heading: 'Selected work', // COPY-GEN
+    baySelectorLabel: 'Gallery bay selection', // COPY-GEN
+    featuredBadge: 'Main pavilion', // COPY-GEN
+    modularBadge: 'Modular bay', // COPY-GEN
+    openProject: 'Open dossier', // COPY-GEN
+    ctaNext: 'Continue to Limestone Wall', // COPY-GEN
+  },
+  craft: {
+    eyebrow: 'Room III · Practice', // COPY-GEN
+    heading: 'Craft & practice', // COPY-GEN
+    summary:
+      'Full Stack engineering focused on clear interfaces and maintainable web architectures.', // COPY-GEN
+    practiceLabel: 'Practice', // COPY-GEN
+    practiceValue: 'Full Stack engineering · React, Node.js & web architecture',
+    locationLabel: 'Location', // COPY-GEN
+    locationValue: 'Medellín, Colombia',
+    availabilityLabel: 'Availability', // COPY-GEN
+    availabilityValue: 'Freelance / Full-time',
+    ctaNext: 'Continue to patio', // COPY-GEN
+  },
+  contact: {
+    eyebrow: 'Room IV · Dusk Contact Patio', // COPY-GEN
+    heading: 'Direct inquiry', // COPY-GEN
+    emailLabel: 'Email', // COPY-GEN
+    githubLabel: 'GitHub',
+    instagramLabel: 'Instagram',
+    returnTop: 'Return to threshold', // COPY-GEN
+  },
+};

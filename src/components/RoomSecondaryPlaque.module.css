@@ -1,0 +1,120 @@
+.sectionTitle {
+  font-family: var(--font-display);
+  font-weight: 400;
+  font-size: var(--text-display-section);
+  line-height: 1.02;
+  letter-spacing: -0.02em;
+  text-wrap: balance;
+  color: var(--color-ink);
+}
+
+.workTitle {
+  font-family: var(--font-display);
+  font-weight: 400;
+  font-size: var(--text-title-work);
+  line-height: 1.08;
+  color: var(--color-ink);
+}
+
+.baySelector {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.45rem;
+  margin-top: 1rem;
+}
+
+.bayChip {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 0.45rem;
+  padding: 0.38rem 0.72rem;
+  background-color: var(--color-stone);
+  border: 1px solid var(--color-mortar);
+  border-radius: var(--radius-plaque);
+  color: var(--color-ink-muted);
+  font-family: var(--font-sans);
+  font-size: 0.875rem;
+  cursor: pointer;
+}
+
+.bayChip:hover {
+  color: var(--color-ink);
+}
+
+.bayChipActive {
+  background-color: var(--color-glaze-deep);
+  border-color: var(--color-glaze-deep);
+  color: var(--color-stone);
+}
+
+.bayChipActive:hover {
+  color: var(--color-stone);
+}
+
+.bayChipActive:focus-visible {
+  outline: 2px solid var(--color-focus-deep);
+  outline-offset: 2px;
+}
+
+.activeBayCard {
+  margin-top: 0.95rem;
+  padding-top: 0.85rem;
+  border-top: 1px solid var(--color-mortar);
+}
+
+.bayBadge {
+  margin-bottom: 0.25rem;
+  font-size: var(--text-mono-meta);
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--color-accent-text);
+}
+
+.specList {
+  margin-top: 1rem;
+  border-top: 1px solid var(--color-mortar);
+}
+
+.specRow {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 0.35rem 1.25rem;
+  padding-block: 0.55rem;
+  border-bottom: 1px solid var(--color-mortar);
+}
+
+.specTerm {
+  font-family: var(--font-mono);
+  font-size: var(--text-mono-meta);
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--color-ink-muted);
+}
+
+.specValue {
+  max-inline-size: var(--measure-reading);
+  font-size: 0.95rem;
+  color: var(--color-ink);
+}
+
+.inlineLink {
+  color: var(--color-accent-text);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.secondaryAction {
+  padding: 0.55rem 0.9rem;
+  background-color: transparent;
+  border: 1px solid var(--color-mortar);
+  border-radius: var(--radius-plaque);
+  color: var(--color-ink);
+  font-family: var(--font-sans);
+  font-size: 0.875rem;
+  cursor: pointer;
+}
+
+.secondaryAction:hover {
+  border-color: var(--color-ink-muted);
+}

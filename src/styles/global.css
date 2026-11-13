@@ -16,6 +16,17 @@ body {
   overflow-x: hidden;
 }
 
+.scrollTrack {
+  position: relative;
+  z-index: 2;
+  pointer-events: none;
+}
+
+.scrollRoomSection {
+  inline-size: 100%;
+  pointer-events: none;
+}
+
 :focus-visible {
   outline: 2px solid var(--color-focus-stone);
   outline-offset: 3px;

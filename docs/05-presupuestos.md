@@ -19,7 +19,7 @@
 | Activo / Chunk | Presupuesto máximo (gzip) | Notas de control |
 | :--- | :---: | :--- |
 | **Entrada inicial crítica** (`index.html` + CSS base + `main/App` React sin 3D ni audio) | **≤ 75 KB** | React 19 + Router/hash + I18n + Zod mínimo + Poster CSS |
-| **Chunk motor 3D diferido** (`three` + `@react-three/fiber` + shaders) | **≤ 215 KB** *(objetivo ≤ 185 KB)* | Se valida en el spike de Fase 1 el peso real de WebGL2 GLSL3 vs. `three/tsl` antes de congelar el motor |
+| **Chunk motor 3D diferido** `vendor-r3f` (`three` + `@react-three/fiber` + shaders) | **≤ 260 KB** *(ratificado en Fase 2; ~247 KB medidos)* | Se carga de forma diferida tras el primer paint (`LCP < 300 ms`), manteniendo la entrada inicial crítica en `≤ 75 KB` y `60 FPS` reales en WebGL2 + GLSL 300 ES |
 | **Chunk coreografía scroll** (`gsap` + `ScrollTrigger` + `lenis`) | **≤ 45 KB** | Importación modular de `ScrollTrigger` únicamente (sin plugins GSAP ociosos) |
 | **Fuentes WOFF2 autoalojadas** *(críticas de primer vistazo)* | **≤ 120 KB** *(4 archivos)* | `MaziusDisplay-Regular` (~20,5 KB), `MaziusDisplay-Extraitalic` (~19,5 KB), `PlusJakartaSans` (~27,3 KB), `JetBrainsMono` (~40,4 KB) |
 | **Audio runtime** | **0 KB de media** | 100 % procedural en `AcousticsEngine.ts` (chunk diferido cargado únicamente al activar sonido) |

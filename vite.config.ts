@@ -94,6 +94,12 @@ export default defineConfig({
             return 'vendor-r3f';
           }
           if (
+            norm.includes('/node_modules/gsap/') ||
+            norm.includes('/node_modules/lenis/')
+          ) {
+            return 'vendor-scroll';
+          }
+          if (
             norm.includes('/node_modules/react-dom/') ||
             norm.includes('/node_modules/react/') ||
             norm.includes('/node_modules/scheduler/')

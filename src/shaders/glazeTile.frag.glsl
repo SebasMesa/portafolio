@@ -1,6 +1,11 @@
 uniform float uTime;
 uniform float uWaterLevel;
-uniform float uMaterialMode; // 0.0 = azulejo vitreo, 1.0 = piedra caliza mate
+uniform float uCeramicToStoneFactor; // 0.0 = azulejo vitreo, 1.0 = piedra caliza mate
+uniform vec2 uStoneTransitionRange;   // (xStart, xEnd) transicion continua en Estancia III
+uniform float uDuskFactor;            // 0.0 = mediodia/tarde rasante, 1.0 = ocaso Estancia IV (9 deg)
+uniform float uDuskZoneX;             // Coordenada X inicio del patinillo al ocaso
+uniform float uEastWallX;             // Coordenada X cierre oriental del pabellon
+uniform float uScrollEnergy;          // Energia de desplazamiento [0, 1]
 uniform vec2 uPointerBias;
 uniform vec3 uSunDir;
 uniform vec3 uSunColor;
@@ -10,6 +15,7 @@ uniform vec3 uGlazeAbsorption;
 uniform vec3 uGlazeBody;
 uniform vec3 uBiscuitWarmth;
 uniform vec3 uCausticColor;
+uniform vec3 uDuskGlowColor;
 uniform float uIorGlaze;
 uniform float uGlazeThickness;
 uniform float uAbsorptionDensity;
@@ -52,7 +58,7 @@ float ggxSpecular(vec3 N, vec3 V, vec3 L, float roughness) {
 
 // Bandas suaves de luz solar atravesando celosia arquitectonica superior
 float sampleSunLouverMask(vec3 worldPos, vec3 sunDir, float t) {
-  float shadowShift = worldPos.y / max(sunDir.y, 0.25);
+  float shadowShift = worldPos.y / max(sunDir.y, 0.22);
   vec2 proj = worldPos.xz - sunDir.xz * shadowShift;
   float coord = dot(proj, normalize(vec2(0.76, 0.65))) * 1.38 + t * 0.02;
   float primaryBar = smoothstep(-0.28, 0.44, sin(coord * 3.14159265));
@@ -62,12 +68,12 @@ float sampleSunLouverMask(vec3 worldPos, vec3 sunDir, float t) {
 }
 
 // Causticas solares liquidas (Voronoi curvado por flujo + interferencia de ondas)
-float sampleWaterCaustics(vec3 worldPos, vec3 sunDir, float t) {
+float sampleWaterCaustics(vec3 worldPos, vec3 sunDir, float t, float scrollEnergy) {
   float depth = max(uWaterLevel - worldPos.y, 0.0);
   if (depth <= 0.0) return 0.0;
 
   vec2 refractedXZ = worldPos.xz - sunDir.xz * (depth * 0.65);
-  float hWave = sampleWaveField(refractedXZ, t, uRipples);
+  float hWave = sampleWaveField(refractedXZ, t, scrollEnergy, uRipples);
 
   vec2 flowA = refractedXZ * 2.05 + vec2(t * 0.14, -t * 0.10) + hWave * 5.0;
   flowA += 0.28 * vec2(sin(flowA.y * 1.9 + t * 0.85), cos(flowA.x * 1.9 - t * 0.75));
@@ -85,7 +91,7 @@ float sampleWaterCaustics(vec3 worldPos, vec3 sunDir, float t) {
 #endif
 
   float depthFade = smoothstep(0.0, 0.035, depth) * exp(-depth * 0.36);
-  return clamp(causticField * 1.32 * depthFade, 0.0, 1.55);
+  return clamp(causticField * (1.32 + scrollEnergy * 0.16) * depthFade, 0.0, 1.6);
 }
 
 vec3 linearToSrgb(vec3 c) {
@@ -102,6 +108,13 @@ void main() {
   vec3 V = normalize(cameraPosition - vWorldPos);
   vec3 L = normalize(uSunDir + vec3(uPointerBias.x * 0.11, uPointerBias.y * 0.08, 0.0));
 
+  // Transicion progresiva espacial + uniforme de esmalte vitreo a piedra caliza (Estancia III)
+  float spatialStone = uStoneTransitionRange.y > uStoneTransitionRange.x
+    ? smoothstep(uStoneTransitionRange.x, uStoneTransitionRange.y, vWorldPos.x)
+    : 0.0;
+  float stoneFactor = clamp(max(uCeramicToStoneFactor, spatialStone), 0.0, 1.0);
+  float glazeFactor = 1.0 - stoneFactor;
+
   // Coordenadas locales de baldosa
   vec2 tileId = floor(vTileUv);
   vec2 cellUv = fract(vTileUv) - 0.5;
@@ -110,13 +123,13 @@ void main() {
 
   // Junta mineral 3.5 % del modulo (halfSize = 0.4825 -> margen 0.0175 por lado)
   float sdf = tileEdgeDistance(cellUv, 0.4825, 0.024);
-  float groutMask = smoothstep(-0.008, 0.006, sdf); // 0 = baldosa, 1 = junta de mortero
+  float groutMask = smoothstep(-0.008, 0.006, sdf);
   float tileMask = 1.0 - groutMask;
 
-  // Menisco perimetral donde la tension superficial acumula esmalte antes de cocer (sdf en [-0.095, 0])
+  // Menisco perimetral donde la tension superficial acumula esmalte antes de cocer
   float edgeBand = smoothstep(-0.095, -0.010, sdf) * tileMask;
 
-  // Desalineacion artesanal ±1.2 grados (~0.021 rad) + bisel redondeado continuo (cero facetas X)
+  // Desalineacion artesanal ±1.2 grados + bisel redondeado continuo
   vec2 tileTilt = tileRand2 * 0.036;
   vec2 rimWeight = max(abs(cellUv) - vec2(0.385), 0.0);
   vec2 bevelGrad = sign(cellUv) * rimWeight * 3.1 * tileMask;
@@ -129,9 +142,9 @@ void main() {
   vec2 artisanPerturb = (tileTilt + bevelGrad) * tileMask;
 #endif
 
-  // Normal de piedra caliza con estriado mineral horizontal sutil frente al esmalte vitreo
+  // Normal de piedra caliza con estriado mineral horizontal frente al esmalte vitreo
   float stoneGrain = valueNoise2D(vec2(vWorldPos.x * 8.0 + vWorldPos.z * 8.0, vWorldPos.y * 22.0)) - 0.5;
-  vec2 normalOffset = mix(artisanPerturb, vec2(stoneGrain * 0.11, stoneGrain * 0.07), uMaterialMode);
+  vec2 normalOffset = mix(artisanPerturb, vec2(stoneGrain * 0.11, stoneGrain * 0.07), stoneFactor);
   vec3 N = normalize(Ngeom + T * normalOffset.x + B * normalOffset.y);
 
   // Coordenada de vista en espacio tangente para paralaje de refraccion interna
@@ -140,7 +153,7 @@ void main() {
   float localThickness = uGlazeThickness * glazingVariation;
   vec2 parallaxUv = cellUv + (Vt.xy / Vt.z) * localThickness;
 
-  // Capa ceramica interna: bizcocho + micro-craquelado organico sumergido bajo el esmalte + dispersion sutil
+  // Capa ceramica interna: bizcocho + micro-craquelado organico sumergido bajo el esmalte
 #ifdef ENABLE_FBM
   float clayGrain = fbm2(parallaxUv * 9.0 + tileId * 3.7);
   vec2 craqWarp = vec2(sin(parallaxUv.y * 8.5 + tileHash * 6.0), cos(parallaxUv.x * 8.5 - tileHash * 6.0)) * 0.14;
@@ -172,38 +185,48 @@ void main() {
   vec3 sigma = (vec3(1.0) - uGlazeBody) * uAbsorptionDensity * wavelengthFactor;
   vec3 transmittance = exp(-sigma * opticalPath);
   vec3 glazeColor = mix(uGlazeAbsorption * 0.80, biscuitBase * transmittance + uGlazeBody * 0.16, 0.91);
-  // Susurro interno sutil de craquelado en angulos oblicuos (sin lineas blancas artificiales)
   glazeColor += uGlazeBody * (crackLine * (0.04 + grazingRatio * 0.08) * (1.0 - edgeBand * 0.6));
 
-  // Piedra caliza calada (uMaterialMode = 1.0) con veta mineral porosa y junta arquitectonica
+  // Piedra caliza calada (Estancia III y brocales) con veta mineral porosa y silleria
   float mineralVeins = fbm2(vWorldPos.xz * 3.4 + vec2(vWorldPos.y * 5.2, 0.0)) * 0.12;
   float microPit = (valueNoise2D(vWorldPos.xz * 26.0 + vWorldPos.xy * 18.0) - 0.5) * 0.055;
   float slabJoint = 1.0 - smoothstep(0.0, 0.014, abs(fract(vWorldPos.x * 0.55) - 0.5));
   vec3 limestoneDiffuse = uStoneColor * (0.91 + mineralVeins + microPit - slabJoint * 0.09);
   vec3 tileOrMortar = mix(glazeColor, uMortarColor * 0.92, groutMask);
-  vec3 baseAlbedo = mix(tileOrMortar, limestoneDiffuse, uMaterialMode);
+  vec3 baseAlbedo = mix(tileOrMortar, limestoneDiffuse, stoneFactor);
 
-  // Oclusion ambiental arquitectonica en rincon (x = -2.15, z = -1.65) y base de estanque (y = -0.34)
-  float cornerDist = length(vec2(max(vWorldPos.x + 2.15, 0.0), max(vWorldPos.z + 1.65, 0.0)));
+  // Oclusion ambiental arquitectonica en esquinas oeste (-2.15), este (uEastWallX) y fondo (-0.34)
+  float westCornerDist = length(vec2(max(vWorldPos.x + 2.15, 0.0), max(vWorldPos.z + 1.65, 0.0)));
+  float eastCornerDist = length(vec2(max(uEastWallX - vWorldPos.x, 0.0), max(vWorldPos.z + 1.65, 0.0)));
+  float cornerDist = min(westCornerDist, eastCornerDist);
   float cornerAo = mix(0.68, 1.0, smoothstep(0.0, 0.42, cornerDist));
   float floorAo = mix(0.78, 1.0, smoothstep(-0.34, 0.12, vWorldPos.y));
   float archAo = cornerAo * floorAo;
 
-  // Luz solar rasante filtrada por celosia + iluminacion hemisferica mineral
+  // Luz solar rasante filtrada por celosia + descenso al ocaso (uDuskFactor -> 9 deg)
   float louverSun = sampleSunLouverMask(vWorldPos, L, uTime);
-  vec3 ambientSky = mix(uStoneColor, uGlazeBody, 0.08 * (1.0 - uMaterialMode));
-  vec3 diffuseLight = ambientSky * (0.38 + 0.16 * max(N.y, 0.0)) * archAo + uSunColor * (NdotL * louverSun * 1.12);
+  vec3 sunTint = mix(uSunColor, uSunColor * vec3(1.08, 0.74, 0.48), uDuskFactor * 0.85);
+  vec3 ambientSky = mix(uStoneColor, uGlazeBody, 0.14 * glazeFactor) * mix(1.0, 0.30, uDuskFactor);
+  vec3 diffuseLight = ambientSky * (0.38 + 0.16 * max(N.y, 0.0)) * archAo
+    + sunTint * (NdotL * louverSun * mix(1.12, 0.62, uDuskFactor));
   vec3 litColor = baseAlbedo * diffuseLight;
 
   // Causticas solares en zonas sumergidas
-  float caustics = sampleWaterCaustics(vWorldPos, L, uTime);
-  litColor += uCausticColor * (caustics * louverSun * 0.78);
+  float caustics = sampleWaterCaustics(vWorldPos, L, uTime, uScrollEnergy);
+  litColor += uCausticColor * (caustics * louverSun * mix(0.78, 0.38, uDuskFactor));
 
-  // Rebote ascendente de luz de agua sobre paredes secas y frente de caliza cercanos al estanque
+  // Rebote ascendente de agua sobre piedra caliza y muros secos cercanos al estanque (reforzado en Estancia III)
   float heightAboveWater = max(vWorldPos.y - uWaterLevel, 0.0);
-  float bounceAtten = exp(-heightAboveWater * 1.45) * (1.0 - smoothstep(0.0, 1.35, heightAboveWater));
-  float waterShimmer = 0.55 + 0.45 * sin(vWorldPos.x * 3.1 + vWorldPos.z * 2.4 + uTime * 1.35);
-  litColor += uCausticColor * (bounceAtten * waterShimmer * louverSun * 0.13);
+  float bounceAtten = exp(-heightAboveWater * 1.40) * (1.0 - smoothstep(0.0, 1.5, heightAboveWater));
+  float waterShimmer = 0.55 + 0.45 * sin(vWorldPos.x * 3.1 + vWorldPos.z * 2.4 + uTime * (1.35 + uScrollEnergy * 0.6));
+  float craftBounceBoost = 1.0 + stoneFactor * 0.55;
+  litColor += uCausticColor * (bounceAtten * waterShimmer * louverSun * 0.13 * craftBounceBoost);
+
+  // Luminaria mineral sumergida en el Patinillo al ocaso (Estancia IV)
+  float patinilloSpatial = smoothstep(uDuskZoneX - 1.2, uDuskZoneX + 1.4, vWorldPos.x);
+  float verticalGlow = exp(-abs(vWorldPos.y + 0.12) * 2.15) * (1.0 - smoothstep(0.25, 1.65, vWorldPos.y));
+  float submersedBoost = mix(1.0, 1.55, step(vWorldPos.y, uWaterLevel));
+  litColor += uDuskGlowColor * (uDuskFactor * patinilloSpatial * verticalGlow * submersedBoost * 0.92);
 
   // Menisco humedo justo en la linea de flotacion (y = uWaterLevel)
   float wetBand = 1.0 - smoothstep(0.0, 0.06, abs(vWorldPos.y - uWaterLevel));
@@ -215,14 +238,14 @@ void main() {
   float activeRoughness = mix(
     mix(uGlazeRoughness + edgeBand * 0.025, uMortarRoughness, groutMask),
     uStoneRoughness - wetBand * 0.35,
-    uMaterialMode
+    stoneFactor
   );
   float spec = ggxSpecular(N, V, L, activeRoughness);
-  float specWeight = mix(tileMask, wetBand * 0.40, uMaterialMode);
-  vec3 specularLight = uSunColor * spec * mix(0.35, 1.0, fresnel) * louverSun * specWeight * 0.68;
+  float specWeight = mix(tileMask, wetBand * 0.40, stoneFactor);
+  vec3 specularLight = sunTint * spec * mix(0.35, 1.0, fresnel) * louverSun * specWeight * 0.68;
 
   // Reflexion mineral del cielo en esmalte a angulos rasantes
-  vec3 fresnelRim = mix(uStoneColor, uCausticColor, 0.25) * fresnel * (1.0 - uMaterialMode) * tileMask * 0.34;
+  vec3 fresnelRim = mix(uStoneColor, uCausticColor, 0.25) * fresnel * glazeFactor * tileMask * mix(0.34, 0.24, uDuskFactor);
 
   vec3 finalColor = litColor + specularLight + fresnelRim;
   finalColor = finalColor / (finalColor + vec3(0.45)) * 1.35;

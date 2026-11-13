@@ -1,6 +1,6 @@
 .hud {
   position: fixed;
-  inset-block-start: var(--space-gutter);
+  inset-block-start: calc(var(--space-gutter) + 4.1rem);
   inset-inline-end: var(--space-gutter);
   z-index: 20;
   padding: 0.7rem 0.9rem;

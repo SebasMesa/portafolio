@@ -59,19 +59,20 @@ vec2 voronoiF1F2(vec2 p, float jitter) {
 }
 
 // Campo analitico compartido de ondas de agua + impulsos del cursor (uRipples[6]: xy posXZ, z tBirth, w strength)
-float sampleWaveField(vec2 worldXZ, float t, vec4 ripples[6]) {
+float sampleWaveField(vec2 worldXZ, float t, float scrollEnergy, vec4 ripples[6]) {
+  float motionScale = 1.0 + clamp(scrollEnergy, 0.0, 1.0) * 0.35;
   float h = 0.0;
 #if WAVE_OCTAVES >= 1
-  h += 0.011 * sin(dot(worldXZ, vec2(2.4, 1.35)) - t * 1.45);
+  h += 0.011 * motionScale * sin(dot(worldXZ, vec2(2.4, 1.35)) - t * 1.45);
 #endif
 #if WAVE_OCTAVES >= 2
-  h += 0.008 * sin(dot(worldXZ, vec2(-1.7, 2.65)) - t * 1.92 + 1.1);
+  h += 0.008 * motionScale * sin(dot(worldXZ, vec2(-1.7, 2.65)) - t * 1.92 + 1.1);
 #endif
 #if WAVE_OCTAVES >= 3
-  h += 0.005 * sin(dot(worldXZ, vec2(3.8, -2.1)) - t * 2.45 + 2.3);
+  h += 0.005 * motionScale * sin(dot(worldXZ, vec2(3.8, -2.1)) - t * 2.45 + 2.3);
 #endif
 #if WAVE_OCTAVES >= 4
-  h += 0.003 * sin(dot(worldXZ, vec2(-4.2, -3.1)) - t * 3.15 + 0.7);
+  h += 0.003 * motionScale * sin(dot(worldXZ, vec2(-4.2, -3.1)) - t * 3.15 + 0.7);
 #endif
 
 #if MAX_RIPPLES > 0

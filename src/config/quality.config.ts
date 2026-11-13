@@ -201,7 +201,9 @@ export function inspectWebGLRenderer(gl: WebGLRenderingContext | WebGL2Rendering
 const DOWNGRADE_WINDOW_MS = 2200;
 const LOW_FPS_THRESHOLD = 45;
 const COOLDOWN_MS = 2500;
+const WARMUP_FRAMES = 3;
 
+let warmupFrames = 0;
 let windowAccumMs = 0;
 let windowFrames = 0;
 let lastDowngradeAtMs = 0;
@@ -209,8 +211,8 @@ let lastHudPublishAtMs = 0;
 
 /**
  * Monitor adaptativo de frametime sin asignaciones por frame.
- * Degrada tier de forma escalonada (high -> medium -> low) si FPS < 45 sostenido (> 2 s),
- * respetando siempre overrides manuales ?tier= y prefers-reduced-motion.
+ * Omite los 3 primeros frames de compilacion shader y degrada tier (high -> medium -> low)
+ * si FPS < 45 sostenido (> 2 s), respetando siempre overrides manuales ?tier= y reduced-motion.
  */
 export function recordRenderStats(
   deltaSeconds: number,
@@ -218,6 +220,11 @@ export function recordRenderStats(
   triangles: number,
   dpr: number,
 ): void {
+  if (warmupFrames < WARMUP_FRAMES) {
+    warmupFrames += 1;
+    return;
+  }
+
   const nowMs = performance.now();
   const clampedDeltaMs = Math.min(Math.max(deltaSeconds * 1000, 1), 250);
   windowAccumMs += clampedDeltaMs;

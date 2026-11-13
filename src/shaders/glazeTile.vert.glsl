@@ -12,11 +12,19 @@ void main() {
   vUv = uv;
   vTileUv = uv * uTileScale;
 
-  vec4 worldPos4 = modelMatrix * vec4(position, 1.0);
+  vec4 localPos = vec4(position, 1.0);
+  vec3 localNormal = normal;
+
+#ifdef USE_INSTANCING
+  localPos = instanceMatrix * localPos;
+  localNormal = mat3(instanceMatrix) * localNormal;
+#endif
+
+  vec4 worldPos4 = modelMatrix * localPos;
   vWorldPos = worldPos4.xyz;
 
   mat3 normalWorldMat = mat3(modelMatrix);
-  vec3 nW = normalize(normalWorldMat * normal);
+  vec3 nW = normalize(normalWorldMat * localNormal);
   vWorldNormal = nW;
 
   // Base ortonormal tangente consistente para muros verticales, suelo y bordillos

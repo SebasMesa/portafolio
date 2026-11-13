@@ -1,0 +1,81 @@
+import type { Dictionary } from './types.ts';
+
+/**
+ * Diccionario principal en espanol (idioma por defecto).
+ * Todo microcopy editorial generado por agente lleva etiqueta COPY-GEN y esta listado en docs/copy-generado.md.
+ */
+export const ES_DICTIONARY: Dictionary = {
+  localeCode: 'es',
+  htmlTitle: 'Sebastian Mesa · Pabellón Arquitectónico Web', // COPY-GEN
+  skipToContent: 'Saltar al recorrido editorial', // COPY-GEN
+  header: {
+    brandName: 'Sebastian Mesa',
+    navAriaLabel: 'Estancias del pabellón', // COPY-GEN
+    languageSwitchLabel: 'Selector de idioma', // COPY-GEN
+    languageChangedTo: 'Idioma cambiado a español', // COPY-GEN
+    audioToggle: 'Acústica del recinto', // COPY-GEN
+    audioDisabledNote: 'En silencio por defecto', // COPY-GEN
+  },
+  rooms: {
+    I: {
+      index: '01',
+      shortLabel: 'Umbral', // COPY-GEN
+      fullTitle: 'Umbral Solar', // COPY-GEN
+    },
+    II: {
+      index: '02',
+      shortLabel: 'Galería', // COPY-GEN
+      fullTitle: 'Galería del Estanque', // COPY-GEN
+    },
+    III: {
+      index: '03',
+      shortLabel: 'Oficio', // COPY-GEN
+      fullTitle: 'Muro de Caliza', // COPY-GEN
+    },
+    IV: {
+      index: '04',
+      shortLabel: 'Patinillo', // COPY-GEN
+      fullTitle: 'Patinillo de Contacto', // COPY-GEN
+    },
+  },
+  threshold: {
+    eyebrow: 'Sebastian Mesa · Arquitectura Web', // COPY-GEN
+    firstName: 'Sebastian',
+    lastName: 'Mesa',
+    headline: 'Sistemas digitales pensados con rigor estructural y oficio visual.', // COPY-GEN
+    location: 'Medellín, Colombia',
+    cta: 'Recorrer el estanque', // COPY-GEN
+    waterPromptActive: 'Desplaza el cursor o pulsa sobre el agua', // COPY-GEN
+    waterPromptReduced: 'Movimiento reducido activo', // COPY-GEN
+  },
+  gallery: {
+    eyebrow: 'Estancia II · Galería del Estanque', // COPY-GEN
+    heading: 'Obra seleccionada', // COPY-GEN
+    baySelectorLabel: 'Selección de vanos en galería', // COPY-GEN
+    featuredBadge: 'Pabellón principal', // COPY-GEN
+    modularBadge: 'Vano modular', // COPY-GEN
+    openProject: 'Abrir expediente', // COPY-GEN
+    ctaNext: 'Ir a Muro de Caliza', // COPY-GEN
+  },
+  craft: {
+    eyebrow: 'Estancia III · Oficio', // COPY-GEN
+    heading: 'Materia y oficio', // COPY-GEN
+    summary:
+      'Desarrollo Full Stack centrado en interfaces claras y arquitecturas web sostenibles.', // COPY-GEN
+    practiceLabel: 'Enfoque', // COPY-GEN
+    practiceValue: 'Desarrollo Full Stack · React, Node.js y arquitectura web',
+    locationLabel: 'Ubicación', // COPY-GEN
+    locationValue: 'Medellín, Colombia',
+    availabilityLabel: 'Disponibilidad', // COPY-GEN
+    availabilityValue: 'Freelance / Full-time',
+    ctaNext: 'Ir al patinillo', // COPY-GEN
+  },
+  contact: {
+    eyebrow: 'Estancia IV · Patinillo al Ocaso', // COPY-GEN
+    heading: 'Conversación directa', // COPY-GEN
+    emailLabel: 'Correo', // COPY-GEN
+    githubLabel: 'GitHub',
+    instagramLabel: 'Instagram',
+    returnTop: 'Volver al umbral', // COPY-GEN
+  },
+};

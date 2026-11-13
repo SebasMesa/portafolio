@@ -1,0 +1,169 @@
+.headerRoot {
+  position: fixed;
+  inset-block-start: 0;
+  inset-inline: 0;
+  z-index: 10;
+  padding-inline: var(--space-gutter);
+  padding-block-start: clamp(0.85rem, 1.8vw, 1.35rem);
+  pointer-events: none;
+}
+
+.skipLink {
+  position: absolute;
+  inset-inline-start: var(--space-gutter);
+  inset-block-start: -4rem;
+  z-index: 30;
+  padding: 0.55rem 0.9rem;
+  background-color: var(--color-glaze-deep);
+  color: var(--color-stone);
+  border-radius: var(--radius-plaque);
+  font-size: var(--text-mono-meta);
+  text-decoration: none;
+  pointer-events: auto;
+}
+
+.skipLink:focus-visible {
+  inset-block-start: 0.75rem;
+  outline: 2px solid var(--color-focus-deep);
+  outline-offset: 2px;
+}
+
+.headerBar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.65rem 1.25rem;
+  padding: 0.55rem 0.9rem;
+  background-color: var(--color-stone-elevated);
+  border: 1px solid var(--color-mortar);
+  border-radius: var(--radius-plaque);
+  pointer-events: auto;
+}
+
+.brandButton {
+  background: transparent;
+  border: 0;
+  padding: 0.2rem 0.15rem;
+  color: var(--color-ink);
+  font-family: var(--font-display);
+  font-size: 1.15rem;
+  line-height: 1.1;
+  cursor: pointer;
+}
+
+.navList {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.25rem 0.45rem;
+}
+
+.navButton {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 0.4rem;
+  padding: 0.35rem 0.6rem;
+  background-color: transparent;
+  border: 1px solid transparent;
+  border-radius: var(--radius-plaque);
+  color: var(--color-ink-muted);
+  font-family: var(--font-sans);
+  font-size: 0.875rem;
+  line-height: 1.2;
+  cursor: pointer;
+}
+
+.navButton:hover {
+  color: var(--color-ink);
+  border-color: var(--color-mortar);
+}
+
+.navButtonActive {
+  background-color: var(--color-glaze-deep);
+  border-color: var(--color-glaze-deep);
+  color: var(--color-stone);
+}
+
+.navButtonActive:hover {
+  color: var(--color-stone);
+  border-color: var(--color-glaze-deep);
+}
+
+.navButtonActive .navIndex {
+  color: var(--color-stone);
+  opacity: 0.9;
+}
+
+.navButtonActive:focus-visible {
+  outline: 2px solid var(--color-focus-deep);
+  outline-offset: 2px;
+}
+
+.navIndex {
+  font-size: 0.75rem;
+  color: var(--color-accent-text);
+}
+
+.utilityGroup {
+  display: flex;
+  align-items: center;
+  gap: 0.65rem;
+}
+
+.langSwitch {
+  display: inline-flex;
+  border: 1px solid var(--color-mortar);
+  border-radius: var(--radius-plaque);
+  overflow: hidden;
+}
+
+.langButton {
+  padding: 0.32rem 0.55rem;
+  border: 0;
+  background-color: transparent;
+  color: var(--color-ink-muted);
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+  font-size: 0.75rem;
+  letter-spacing: 0.05em;
+  cursor: pointer;
+}
+
+.langButtonActive {
+  background-color: var(--color-glaze-deep);
+  color: var(--color-stone);
+}
+
+.langButtonActive:focus-visible {
+  outline: 2px solid var(--color-focus-deep);
+  outline-offset: -2px;
+}
+
+.audioSlot {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.42rem;
+  padding: 0.34rem 0.65rem;
+  background-color: var(--color-stone);
+  border: 1px solid var(--color-mortar);
+  border-radius: var(--radius-plaque);
+  color: var(--color-ink-muted);
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
+  cursor: not-allowed;
+}
+
+.audioDot {
+  inline-size: 0.4rem;
+  block-size: 0.4rem;
+  border-radius: 50%;
+  background-color: var(--color-ink-muted);
+}
+
+@media (max-width: 780px) {
+  .audioSlot {
+    padding: 0.28rem 0.5rem;
+    font-size: 0.72rem;
+  }
+}

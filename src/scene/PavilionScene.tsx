@@ -1,22 +1,29 @@
 import * as THREE from 'three';
 import { Canvas } from '@react-three/fiber';
 import type { QualitySnapshot } from '../config/quality.config.ts';
-import { ThresholdLabScene } from './ThresholdLabScene.tsx';
+import type { PavilionLayout } from './galleryLayout.ts';
+import { PavilionWorld } from './PavilionWorld.tsx';
 
 interface PavilionSceneProps {
+  readonly layout: PavilionLayout;
   readonly quality: QualitySnapshot;
   readonly onReady: () => void;
 }
 
 /**
  * Contexto WebGL2 unico persistente de toda la aplicacion.
- * Descarta three/webgpu y transmission fisico para proteger <= 215 KB gzip y 60 FPS.
+ * Ejecuta las 4 estancias arquitectonicas en una sola instancia sin FBOs.
  */
-export default function PavilionScene({ quality, onReady }: PavilionSceneProps) {
+export default function PavilionScene({ layout, quality, onReady }: PavilionSceneProps) {
   return (
     <Canvas
       dpr={[quality.spec.dpr[0], quality.spec.dpr[1]]}
-      camera={{ fov: 35, near: 0.1, far: 45, position: [1.52, 1.24, 3.25] }}
+      camera={{
+        fov: 35,
+        near: 0.1,
+        far: 65,
+        position: [...layout.rooms.I.staticPose.position],
+      }}
       gl={{
         antialias: quality.spec.antialias,
         powerPreference: 'high-performance',
@@ -33,7 +40,7 @@ export default function PavilionScene({ quality, onReady }: PavilionSceneProps) 
         touchAction: 'pan-y',
       }}
     >
-      <ThresholdLabScene quality={quality} onFirstFrame={onReady} />
+      <PavilionWorld layout={layout} quality={quality} onFirstFrame={onReady} />
     </Canvas>
   );
 }
