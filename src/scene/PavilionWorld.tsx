@@ -265,6 +265,7 @@ export function PavilionWorld({ layout, quality, onFirstFrame }: PavilionWorldPr
 
       <BasinGalleryRoom
         layout={layout}
+        palette={palette}
         limestoneMaterial={resources.limestone.material}
         plateMaterial={resources.bayPlate.material}
         showCelosiaBeams={!isLowTier}

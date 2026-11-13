@@ -56,8 +56,29 @@ export interface Dictionary {
     readonly eyebrow: string;
     readonly heading: string;
     readonly emailLabel: string;
+    readonly copyEmailLabel: string;
+    readonly emailCopiedFeedback: string;
+    readonly emailCopyErrorFeedback: string;
     readonly githubLabel: string;
     readonly instagramLabel: string;
     readonly returnTop: string;
+  };
+  readonly dossier: {
+    readonly closeLabel: string;
+    readonly yearLabel: string;
+    readonly roleLabel: string;
+    readonly summaryLabel: string;
+    readonly scopeLabel: string;
+    readonly architectureLabel: string;
+    readonly decisionsLabel: string;
+    readonly galleryLabel: string;
+    readonly stackLabel: string;
+    readonly linksLabel: string;
+    readonly liveLinkLabel: string;
+    readonly repositoryLinkLabel: string;
+    readonly featuredTag: string;
+    readonly modularTag: string;
+    readonly notFoundTitle: string;
+    readonly notFoundBody: string;
   };
 }

@@ -54,13 +54,20 @@ export function CameraRig({ layout, reducedMotion }: CameraRigProps) {
 
   const desiredPosRef = useRef<THREE.Vector3>(new THREE.Vector3());
   const desiredLookRef = useRef<THREE.Vector3>(new THREE.Vector3());
+  const dollyPosVecRef = useRef<THREE.Vector3>(new THREE.Vector3());
+  const dollyLookVecRef = useRef<THREE.Vector3>(new THREE.Vector3());
   const currentLookRef = useRef<THREE.Vector3>(
     new THREE.Vector3(...layout.rooms.I.staticPose.lookAt),
   );
   const initializedRef = useRef<boolean>(false);
 
   useEffect(() => {
-    const firstPose = layout.rooms.I.staticPose;
+    const scroll = getScrollFrameState();
+    const initialDollyBay =
+      scroll.dollyTargetSlug !== null && scroll.dollyBlend > 0.01
+        ? layout.bays.find((bay) => bay.slug === scroll.dollyTargetSlug)
+        : undefined;
+    const firstPose = initialDollyBay?.dollyPose ?? layout.rooms.I.staticPose;
     camera.position.set(firstPose.position[0], firstPose.position[1], firstPose.position[2]);
     currentLookRef.current.set(firstPose.lookAt[0], firstPose.lookAt[1], firstPose.lookAt[2]);
     camera.lookAt(currentLookRef.current);
@@ -69,13 +76,20 @@ export function CameraRig({ layout, reducedMotion }: CameraRigProps) {
 
   useFrame((state, delta) => {
     const scroll = getScrollFrameState();
+    const dollyBay =
+      scroll.dollyTargetSlug !== null && scroll.dollyBlend > 0
+        ? layout.bays.find((bay) => bay.slug === scroll.dollyTargetSlug)
+        : undefined;
 
     if (reducedMotion) {
       const bayPose =
         scroll.activeRoomId === 'II' && scroll.activeBaySlug !== null
           ? layout.bays.find((bay) => bay.slug === scroll.activeBaySlug)?.pose
           : undefined;
-      const staticPose = bayPose ?? layout.rooms[scroll.activeRoomId].staticPose;
+      const staticPose =
+        dollyBay && scroll.dollyBlend > 0.5
+          ? dollyBay.dollyPose
+          : (bayPose ?? layout.rooms[scroll.activeRoomId].staticPose);
 
       camera.position.set(
         staticPose.position[0],
@@ -96,16 +110,33 @@ export function CameraRig({ layout, reducedMotion }: CameraRigProps) {
     splineData.lookCurve.getPoint(u, desiredLookRef.current);
 
     // Paralaje arquitectonico sutil sobre punto de vista sin alterar encuadre de obra
-    const swayScale = 1.0 - scroll.scrollEnergy * 0.65;
+    const dollyBlend = THREE.MathUtils.clamp(scroll.dollyBlend, 0, 1);
+    const swayScale = (1.0 - scroll.scrollEnergy * 0.65) * (1.0 - dollyBlend);
     desiredPosRef.current.x += state.pointer.x * 0.065 * swayScale;
     desiredPosRef.current.y += state.pointer.y * 0.045 * swayScale;
+
+    if (dollyBay && dollyBlend > 0) {
+      dollyPosVecRef.current.set(
+        dollyBay.dollyPose.position[0],
+        dollyBay.dollyPose.position[1],
+        dollyBay.dollyPose.position[2],
+      );
+      dollyLookVecRef.current.set(
+        dollyBay.dollyPose.lookAt[0],
+        dollyBay.dollyPose.lookAt[1],
+        dollyBay.dollyPose.lookAt[2],
+      );
+      desiredPosRef.current.lerp(dollyPosVecRef.current, dollyBlend);
+      desiredLookRef.current.lerp(dollyLookVecRef.current, dollyBlend);
+    }
 
     if (!initializedRef.current) {
       camera.position.copy(desiredPosRef.current);
       currentLookRef.current.copy(desiredLookRef.current);
       initializedRef.current = true;
     } else {
-      const alpha = 1 - Math.exp(-Math.min(delta, 0.05) * 6.5);
+      const smoothRate = 6.5 + dollyBlend * 11.5;
+      const alpha = 1 - Math.exp(-Math.min(delta, 0.05) * smoothRate);
       camera.position.lerp(desiredPosRef.current, alpha);
       currentLookRef.current.lerp(desiredLookRef.current, alpha);
     }

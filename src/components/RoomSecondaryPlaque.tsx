@@ -1,7 +1,53 @@
+import { useEffect, useRef, useState } from 'react';
 import type { PavilionLayout, RoomId } from '../scene/galleryLayout.ts';
 import { useI18n } from '../i18n/i18nContext.ts';
+import { preloadProjectDossier } from './projectDossierLoader.ts';
 import styles from './RoomNarrativeOverlay.module.css';
 import secondaryStyles from './RoomSecondaryPlaque.module.css';
+
+const PUBLIC_EMAIL = 'sebasmesadev@gmail.com';
+
+function legacyCopyText(value: string): boolean {
+  const field = document.createElement('textarea');
+  field.value = value;
+  field.setAttribute('readonly', '');
+  field.style.cssText = 'position:fixed;inset-block-start:0;inset-inline-start:0;opacity:0';
+  document.body.append(field);
+  field.select();
+  try {
+    // eslint-disable-next-line @typescript-eslint/no-deprecated -- Fallback explicito para contextos HTTP no seguros sin navigator.clipboard
+    return document.execCommand('copy');
+  } catch {
+    return false;
+  } finally {
+    field.remove();
+  }
+}
+
+async function copyEmailToClipboard(value: string): Promise<boolean> {
+  const maybeClipboard: unknown = Reflect.get(navigator, 'clipboard');
+  if (
+    typeof maybeClipboard === 'object' &&
+    maybeClipboard !== null &&
+    'writeText' in maybeClipboard &&
+    typeof maybeClipboard.writeText === 'function'
+  ) {
+    try {
+      await Promise.race([
+        Promise.resolve((maybeClipboard as Clipboard).writeText(value)),
+        new Promise<never>((_, reject) => {
+          window.setTimeout(() => {
+            reject(new Error('Clipboard timeout'));
+          }, 180);
+        }),
+      ]);
+      return true;
+    } catch {
+      // Fallback limpio cuando navigator.clipboard no esta autorizado, expira o falla
+    }
+  }
+  return legacyCopyText(value);
+}
 
 interface RoomSecondaryPlaqueProps {
   readonly layout: PavilionLayout;
@@ -9,6 +55,7 @@ interface RoomSecondaryPlaqueProps {
   readonly activeBaySlug: string | null;
   readonly reducedMotion: boolean;
   readonly onSelectRoom: (roomId: RoomId, baySlug?: string) => void;
+  readonly onBeforeOpenProject?: ((triggerEl: HTMLElement | null) => void) | undefined;
 }
 
 /**
@@ -20,8 +67,50 @@ export default function RoomSecondaryPlaque({
   activeBaySlug,
   reducedMotion,
   onSelectRoom,
+  onBeforeOpenProject,
 }: RoomSecondaryPlaqueProps) {
   const { dict } = useI18n();
+  const [copyStatus, setCopyStatus] = useState<'idle' | 'copied' | 'failed'>('idle');
+  const [copyAnnouncement, setCopyAnnouncement] = useState<string>('');
+  const copyTimerRef = useRef<number | null>(null);
+  const lastAnnouncementRef = useRef<string>('');
+
+  useEffect(() => {
+    if (activeRoomId === 'II') {
+      preloadProjectDossier();
+    }
+  }, [activeRoomId]);
+
+  useEffect(() => {
+    return () => {
+      if (copyTimerRef.current !== null) {
+        window.clearTimeout(copyTimerRef.current);
+      }
+    };
+  }, []);
+
+  const handleCopyEmail = async (): Promise<void> => {
+    const ok = await copyEmailToClipboard(PUBLIC_EMAIL);
+    if (copyTimerRef.current !== null) {
+      window.clearTimeout(copyTimerRef.current);
+    }
+
+    let message = ok ? dict.contact.emailCopiedFeedback : dict.contact.emailCopyErrorFeedback;
+    if (message === lastAnnouncementRef.current) {
+      message += '\u00A0';
+    }
+    lastAnnouncementRef.current = message;
+
+    setCopyStatus(ok ? 'copied' : 'failed');
+    setCopyAnnouncement(message);
+
+    copyTimerRef.current = window.setTimeout(() => {
+      setCopyStatus('idle');
+      setCopyAnnouncement('');
+      copyTimerRef.current = null;
+    }, 2600);
+  };
+
   const plaqueClass = reducedMotion
     ? `${styles['plaque'] ?? ''} ${styles['plaqueReduced'] ?? ''}`
     : styles['plaque'];
@@ -88,6 +177,9 @@ export default function RoomSecondaryPlaque({
               href={`#obra/${activeBay.slug}`}
               className={styles['primaryAction']}
               data-testid={`open-bay-${activeBay.slug}`}
+              onClick={(event) => {
+                onBeforeOpenProject?.(event.currentTarget);
+              }}
             >
               {dict.gallery.openProject} · {activeBay.title}
             </a>
@@ -148,9 +240,38 @@ export default function RoomSecondaryPlaque({
             <div className={secondaryStyles['specRow']}>
               <dt className={secondaryStyles['specTerm']}>{dict.contact.emailLabel}</dt>
               <dd className={secondaryStyles['specValue']}>
-                <a href="mailto:sebasmesadev@gmail.com" className={secondaryStyles['inlineLink']}>
-                  sebasmesadev@gmail.com
-                </a>
+                <div className={secondaryStyles['copyGroup']}>
+                  <a href={`mailto:${PUBLIC_EMAIL}`} className={secondaryStyles['inlineLink']}>
+                    {PUBLIC_EMAIL}
+                  </a>
+                  <button
+                    type="button"
+                    data-testid="copy-email-button"
+                    data-copied={copyStatus === 'copied' ? '' : undefined}
+                    data-failed={copyStatus === 'failed' ? '' : undefined}
+                    className={secondaryStyles['copyAction']}
+                    onClick={() => {
+                      void handleCopyEmail();
+                    }}
+                  >
+                    <span aria-hidden="true" className={secondaryStyles['copyIndicator']}>
+                      {copyStatus === 'copied' ? '✓' : '❐'}
+                    </span>
+                    <span>{dict.contact.copyEmailLabel}</span>
+                  </button>
+                  <span
+                    role="status"
+                    aria-live="polite"
+                    data-testid="copy-email-status"
+                    className={
+                      copyAnnouncement.length > 0
+                        ? secondaryStyles['copyStatusVisible']
+                        : secondaryStyles['copyStatusIdle']
+                    }
+                  >
+                    {copyAnnouncement}
+                  </span>
+                </div>
               </dd>
             </div>
             <div className={secondaryStyles['specRow']}>
@@ -159,7 +280,7 @@ export default function RoomSecondaryPlaque({
                 <a
                   href="https://github.com/SebasMesa"
                   target="_blank"
-                  rel="noreferrer"
+                  rel="noopener noreferrer"
                   className={secondaryStyles['inlineLink']}
                 >
                   @SebasMesa
@@ -172,7 +293,7 @@ export default function RoomSecondaryPlaque({
                 <a
                   href="https://instagram.com/lefiamma"
                   target="_blank"
-                  rel="noreferrer"
+                  rel="noopener noreferrer"
                   className={secondaryStyles['inlineLink']}
                 >
                   @lefiamma

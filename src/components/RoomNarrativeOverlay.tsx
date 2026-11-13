@@ -10,6 +10,7 @@ interface RoomNarrativeOverlayProps {
   readonly activeBaySlug: string | null;
   readonly reducedMotion: boolean;
   readonly onSelectRoom: (roomId: RoomId, baySlug?: string) => void;
+  readonly onBeforeOpenProject?: ((triggerEl: HTMLElement | null) => void) | undefined;
 }
 
 /**
@@ -22,6 +23,7 @@ export function RoomNarrativeOverlay({
   activeBaySlug,
   reducedMotion,
   onSelectRoom,
+  onBeforeOpenProject,
 }: RoomNarrativeOverlayProps) {
   const { dict } = useI18n();
   const roomMeta = dict.rooms[activeRoomId];
@@ -78,6 +80,7 @@ export function RoomNarrativeOverlay({
             activeBaySlug={activeBaySlug}
             reducedMotion={reducedMotion}
             onSelectRoom={onSelectRoom}
+            onBeforeOpenProject={onBeforeOpenProject}
           />
         </Suspense>
       )}

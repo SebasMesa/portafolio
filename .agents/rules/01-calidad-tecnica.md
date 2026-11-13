@@ -24,4 +24,5 @@
 ## 4. Higiene de código, Git y entregables
 - Estructura modular por dominio (`src/scene/`, `src/shaders/`, `src/config/`, `src/content/`, `src/i18n/`, `src/components/`, `src/styles/`).
 - Commits convencionales (`chore:`, `feat:`, `fix:`, `perf:`, `docs:`) sobre ramas por fase (`phase-0/fundacion`, `phase-1/escena-y-shader`, etc.).
+- Ningún script de auditoría o servidor temporal (`vite preview`, Chromium/Playwright, etc.) puede ejecutarse sin un *watchdog timeout* duro (`<= 90 s`), limpieza explícita del árbol de procesos hijos en Windows (`taskkill /F /T /PID`) dentro de un bloque `finally` y salida explícita con `process.exit(0)` para evitar procesos huérfanos bloqueados.
 - Al cierre de cada fase, eliminar cualquier `repomix-output*.xml` previo en la raíz y regenerar un `repomix-output.xml` limpio (excluyendo `node_modules`, `dist`, `.git`, `legacy` y binarios) para auditoría externa.

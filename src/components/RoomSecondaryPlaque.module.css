@@ -118,3 +118,62 @@
 .secondaryAction:hover {
   border-color: var(--color-ink-muted);
 }
+
+.copyGroup {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.55rem 0.75rem;
+}
+
+.copyAction {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  min-inline-size: 24px;
+  min-block-size: 34px;
+  padding: 0.3rem 0.68rem;
+  background-color: var(--color-stone);
+  border: 1px solid var(--color-mortar);
+  border-radius: var(--radius-plaque);
+  color: var(--color-ink);
+  font-family: var(--font-mono);
+  font-size: var(--text-mono-meta);
+  cursor: pointer;
+}
+
+.copyAction:hover {
+  border-color: var(--color-ink-muted);
+}
+
+.copyAction[data-copied] {
+  background-color: var(--color-glaze-deep);
+  border-color: var(--color-glaze-deep);
+  color: var(--color-stone);
+}
+
+.copyAction:focus-visible {
+  outline: 2px solid var(--color-focus-stone);
+  outline-offset: 2px;
+}
+
+.copyIndicator {
+  font-size: 0.85em;
+  line-height: 1;
+}
+
+.copyStatusIdle {
+  opacity: 0;
+  font-family: var(--font-mono);
+  font-size: var(--text-mono-meta);
+  color: var(--color-accent-text);
+  transition: opacity 150ms ease;
+}
+
+.copyStatusVisible {
+  opacity: 1;
+  font-family: var(--font-mono);
+  font-size: var(--text-mono-meta);
+  color: var(--color-accent-text);
+  transition: opacity 150ms ease;
+}

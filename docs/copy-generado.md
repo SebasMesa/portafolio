@@ -4,9 +4,9 @@
 
 ---
 
-## Estado Actual (Fase 2 — Diccionarios tipados `src/i18n/es.ts` y `src/i18n/en.ts`)
+## Estado Actual (Fase 3 — Diccionarios tipados `src/i18n/es.ts`, `src/i18n/en.ts` y lámina `<ProjectDossier />`)
 
-Todos los textos provisionales migraron del módulo de estudio de Fase 1 a los diccionarios bilingües `ES / EN`. Los nombres reales (`Sebastian Mesa`, `Campus`, `Bonco S.A.S`), la ubicación (`Medellín, Colombia`), la disponibilidad (`Freelance / Full-time`) y los canales permitidos (`sebasmesadev@gmail.com`, `@SebasMesa`, `@lefiamma`) son hechos verificados y **no** se etiquetan como `COPY-GEN`.
+Todos los textos de interfaz viven en los diccionarios bilingües `ES / EN`. Los nombres reales (`Sebastian Mesa`, `Campus`, `Bonco S.A.S`), la ubicación (`Medellín, Colombia`), la disponibilidad (`Freelance / Full-time`), los canales permitidos (`sebasmesadev@gmail.com`, `@SebasMesa`, `@lefiamma`) y los hechos técnicos/funcionales de [`blueprint/BLUEPRINT-PORTFOLIO-ART.md`](../blueprint/BLUEPRINT-PORTFOLIO-ART.md) §6 son datos verificados y **no** se etiquetan como `COPY-GEN` (las versiones en inglés de `src/content/projects.ts` son traducciones fieles de dichos hechos verificados).
 
 | ID de clave i18n | Estancia / Ubicación | Texto `ES` (`COPY-GEN`) | Texto `EN` (`COPY-GEN`) | Base factual |
 | :--- | :--- | :--- | :--- | :--- |
@@ -38,10 +38,8 @@ Todos los textos provisionales migraron del módulo de estudio de Fase 1 a los d
 | `craft.ctaNext` | Estancia III — Siguiente | `Ir al patinillo` *(COPY-GEN)* | `Continue to patio` *(COPY-GEN)* | Paso a Estancia IV |
 | `contact.eyebrow` / `heading` | Estancia IV | `Estancia IV · Patinillo al Ocaso` / `Conversación directa` *(COPY-GEN)* | `Room IV · Dusk Contact Patio` / `Direct inquiry` *(COPY-GEN)* | Cierre directo sin formularios falsos |
 | `contact.emailLabel` / `returnTop` | Estancia IV | `Correo` / `Volver al umbral` *(COPY-GEN)* | `Email` / `Return to threshold` *(COPY-GEN)* | Retorno accesible y enlace directo |
-
----
-
-## Reservadas para Fase 3 (cuando ingresen `<ProjectDossier />` y copia en 1 clic)
-- `gallery.campusPendingNote` (`Expediente técnico en documentación.` / `Technical dossier under documentation.`)
-- `contact.copyEmail` / `contact.copiedToast` (`Copiar correo` / `Correo copiado al portapapeles`)
-- `dossier.close` (`Volver a la galería` / `Return to gallery`)
+| `contact.copyEmailLabel` | Estancia IV — Botón copia | `Copiar correo` *(COPY-GEN)* | `Copy email` *(COPY-GEN)* | Acción explícita en 1 clic |
+| `contact.emailCopiedFeedback` / `emailCopyErrorFeedback` | Estancia IV — `aria-live` | `Correo copiado al portapapeles` / `No se pudo copiar automáticamente` *(COPY-GEN)* | `Email copied to clipboard` / `Could not copy automatically` *(COPY-GEN)* | Retroalimentación accesible `role="status"` |
+| `dossier.closeLabel` | `<ProjectDossier />` | `Volver a la galería` *(COPY-GEN)* | `Return to gallery` *(COPY-GEN)* | Regreso a Estancia II |
+| `dossier.*` (rótulos de ficha) | `<ProjectDossier />` | `Síntesis`, `Alcance y flujo formativo`, `Arquitectura modular`, `Decisiones de ingeniería`, `Registro visual`, `Tecnologías`, `Acceso externo`, `Visitar sitio en vivo`, `Ver repositorio`, `Pabellón principal · Expediente`, `Vano modular · Expediente` *(COPY-GEN)* | `Overview`, `Scope & learning flow`, `Modular architecture`, `Engineering decisions`, `Visual record`, `Stack`, `External links`, `Visit live site`, `View repository`, `Main pavilion · Dossier`, `Modular bay · Dossier` *(COPY-GEN)* | Etiquetas estructurales bilingües |
+| `bayMediaCatalog` (`Campus` placa 3D) | Estancia II — Canvas 3D | `Expediente técnico · Selecciona el vano para abrir la lámina` *(COPY-GEN)* | *(Plaque monolingüe arquitectónica)* | Indicación sobria en placa mientras llega captura real |

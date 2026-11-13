@@ -1,10 +1,13 @@
 import { useEffect, useLayoutEffect, useMemo, useRef } from 'react';
 import * as THREE from 'three';
+import type { PaletteDefinition } from '../../config/theme.config.ts';
 import type { PavilionLayout } from '../galleryLayout.ts';
 import { createMergedBoxesGeometry } from '../architecturalGeometry.ts';
+import { BayArtworkPlates } from './BayArtworkPlates.tsx';
 
 interface BasinGalleryRoomProps {
   readonly layout: PavilionLayout;
+  readonly palette: PaletteDefinition;
   readonly limestoneMaterial: THREE.ShaderMaterial;
   readonly plateMaterial: THREE.ShaderMaterial;
   readonly showCelosiaBeams: boolean;
@@ -20,6 +23,7 @@ const MODULAR_PORTAL_HEIGHT = 2.05;
  */
 export function BasinGalleryRoom({
   layout,
+  palette,
   limestoneMaterial,
   plateMaterial,
   showCelosiaBeams,
@@ -165,7 +169,7 @@ export function BasinGalleryRoom({
             geometry={featuredGeometry}
             material={limestoneMaterial}
           />
-          {/* Lienzo arquitectonico preparado para capturar la lamina visual real en Fase 3 */}
+          {/* Lienzo arquitectonico de respaldo */}
           <mesh
             position={[
               featuredBay.centerX,
@@ -192,6 +196,9 @@ export function BasinGalleryRoom({
           />
         </>
       ) : null}
+
+      {/* Placas y capturas reales de obra dentro de cada vano */}
+      <BayArtworkPlates layout={layout} palette={palette} />
 
       {/* Vigas de celosia superior sobre el canal (omitidas en low) */}
       {celosiaCount > 0 ? (

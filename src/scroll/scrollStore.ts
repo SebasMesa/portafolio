@@ -7,6 +7,8 @@ export interface ScrollFrameState {
   scrollEnergy: number;
   activeRoomId: RoomId;
   activeBaySlug: string | null;
+  dollyTargetSlug: string | null;
+  dollyBlend: number;
 }
 
 export interface ScrollLocationSnapshot {
@@ -20,6 +22,8 @@ const frameState: ScrollFrameState = {
   scrollEnergy: 0,
   activeRoomId: 'I',
   activeBaySlug: null,
+  dollyTargetSlug: null,
+  dollyBlend: 0,
 };
 
 let locationSnapshot: ScrollLocationSnapshot = {
@@ -78,6 +82,12 @@ export function updateScrollFrame(
     };
     emitLocationChange();
   }
+}
+
+export function setDollyState(targetSlug: string | null, blend: number): void {
+  const clamped = blend <= 0 ? 0 : blend >= 1 ? 1 : blend;
+  frameState.dollyTargetSlug = clamped <= 0 ? null : targetSlug;
+  frameState.dollyBlend = clamped;
 }
 
 export function computeTargetScrollTopPx(targetProgress: number): number {

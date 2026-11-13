@@ -74,8 +74,29 @@ export const ES_DICTIONARY: Dictionary = {
     eyebrow: 'Estancia IV · Patinillo al Ocaso', // COPY-GEN
     heading: 'Conversación directa', // COPY-GEN
     emailLabel: 'Correo', // COPY-GEN
+    copyEmailLabel: 'Copiar correo', // COPY-GEN
+    emailCopiedFeedback: 'Correo copiado al portapapeles', // COPY-GEN
+    emailCopyErrorFeedback: 'No se pudo copiar automáticamente', // COPY-GEN
     githubLabel: 'GitHub',
     instagramLabel: 'Instagram',
     returnTop: 'Volver al umbral', // COPY-GEN
+  },
+  dossier: {
+    closeLabel: 'Volver a la galería', // COPY-GEN
+    yearLabel: 'Año', // COPY-GEN
+    roleLabel: 'Rol', // COPY-GEN
+    summaryLabel: 'Síntesis', // COPY-GEN
+    scopeLabel: 'Alcance y flujo formativo', // COPY-GEN
+    architectureLabel: 'Arquitectura modular', // COPY-GEN
+    decisionsLabel: 'Decisiones de ingeniería', // COPY-GEN
+    galleryLabel: 'Registro visual', // COPY-GEN
+    stackLabel: 'Tecnologías', // COPY-GEN
+    linksLabel: 'Acceso externo', // COPY-GEN
+    liveLinkLabel: 'Visitar sitio en vivo', // COPY-GEN
+    repositoryLinkLabel: 'Ver repositorio', // COPY-GEN
+    featuredTag: 'Pabellón principal · Expediente', // COPY-GEN
+    modularTag: 'Vano modular · Expediente', // COPY-GEN
+    notFoundTitle: 'Obra no catalogada', // COPY-GEN
+    notFoundBody: 'No existe ningún proyecto publicado bajo este identificador.', // COPY-GEN
   },
 };

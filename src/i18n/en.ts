@@ -73,8 +73,29 @@ export const EN_DICTIONARY: Dictionary = {
     eyebrow: 'Room IV · Dusk Contact Patio', // COPY-GEN
     heading: 'Direct inquiry', // COPY-GEN
     emailLabel: 'Email', // COPY-GEN
+    copyEmailLabel: 'Copy email', // COPY-GEN
+    emailCopiedFeedback: 'Email copied to clipboard', // COPY-GEN
+    emailCopyErrorFeedback: 'Could not copy automatically', // COPY-GEN
     githubLabel: 'GitHub',
     instagramLabel: 'Instagram',
     returnTop: 'Return to threshold', // COPY-GEN
+  },
+  dossier: {
+    closeLabel: 'Return to gallery', // COPY-GEN
+    yearLabel: 'Year', // COPY-GEN
+    roleLabel: 'Role', // COPY-GEN
+    summaryLabel: 'Overview', // COPY-GEN
+    scopeLabel: 'Scope & learning flow', // COPY-GEN
+    architectureLabel: 'Modular architecture', // COPY-GEN
+    decisionsLabel: 'Engineering decisions', // COPY-GEN
+    galleryLabel: 'Visual record', // COPY-GEN
+    stackLabel: 'Stack', // COPY-GEN
+    linksLabel: 'External links', // COPY-GEN
+    liveLinkLabel: 'Visit live site', // COPY-GEN
+    repositoryLinkLabel: 'View repository', // COPY-GEN
+    featuredTag: 'Main pavilion · Dossier', // COPY-GEN
+    modularTag: 'Modular bay · Dossier', // COPY-GEN
+    notFoundTitle: 'Uncatalogued work', // COPY-GEN
+    notFoundBody: 'No published project matches this identifier.', // COPY-GEN
   },
 };

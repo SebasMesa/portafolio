@@ -77,36 +77,31 @@ export default defineConfig({
     sourcemap: false,
     cssCodeSplit: true,
     chunkSizeWarningLimit: 760,
-    rollupOptions: {
+    rolldownOptions: {
       output: {
-        manualChunks(id) {
-          const norm = id.replace(/\\/g, '/');
-          if (norm.includes('/node_modules/three/')) {
-            return 'vendor-three';
-          }
-          if (
-            norm.includes('/node_modules/@react-three/') ||
-            norm.includes('/node_modules/react-reconciler/') ||
-            norm.includes('/node_modules/its-fine/') ||
-            norm.includes('/node_modules/zustand/') ||
-            norm.includes('/node_modules/suspend-react/')
-          ) {
-            return 'vendor-r3f';
-          }
-          if (
-            norm.includes('/node_modules/gsap/') ||
-            norm.includes('/node_modules/lenis/')
-          ) {
-            return 'vendor-scroll';
-          }
-          if (
-            norm.includes('/node_modules/react-dom/') ||
-            norm.includes('/node_modules/react/') ||
-            norm.includes('/node_modules/scheduler/')
-          ) {
-            return 'vendor-react';
-          }
-          return undefined;
+        codeSplitting: {
+          groups: [
+            {
+              name: 'vendor-react',
+              test: /[\\/]node_modules[\\/](?:react|react-dom|scheduler)[\\/]/,
+              priority: 40,
+            },
+            {
+              name: 'vendor-three',
+              test: /[\\/]node_modules[\\/]three[\\/]/,
+              priority: 30,
+            },
+            {
+              name: 'vendor-r3f',
+              test: /[\\/]node_modules[\\/](?:@react-three|react-reconciler|its-fine|zustand|suspend-react)[\\/]/,
+              priority: 20,
+            },
+            {
+              name: 'vendor-scroll',
+              test: /[\\/]node_modules[\\/](?:gsap|lenis)[\\/]/,
+              priority: 10,
+            },
+          ],
         },
       },
     },

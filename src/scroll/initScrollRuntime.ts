@@ -2,7 +2,7 @@ import { gsap } from 'gsap/gsap-core';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import Lenis from 'lenis';
 import type { PavilionLayout } from '../scene/galleryLayout.ts';
-import { computeTargetScrollTopPx, updateScrollFrame } from './scrollStore.ts';
+import { computeTargetScrollTopPx, setDollyState, updateScrollFrame } from './scrollStore.ts';
 
 // Provee gsap.utils.checkPrefix cuando se omite CSSPlugin para mantener el chunk <= 45 KB gzip
 const gsapUtilsCompat = gsap.utils as unknown as Record<string, unknown>;
@@ -23,7 +23,15 @@ if (typeof gsapUtilsCompat['checkPrefix'] !== 'function') {
 gsap.registerPlugin(ScrollTrigger);
 
 export interface ScrollRuntimeController {
-  readonly scrollToProgress: (progress: number) => void;
+  readonly scrollToProgress: (progress: number, immediate?: boolean) => void;
+  readonly pause: () => void;
+  readonly resume: () => void;
+  readonly tweenDolly: (
+    targetSlug: string | null,
+    targetBlend: number,
+    durationSec: number,
+    onComplete?: () => void,
+  ) => void;
   readonly refresh: () => void;
   readonly destroy: () => void;
 }
@@ -46,6 +54,9 @@ export function initScrollRuntime(
 
   let currentVelocity = 0;
   let destroyed = false;
+  let paused = false;
+  let activeDollySlug: string | null = null;
+  const dollyProxy = { value: 0 };
 
   const lenis = reducedMotion
     ? null
@@ -55,8 +66,8 @@ export function initScrollRuntime(
         wheelMultiplier: 0.92,
       });
 
-  const syncProgress = (progress: number, velocity: number): void => {
-    if (destroyed) return;
+  const syncProgress = (progress: number, velocity: number, forceSync = false): void => {
+    if (destroyed || (paused && !forceSync)) return;
     updateScrollFrame(layout, progress, velocity, reducedMotion, baseSunElevationDeg);
   };
 
@@ -105,16 +116,77 @@ export function initScrollRuntime(
     syncProgress(trigger.progress, 0);
   }
 
-  const scrollToProgress = (targetProgress: number): void => {
+  const scrollToProgress = (targetProgress: number, immediate = false): void => {
     const topPx = computeTargetScrollTopPx(targetProgress);
-    if (lenis && !reducedMotion) {
+    if (lenis && !reducedMotion && !immediate) {
       lenis.scrollTo(topPx, {
         duration: 1.35,
       });
       return;
     }
+    if (lenis && immediate) {
+      lenis.scrollTo(topPx, { immediate: true, force: true });
+    }
     window.scrollTo({ top: topPx, behavior: 'auto' });
-    syncProgress(targetProgress, 0);
+    syncProgress(targetProgress, 0, immediate);
+  };
+
+  const pause = (): void => {
+    paused = true;
+    currentVelocity = 0;
+    lenis?.stop();
+  };
+
+  const resume = (): void => {
+    paused = false;
+    lenis?.start();
+    ScrollTrigger.refresh();
+  };
+
+  const tweenDolly = (
+    targetSlug: string | null,
+    targetBlend: number,
+    durationSec: number,
+    onComplete?: () => void,
+  ): void => {
+    if (destroyed) return;
+    gsap.killTweensOf(dollyProxy);
+    if (targetSlug !== null) {
+      activeDollySlug = targetSlug;
+    }
+
+    if (reducedMotion || durationSec <= 0) {
+      dollyProxy.value = targetBlend;
+      if (targetBlend <= 0) {
+        activeDollySlug = null;
+        setDollyState(null, 0);
+      } else {
+        setDollyState(activeDollySlug, targetBlend);
+      }
+      onComplete?.();
+      return;
+    }
+
+    gsap.to(dollyProxy, {
+      value: targetBlend,
+      duration: durationSec,
+      ease: 'power3.inOut',
+      onUpdate: () => {
+        if (!destroyed) {
+          setDollyState(activeDollySlug, dollyProxy.value);
+        }
+      },
+      onComplete: () => {
+        if (destroyed) return;
+        if (targetBlend <= 0) {
+          activeDollySlug = null;
+          setDollyState(null, 0);
+        } else {
+          setDollyState(activeDollySlug, targetBlend);
+        }
+        onComplete?.();
+      },
+    });
   };
 
   const refresh = (): void => {
@@ -123,6 +195,8 @@ export function initScrollRuntime(
 
   const destroy = (): void => {
     destroyed = true;
+    gsap.killTweensOf(dollyProxy);
+    setDollyState(null, 0);
     trigger.kill();
     if (lenis) {
       gsap.ticker.remove(onTicker);
@@ -135,6 +209,9 @@ export function initScrollRuntime(
 
   return {
     scrollToProgress,
+    pause,
+    resume,
+    tweenDolly,
     refresh,
     destroy,
   };
