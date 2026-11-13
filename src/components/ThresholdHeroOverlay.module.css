@@ -1,0 +1,93 @@
+.overlayRoot {
+  position: fixed;
+  inset: 0;
+  z-index: 3;
+  pointer-events: none;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  padding: var(--space-gutter);
+}
+
+.topBar {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 1rem;
+}
+
+.roomMarker {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 0.45rem 0.85rem;
+  background-color: var(--color-stone-elevated);
+  border: 1px solid var(--color-mortar);
+  border-radius: var(--radius-plaque);
+  color: var(--color-ink);
+  font-size: var(--text-mono-meta);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  pointer-events: auto;
+}
+
+.roomIndex {
+  color: var(--color-accent-text);
+  font-weight: 600;
+}
+
+.plaqueWrap {
+  max-inline-size: min(35.5rem, 100%);
+  pointer-events: auto;
+}
+
+.limestonePlaque {
+  background-color: var(--color-stone-elevated);
+  color: var(--color-ink);
+  border: 1px solid var(--color-mortar);
+  border-inline-start: 4px solid var(--color-glaze-deep);
+  border-radius: var(--radius-plaque);
+  padding: clamp(1.15rem, 2.2vw, 1.9rem);
+}
+
+.eyebrow {
+  margin-bottom: 0.65rem;
+  font-size: var(--text-mono-meta);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--color-accent-text);
+}
+
+.title {
+  font-family: var(--font-display);
+  font-weight: 400;
+  font-size: var(--text-display-hero);
+  line-height: 0.94;
+  letter-spacing: -0.025em;
+  text-wrap: balance;
+  color: var(--color-ink);
+}
+
+.titleItalic {
+  font-style: italic;
+}
+
+.subtitle {
+  margin-top: 1rem;
+  max-inline-size: var(--measure-intro);
+  font-size: var(--text-body-lead);
+  line-height: 1.5;
+  color: var(--color-ink-muted);
+}
+
+.hintRow {
+  margin-top: 1.15rem;
+  padding-top: 0.85rem;
+  border-top: 1px solid var(--color-mortar);
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 0.5rem 1.5rem;
+  font-size: var(--text-mono-meta);
+  color: var(--color-ink-muted);
+}

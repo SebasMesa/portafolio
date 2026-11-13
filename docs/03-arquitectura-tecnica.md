@@ -1,6 +1,6 @@
 # Arquitectura Técnica — `portfolio-art`
 
-> **Stack obligatorio:** Vite (`~8.3`) + React 19 (`~19.3`) + TypeScript (`strict: true`, cero `any`) + Three.js (`~0.187`, WebGL2 / TSL) + React Three Fiber (`~9.8`) + GSAP `ScrollTrigger` (`~3.15`) + Lenis (`~1.3`) + Zod (`~4.6`) + CSS Modules con Custom Properties nativas.
+> **Stack obligatorio:** Vite (`~8.3`) + React 19 (`~19.3`) + TypeScript (`strict: true`, cero `any`) + Three.js (`~0.187`, **WebGL2 `WebGLRenderer` + shaders modulares `GLSL 300 ES` tipados**, descartando `three/webgpu`) + React Three Fiber (`~9.8`) + GSAP `ScrollTrigger` (`~3.15`) + Lenis (`~1.3`) + Zod (`~4.6`) + CSS Modules con Custom Properties nativas.
 > **Prohibido:** Tailwind CSS, librerías de UI externas, múltiples `<Canvas>`, `MeshPhysicalMaterial` con `transmission` en tiempo real y assets de sonido/3D legados.
 
 ---
@@ -69,14 +69,14 @@ portfolio-art/
 
 ---
 
-## 2. Pipeline de Renderizado (TSL / WebGL2 a 60 FPS)
+## 2. Pipeline de Renderizado (WebGL2 + GLSL 300 ES a 60 FPS)
 
-### 2.1 Estrategia WebGL2 / TSL sin FBO ni `MeshPhysicalMaterial transmission`
+### 2.1 Estrategia WebGL2 (`GLSL 300 ES`) sin `three/webgpu`, FBOs ni `MeshPhysicalMaterial transmission`
 
-En `three@0.187.0` es clave vigilar el presupuesto de JS inicial: usar el submódulo completo `three/webgpu` puede inflar el chunk gráfico inicial respecto a `WebGLRenderer` estándar. Por tanto:
+En `three@0.187.0` es clave proteger el presupuesto de descarga de `<= 215 KB` gzip para el motor 3D: importar `three/webgpu` introduce runtime WGSL/WebGPU adicional no amortizado en este presupuesto. Por tanto:
 
-- **Base obligatoria de producción:** Único `<Canvas>` sobre **WebGL2 (`WebGLRenderer`, antialias según tier)** con shaders escritos en arquitectura nodular equivalente a TSL y compilados en GLSL 300 es limpio (`src/shaders/*.glsl`), manteniendo **cero objetos pesados de `three/webgpu`** si el spike de Fase 1 demuestra mayor peso en red. *(Si en el spike de Fase 1 `three/tsl` sobre WebGL2 backend cumple `< 190 KB gzip` totales para Three+R3F, se documentará la paridad antes de cerrar Fase 1).*
-- **Cero render targets adicionales (`0 FBO passes`):** Ni transmisión física de doble pasada ni simulación ping-pong de fluidos ni post-procesado Bloom costoso; todo el realismo óptico ocurre en una sola pasada por fragmento.
+- **Decisión oficial de producción:** Único `<Canvas>` sobre **WebGL2 (`WebGLRenderer`, antialias según tier)** con shaders modulares **GLSL 300 ES** tipados (`src/shaders/*.glsl` importados vía `?raw` y compilados en `materialRegistry.ts`), **descartando `three/webgpu`**.
+- **Cero render targets adicionales (`0 FBO passes`):** Ni transmisión física de doble pasada ni simulación ping-pong de fluidos ni post-procesado Bloom costoso; todo el realismo óptico (paralaje interno, micro-craquelado dentro del esmalte, Beer-Lambert, dispersión sutil RGB, Fresnel, GGX, celosía solar y cáusticas) ocurre en una sola pasada analítica por fragmento.
 
 ### 2.2 Modelo Físico Analítico del Azulejo Vítreo (`glazeTile.frag.glsl`)
 

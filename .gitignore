@@ -1,0 +1,13 @@
+# Dependencies & build
+node_modules/
+dist/
+.vite/
+
+# Local artifacts & repomix snapshots
+repomix-output*.xml
+legacy/
+*.local
+
+# OS & editor
+.DS_Store
+Thumbs.db

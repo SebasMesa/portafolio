@@ -1,12 +1,12 @@
 # Estándares de Calidad Técnica y Rendimiento — portfolio-art
 
 ## 1. Presupuestos de rendimiento (60 FPS reales)
-- **Canvas único persistente:** Un solo `<Canvas>` WebGL2/WebGPU (TSL) sincronizado con el scroll de Lenis y GSAP ScrollTrigger. Prohibido montar múltiples contextos WebGL.
+- **Canvas único persistente:** Un solo `<Canvas>` **WebGL2 (`WebGLRenderer` + shaders modulares `GLSL 300 ES` tipados, descartando `three/webgpu` para proteger `<= 215 KB` gzip)** sincronizado con el scroll de Lenis y GSAP ScrollTrigger. Prohibido montar múltiples contextos WebGL.
 - **LCP < 2.2 s / CLS < 0.05 / INP < 150 ms:** Renderizar póster/fondo arquitectónico CSS inmediato antes de fundir el `<Canvas>` para garantizar LCP instantáneo.
 - **Tiers adaptativos de calidad (`tier: 'high' | 'medium' | 'low'`):**
   - Detección automática según GPU, `deviceMemory`, `hardwareConcurrency` y FPS reales, con override disponible solo por query param de desarrollo (`?tier=low|medium|high` y `?debug=1`).
   - DPR acotado a `[1, 2]` en `high`, `[1, 1.5]` en `medium` y `1` en `low`.
-  - Prohibido `MeshPhysicalMaterial` con `transmission` en tiempo real sobre geometrías complejas; simular refracción vítrea, espesor cerámico, Fresnel y cáusticas mediante shaders TSL/GLSL personalizados de bajo costo.
+  - Prohibido `MeshPhysicalMaterial` con `transmission` en tiempo real sobre geometrías complejas; simular refracción vítrea, espesor cerámico, Fresnel y cáusticas mediante shaders `GLSL 300 ES` personalizados de bajo costo.
 - **Presupuesto de peso:** JS inicial comprimido (sin chunks diferidos de Three.js si se cargan tras primer paint, o bundle total inicial) optimizado y medido con cifras reales en cada fase.
 
 ## 2. Tipografía y sistema de diseño

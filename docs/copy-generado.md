@@ -4,12 +4,15 @@
 
 ---
 
-## Estado Actual (Fase 0)
+## Estado Actual (Fase 1)
 
-Durante la Fase 0 no existe código de aplicación desplegado aún. A continuación se listan las piezas textuales **propuestas para las Fases 2 y 3** (bilingües `ES` / `EN`) derivadas únicamente de hechos aprobados, listas para revisión del dueño antes de su publicación:
+Textos `COPY-GEN` activos en el estudio de Estancia I (`src/content/labThresholdCopy.ts`) y piezas propuestas para las Fases 2 y 3 (bilingües `ES` / `EN`), derivadas únicamente de hechos aprobados:
 
 | ID de clave i18n | Estancia / Ubicación | Texto propuesto `ES` (`COPY-GEN`) | Texto propuesto `EN` (`COPY-GEN`) | Base factual |
 | :--- | :--- | :--- | :--- | :--- |
+| `lab.roomLabel` | Estancia I — Marcador de fase | `Umbral Solar · Estudio I` *(COPY-GEN)* | `Solar Threshold · Study I` *(COPY-GEN)* | Etiqueta espacial temporal del estudio de Fase 1 |
+| `lab.waterPromptActive` | Estancia I — Pie táctil | `Desplaza el cursor o pulsa sobre el agua` *(COPY-GEN)* | `Move cursor or tap over the water` *(COPY-GEN)* | Indicación de interacción hídrica en vivo |
+| `lab.waterPromptReduced` | Estancia I — Pie accesible | `Movimiento reducido activo` *(COPY-GEN)* | `Reduced motion active` *(COPY-GEN)* | Estado accesible `prefers-reduced-motion` |
 | `hero.eyebrow` | Estancia I — Umbral Solar | `Sebastian Mesa · Arquitectura Web` *(COPY-GEN)* | `Sebastian Mesa · Web Architecture` *(COPY-GEN)* | Nombre oficial + enfoque Full Stack rescatado (`About.jsx:4652`) |
 | `hero.headline` | Estancia I — Umbral Solar | `Sistemas digitales pensados con rigor estructural y oficio visual.` *(COPY-GEN)* | `Digital systems shaped with structural rigor and visual craft.` *(COPY-GEN)* | Síntesis conceptual aprobada sin clichés ni métricas inventadas |
 | `hero.cta` | Estancia I — Umbral Solar | `Recorrer el estanque` *(COPY-GEN)* | `Enter the basin` *(COPY-GEN)* | Metáfora de la Estancia I |

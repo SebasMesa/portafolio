@@ -1,0 +1,34 @@
+:root {
+  /* Valores por defecto sincronizados con jade (bootstrapTheme los sobreescribe antes del primer render segun ACTIVE_PALETTE) */
+  --color-stone: #F4EFE6;
+  --color-stone-elevated: #FAF7F1;
+  --color-mortar: #DBD3C5;
+  --color-ink: #0B1411;
+  --color-ink-muted: #3E4D47;
+  --color-glaze-deep: #0A4A3C;
+  --color-glaze-mid: #177E65;
+  --color-accent-text: #0E5C49;
+  --color-caustic: #5CE1B8;
+  --color-focus-stone: #0A4A3C;
+  --color-focus-deep: #5CE1B8;
+
+  /* Familias tipograficas */
+  --font-display: 'Mazius Display', 'Mazius Fallback', Georgia, serif;
+  --font-sans: 'Plus Jakarta Sans', 'Jakarta Fallback', system-ui, -apple-system, sans-serif;
+  --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
+
+  /* Escala tipografica fluida */
+  --text-display-hero: clamp(2.75rem, 6.2vw + 1rem, 6.75rem);
+  --text-display-section: clamp(2rem, 3.8vw + 0.75rem, 4rem);
+  --text-title-work: clamp(1.5rem, 2.2vw + 0.6rem, 2.5rem);
+  --text-body-lead: clamp(1.0625rem, 0.55vw + 0.95rem, 1.25rem);
+  --text-body: clamp(0.9375rem, 0.25vw + 0.875rem, 1.0625rem);
+  --text-mono-meta: clamp(0.75rem, 0.15vw + 0.72rem, 0.84375rem);
+
+  /* Arquitectura espacial y lectura */
+  --measure-reading: 62ch;
+  --measure-intro: 52ch;
+  --space-gutter: clamp(1.25rem, 4vw, 4.5rem);
+  --radius-tile: 3px;
+  --radius-plaque: 2px;
+}

@@ -24,7 +24,7 @@
   - Tipografías quemadas por IA: *Instrument Serif*, *Playfair Display*, *Cormorant Garamond*, *Fraunces*, *Cinzel*, *Inter*, *Space Grotesk*, *Poppins*, *Montserrat*.
 
 ## 4. Stack y arquitectura obligatoria
-- Vite + React 19 + TypeScript estricto (`strict: true`, cero `any`) + Three.js (TSL / WebGL2) + React Three Fiber + GSAP (`ScrollTrigger`) + Lenis + CSS Modules con Custom Properties nativas.
+- Vite + React 19 + TypeScript estricto (`strict: true`, cero `any`) + Three.js (**WebGL2 `WebGLRenderer` + shaders modulares `GLSL 300 ES` tipados**, descartando `three/webgpu` para proteger `<= 215 KB` gzip) + React Three Fiber + GSAP (`ScrollTrigger`) + Lenis + CSS Modules con Custom Properties nativas.
 - Prohibido Tailwind CSS y librerías de UI genéricas (shadcn, MUI, Chakra, etc.).
 - Bilingüe nativo (`ES` / `EN`) mediante diccionarios tipados sin texto quemado en componentes.
 - Curaduría extensible de proyectos (`src/content/projects.ts` validado con Zod): inicialmente solo **Campus** (pieza de ingeniería mayor) y **Bonco**, diseñado para añadir futuros proyectos agregando un objeto y su imagen sin modificar escenas ni layouts.
