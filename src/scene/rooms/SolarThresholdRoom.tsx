@@ -1,88 +1,111 @@
+import { useEffect, useMemo } from 'react';
 import type * as THREE from 'three';
 import type { PavilionWorldBounds } from '../galleryLayout.ts';
-import type { CursorPhysicsController } from '../CursorPhysicsBridge.tsx';
+import { createMergedBoxesGeometry } from '../architecturalGeometry.ts';
+import { TranslucentTileScreen } from '../components/TranslucentTileScreen.tsx';
 
 interface SolarThresholdRoomProps {
   readonly world: PavilionWorldBounds;
-  readonly northWallMaterial: THREE.ShaderMaterial;
-  readonly westWallMaterial: THREE.ShaderMaterial;
-  readonly poolFloorMaterial: THREE.ShaderMaterial;
-  readonly limestoneMaterial: THREE.ShaderMaterial;
-  readonly waterMaterial: THREE.ShaderMaterial;
-  readonly waterSubdivisionsX: number;
-  readonly waterSubdivisionsZ: number;
-  readonly showPilaster: boolean;
-  readonly physics: CursorPhysicsController;
+  readonly basaltMaterial: THREE.Material;
+  readonly bronzeMaterial: THREE.Material;
+  readonly blockMaterial: THREE.ShaderMaterial;
+  readonly castShadows: boolean;
 }
 
 /**
- * Estancia I (Umbral Solar) + carcasa hidraulica continua del pabellon:
- * esquina de azulejo vitreo macro, bordillo de piedra caliza y lamina de agua interactiva.
+ * Estancia I — Umbral de Luz Filtrada:
+ * Pasaje estrecho y alto en basalto volcanico oscuro (90 % penumbra) perforado por una
+ * celosia monumental de bloques vitreos translúcidos 3D que filtra el sol rasante (22 deg).
  */
 export function SolarThresholdRoom({
   world,
-  northWallMaterial,
-  westWallMaterial,
-  poolFloorMaterial,
-  limestoneMaterial,
-  waterMaterial,
-  waterSubdivisionsX,
-  waterSubdivisionsZ,
-  showPilaster,
-  physics,
+  basaltMaterial,
+  bronzeMaterial,
+  blockMaterial,
+  castShadows,
 }: SolarThresholdRoomProps) {
+  // Geometria monolitica del pasaje con vano real abierto para la celosia de luz
+  const thresholdMasonryGeometry = useMemo(() => {
+    const leftPierWidth = 1.35; // -2.85 -> -1.50
+    const rightPierWidth = 2.65; // +2.00 -> +4.65
+    const apertureWidth = 3.5; // -1.50 -> +2.00
+    const wallThick = 0.46;
+
+    return createMergedBoxesGeometry([
+      // Muro cierre oeste del santuario
+      {
+        size: [0.52, world.wallHeight, world.basinDepth],
+        offset: [world.westWallX - 0.18, world.wallCenterY, world.basinCenterZ],
+      },
+      // Pilar monolitico izquierdo flanqueando la celosia
+      {
+        size: [leftPierWidth, world.wallHeight, wallThick],
+        offset: [world.westWallX + leftPierWidth * 0.5, world.wallCenterY, world.northWallZ],
+      },
+      // Gran machon separador entre Estancia I (Umbral) y Estancia II (Sala del Espejo)
+      {
+        size: [rightPierWidth, world.wallHeight, wallThick + 0.14],
+        offset: [2.0 + rightPierWidth * 0.5, world.wallCenterY, world.northWallZ],
+      },
+      // Dintel superior sobre el vano de la celosia
+      {
+        size: [apertureWidth, 0.96, wallThick + 0.1],
+        offset: [0.25, 4.74, world.northWallZ],
+      },
+      // Antepecho bajo sumergido bajo la celosia
+      {
+        size: [apertureWidth, 0.58, wallThick + 0.06],
+        offset: [0.25, -0.03, world.northWallZ],
+      },
+      // Pilar monolitico en primer plano izquierdo (crea penumbra y sombra profunda para el titular)
+      {
+        size: [1.35, world.wallHeight + 0.2, 1.45],
+        offset: [-1.75, world.wallCenterY, 2.15],
+      },
+      // Losa de cubierta pesada en el umbral
+      {
+        size: [7.6, 0.36, 4.9],
+        offset: [0.95, world.ceilingY, 0.4],
+      },
+      // Peldaño basaltico sumergido en el espejo de agua recibiendo la luz coloreada proyectada
+      {
+        size: [3.2, 0.36, 1.5],
+        offset: [1.35, -0.1, 1.55],
+      },
+    ]);
+  }, [world.basinCenterZ, world.basinDepth, world.ceilingY, world.northWallZ, world.wallCenterY, world.wallHeight, world.westWallX]);
+
+  useEffect(() => {
+    return () => {
+      thresholdMasonryGeometry.dispose();
+    };
+  }, [thresholdMasonryGeometry]);
+
   return (
-    <group name="estancia-1-umbral-solar">
-      {/* Muro norte ceramico continuo hasta el umbral de Estancia III */}
+    <group name="estancia-1-umbral-luz-filtrada">
       <mesh
-        position={[world.tiledNorthWallCenterX, world.wallCenterY, world.northWallZ]}
-        material={northWallMaterial}
-      >
-        <planeGeometry args={[world.tiledNorthWallWidth, world.wallHeight]} />
-      </mesh>
+        geometry={thresholdMasonryGeometry}
+        material={basaltMaterial}
+        castShadow={castShadows}
+        receiveShadow
+      />
 
-      {/* Muro lateral oeste en esquina arquitectonica de entrada */}
-      <mesh
-        position={[world.westWallX, world.wallCenterY, world.basinCenterZ]}
-        rotation={[0, Math.PI / 2, 0]}
-        material={westWallMaterial}
-      >
-        <planeGeometry args={[world.basinDepth, world.wallHeight]} />
-      </mesh>
-
-      {/* Fondo sumergido continuo del estanque desde Estancia I hasta Patinillo */}
-      <mesh
-        position={[world.canalCenterX, world.floorY, world.basinCenterZ]}
-        rotation={[-Math.PI / 2, 0, 0]}
-        material={poolFloorMaterial}
-      >
-        <planeGeometry args={[world.canalWidth, world.basinDepth]} />
-      </mesh>
-
-      {/* Bordillo inicial de piedra caliza calada en Estancia I */}
-      <mesh position={[2.05, -0.1, 1.72]} material={limestoneMaterial}>
-        <boxGeometry args={[3.4, 0.52, 1.65]} />
-      </mesh>
-
-      {/* Pilastra caliza de esquina (omitida en tier low para proteger <= 12 draw calls) */}
-      {showPilaster ? (
-        <mesh position={[-2.08, world.wallCenterY, -1.58]} material={limestoneMaterial}>
-          <boxGeometry args={[0.24, world.wallHeight, 0.24]} />
-        </mesh>
-      ) : null}
-
-      {/* Lamina translucida continua de agua interactiva */}
-      <mesh
-        position={[world.canalCenterX, world.waterLevel, world.basinCenterZ]}
-        rotation={[-Math.PI / 2, 0, 0]}
-        material={waterMaterial}
-        onPointerMove={physics.onPointerMove}
-        onPointerDown={physics.onPointerDown}
-      >
-        <planeGeometry
-          args={[world.canalWidth, world.basinDepth, waterSubdivisionsX, waterSubdivisionsZ]}
-        />
-      </mesh>
+      {/* Celosia 3D de bloques vitreos biselados en el vano abierto del umbral */}
+      <TranslucentTileScreen
+        name="threshold-translucent-lattice"
+        position={[0.25, 2.26, world.northWallZ + 0.04]}
+        columns={5}
+        rows={7}
+        blockWidth={0.6}
+        blockHeight={0.48}
+        blockDepth={0.14}
+        mullionThickness={0.046}
+        frameDepth={0.34}
+        frameBorder={0.14}
+        castFrameShadow={castShadows}
+        frameMaterial={bronzeMaterial}
+        blockMaterial={blockMaterial}
+      />
     </group>
   );
 }

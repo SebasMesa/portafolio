@@ -12,15 +12,23 @@
   --color-focus-stone: #0A4A3C;
   --color-focus-deep: #5CE1B8;
 
+  /* Tokens de penumbra monolitica v2.0 (nunca #000 puro) */
+  --color-basalt-deep: #0B100E;
+  --color-basalt-surface: #131A17;
+  --color-basalt-hairline: #2B3A34;
+  --color-luminous-stone: #F4EFE6;
+  --color-luminous-muted: #BAC7C0;
+  --color-scrim-basalt: #070B0A;
+
   /* Familias tipograficas */
   --font-display: 'Mazius Display', 'Mazius Fallback', Georgia, serif;
   --font-sans: 'Plus Jakarta Sans', 'Jakarta Fallback', system-ui, -apple-system, sans-serif;
   --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
 
   /* Escala tipografica fluida */
-  --text-display-hero: clamp(2.75rem, 6.2vw + 1rem, 6.75rem);
-  --text-display-section: clamp(2rem, 3.8vw + 0.75rem, 4rem);
-  --text-title-work: clamp(1.5rem, 2.2vw + 0.6rem, 2.5rem);
+  --text-display-hero: clamp(3.25rem, 7.5vw, 8.25rem);
+  --text-display-section: clamp(2.15rem, 4.1vw + 0.65rem, 4.4rem);
+  --text-title-work: clamp(1.65rem, 2.5vw + 0.6rem, 2.85rem);
   --text-body-lead: clamp(1.0625rem, 0.55vw + 0.95rem, 1.25rem);
   --text-body: clamp(0.9375rem, 0.25vw + 0.875rem, 1.0625rem);
   --text-mono-meta: clamp(0.75rem, 0.15vw + 0.72rem, 0.84375rem);

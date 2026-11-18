@@ -25,22 +25,22 @@ export const ES_DICTIONARY: Dictionary = {
     I: {
       index: '01',
       shortLabel: 'Umbral', // COPY-GEN
-      fullTitle: 'Umbral Solar', // COPY-GEN
+      fullTitle: 'Umbral de Luz Filtrada', // COPY-GEN
     },
     II: {
       index: '02',
-      shortLabel: 'Galería', // COPY-GEN
-      fullTitle: 'Galería del Estanque', // COPY-GEN
+      shortLabel: 'Espejo', // COPY-GEN
+      fullTitle: 'Sala del Espejo y los Monolitos', // COPY-GEN
     },
     III: {
       index: '03',
-      shortLabel: 'Oficio', // COPY-GEN
-      fullTitle: 'Muro de Caliza', // COPY-GEN
+      shortLabel: 'Caliza', // COPY-GEN
+      fullTitle: 'Muro de Caliza y Materia', // COPY-GEN
     },
     IV: {
       index: '04',
-      shortLabel: 'Patinillo', // COPY-GEN
-      fullTitle: 'Patinillo de Contacto', // COPY-GEN
+      shortLabel: 'Ocaso', // COPY-GEN
+      fullTitle: 'Patio del Ocaso', // COPY-GEN
     },
   },
   threshold: {
@@ -49,21 +49,21 @@ export const ES_DICTIONARY: Dictionary = {
     lastName: 'Mesa',
     headline: 'Sistemas digitales pensados con rigor estructural y oficio visual.', // COPY-GEN
     location: 'Medellín, Colombia',
-    cta: 'Recorrer el estanque', // COPY-GEN
-    waterPromptActive: 'Desplaza el cursor o pulsa sobre el agua', // COPY-GEN
+    cta: 'Explorar la sala', // COPY-GEN
+    waterPromptActive: 'Desplaza el cursor o pulsa sobre el espejo de agua', // COPY-GEN
     waterPromptReduced: 'Movimiento reducido activo', // COPY-GEN
   },
   gallery: {
-    eyebrow: 'Estancia II · Galería del Estanque', // COPY-GEN
+    eyebrow: 'Estancia II · Sala del Espejo y los Monolitos', // COPY-GEN
     heading: 'Obra seleccionada', // COPY-GEN
-    baySelectorLabel: 'Selección de vanos en galería', // COPY-GEN
-    featuredBadge: 'Pabellón principal', // COPY-GEN
-    modularBadge: 'Vano modular', // COPY-GEN
+    baySelectorLabel: 'Selección de monolitos en galería', // COPY-GEN
+    featuredBadge: 'Monolito principal', // COPY-GEN
+    modularBadge: 'Estela modular', // COPY-GEN
     openProject: 'Abrir expediente', // COPY-GEN
     ctaNext: 'Ir a Muro de Caliza', // COPY-GEN
   },
   craft: {
-    eyebrow: 'Estancia III · Oficio', // COPY-GEN
+    eyebrow: 'Estancia III · Caliza y Materia', // COPY-GEN
     heading: 'Materia y oficio', // COPY-GEN
     summary:
       'Desarrollo Full Stack centrado en interfaces claras y arquitecturas web sostenibles.', // COPY-GEN
@@ -73,10 +73,10 @@ export const ES_DICTIONARY: Dictionary = {
     locationValue: 'Medellín, Colombia',
     availabilityLabel: 'Disponibilidad', // COPY-GEN
     availabilityValue: 'Freelance / Full-time',
-    ctaNext: 'Ir al patinillo', // COPY-GEN
+    ctaNext: 'Ir al patio del ocaso', // COPY-GEN
   },
   contact: {
-    eyebrow: 'Estancia IV · Patinillo al Ocaso', // COPY-GEN
+    eyebrow: 'Estancia IV · Patio del Ocaso', // COPY-GEN
     heading: 'Conversación directa', // COPY-GEN
     emailLabel: 'Correo', // COPY-GEN
     copyEmailLabel: 'Copiar correo', // COPY-GEN

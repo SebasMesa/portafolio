@@ -14,7 +14,52 @@ export interface TileWallPartSpec {
 }
 
 /**
- * Fusiona un conjunto pequeno de prismas arquitectonicos (jambas, dinteles, brocales)
+ * Crea la geometria de un bloque vitreo/ceramico 3D grueso con bisel real (ExtrudeGeometry)
+ * centrado en el origen [0, 0, 0] para instanciacion en celosias y tragaluces.
+ */
+export function createBeveledGlassBlockGeometry(
+  width: number,
+  height: number,
+  depth: number,
+  bevelSize = 0.016,
+): THREE.BufferGeometry {
+  const safeBevel = Math.min(bevelSize, width * 0.18, height * 0.18, depth * 0.35);
+  const innerW = Math.max(width - safeBevel * 2, 0.04);
+  const innerH = Math.max(height - safeBevel * 2, 0.04);
+  const innerD = Math.max(depth - safeBevel * 2, 0.02);
+
+  const hw = innerW * 0.5;
+  const hh = innerH * 0.5;
+  const r = Math.min(safeBevel * 0.65, hw * 0.25, hh * 0.25);
+
+  const shape = new THREE.Shape();
+  shape.moveTo(-hw + r, -hh);
+  shape.lineTo(hw - r, -hh);
+  shape.quadraticCurveTo(hw, -hh, hw, -hh + r);
+  shape.lineTo(hw, hh - r);
+  shape.quadraticCurveTo(hw, hh, hw - r, hh);
+  shape.lineTo(-hw + r, hh);
+  shape.quadraticCurveTo(-hw, hh, -hw, hh - r);
+  shape.lineTo(-hw, -hh + r);
+  shape.quadraticCurveTo(-hw, -hh, -hw + r, -hh);
+
+  const geometry = new THREE.ExtrudeGeometry(shape, {
+    depth: innerD,
+    bevelEnabled: true,
+    bevelSegments: 2,
+    steps: 1,
+    bevelSize: safeBevel,
+    bevelThickness: safeBevel,
+    curveSegments: 2,
+  });
+
+  geometry.center();
+  geometry.computeVertexNormals();
+  return geometry;
+}
+
+/**
+ * Fusiona un conjunto pequeno de prismas arquitectonicos (jambas, dinteles, brocales, pilastras)
  * en una sola BufferGeometry no indexada para conservar presupuesto estricto de draw calls.
  */
 export function createMergedBoxesGeometry(parts: readonly BoxPartSpec[]): THREE.BufferGeometry {

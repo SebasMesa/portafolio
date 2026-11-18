@@ -57,6 +57,7 @@ export interface PavilionWorldBounds {
   readonly floorY: number;
   readonly wallHeight: number;
   readonly wallCenterY: number;
+  readonly ceilingY: number;
   readonly northWallZ: number;
   readonly westWallX: number;
   readonly basinMinZ: number;
@@ -69,6 +70,7 @@ export interface PavilionWorldBounds {
   readonly canalCenterX: number;
   readonly tiledNorthWallWidth: number;
   readonly tiledNorthWallCenterX: number;
+  readonly thresholdEndX: number;
   readonly craftStartX: number;
   readonly craftTransitionStartX: number;
   readonly craftTransitionEndX: number;
@@ -98,30 +100,33 @@ export interface ScrollAtmosphereState {
 }
 
 const WATER_LEVEL = 0.0;
-const FLOOR_Y = -0.34;
-const WALL_HEIGHT = 4.0;
-const WALL_CENTER_Y = 1.66;
-const NORTH_WALL_Z = -1.65;
-const WEST_WALL_X = -2.15;
-const BASIN_MIN_Z = -1.65;
-const BASIN_MAX_Z = 3.95;
+const FLOOR_Y = -0.32;
+const WALL_HEIGHT = 5.4;
+const WALL_CENTER_Y = 2.38;
+const CEILING_Y = 5.08;
+const NORTH_WALL_Z = -2.1;
+const WEST_WALL_X = -2.85;
+const BASIN_MIN_Z = -2.1;
+const BASIN_MAX_Z = 4.45;
+const THRESHOLD_END_X = 3.6;
 
+// Encuadre inicial de Estancia I: pasaje de basalto en penumbra con celosia oblicua a la derecha, haces y espejo debajo
 const THRESHOLD_POSE: CameraPose = {
-  position: [1.52, 1.24, 3.25],
-  lookAt: [-0.24, 0.28, -0.35],
+  position: [3.15, 1.38, 3.45],
+  lookAt: [-0.45, 1.42, -1.15],
 };
 
-const GALLERY_START_X = 4.6;
-const FEATURED_BAY_WIDTH = 3.9;
+const GALLERY_START_X = 5.2;
+const FEATURED_BAY_WIDTH = 3.8;
 const FEATURED_BAY_HEIGHT = 2.65;
-const FEATURED_GAP_AFTER = 1.95;
+const FEATURED_GAP_AFTER = 3.4;
 
 const MODULAR_BAY_WIDTH = 2.55;
 const MODULAR_BAY_HEIGHT = 2.05;
-const MODULAR_GAP_AFTER = 1.65;
+const MODULAR_GAP_AFTER = 2.4;
 
-const CRAFT_SPAN = 5.4;
-const DUSK_SPAN = 4.8;
+const CRAFT_SPAN = 5.6;
+const DUSK_SPAN = 5.2;
 
 const ROOM_I_SCROLL_VH = 110;
 const ROOM_III_SCROLL_VH = 110;
@@ -154,9 +159,9 @@ export function sortProjectDescriptors(
 }
 
 /**
- * Motor parametrico del pabellon de 4 estancias.
- * Calcula sin coordenadas quemadas la geometria del canal, pabellon principal (featured),
- * vanos modulares contiguos (Bonco + N futuros proyectos), cotas de Estancias III/IV y waypoints de camara.
+ * Motor parametrico del santuario monolitico de 4 estancias (v2.0).
+ * Posiciona el monolito suspendido Campus (featured), las estelas modulares Bonco/+N sobre
+ * el espejo de agua oscura, el muro de travertino sombreado (III) y el patio del ocaso (IV).
  */
 export function computePavilionLayout(
   descriptors: readonly ProjectGalleryDescriptor[],
@@ -193,24 +198,28 @@ export function computePavilionLayout(
     const centerX = minX + width * 0.5;
     const maxX = minX + width;
 
+    // Monolitos suspendidos sobre el espejo de agua oscura con aire arquitectonico respecto al muro norte
+    const steleZ = isFeatured ? NORTH_WALL_Z + 1.05 : NORTH_WALL_Z + 0.88;
+    const panelZ = steleZ + (isFeatured ? 0.24 : 0.18);
+
     const pose: CameraPose = isFeatured
       ? {
-          position: [centerX - 0.55, 1.38, 4.18],
-          lookAt: [centerX - 0.62, 1.06, -1.22],
+          position: [centerX - 2.65, 1.58, 6.55],
+          lookAt: [centerX - 1.42, 0.96, steleZ + 0.12],
         }
       : {
-          position: [centerX - 0.42, 1.32, 3.62],
-          lookAt: [centerX - 0.45, 1.06, -1.32],
+          position: [centerX - 2.05, 1.48, 5.65],
+          lookAt: [centerX - 1.18, 0.94, steleZ + 0.1],
         };
 
     const dollyPose: CameraPose = isFeatured
       ? {
-          position: [centerX, 1.24, 1.15],
-          lookAt: [centerX, 1.12, -1.44],
+          position: [centerX, 1.38, steleZ + 2.68],
+          lookAt: [centerX, 1.34, panelZ],
         }
       : {
-          position: [centerX, 1.22, 0.85],
-          lookAt: [centerX, 1.1, -1.48],
+          position: [centerX, 1.3, steleZ + 2.38],
+          lookAt: [centerX, 1.25, panelZ],
         };
 
     rawBays.push({
@@ -221,10 +230,10 @@ export function computePavilionLayout(
       centerX,
       width,
       height,
-      wallZ: NORTH_WALL_Z,
-      panelZ: isFeatured ? NORTH_WALL_Z + 0.2 : NORTH_WALL_Z + 0.14,
-      plinthWidth: isFeatured ? width + 0.65 : width + 0.24,
-      plinthDepth: isFeatured ? 1.05 : 0.65,
+      wallZ: steleZ,
+      panelZ,
+      plinthWidth: isFeatured ? width + 0.9 : width + 0.36,
+      plinthDepth: isFeatured ? 1.35 : 0.85,
       scrollVh: isFeatured ? 95 : 75,
       pose,
       dollyPose,
@@ -234,22 +243,20 @@ export function computePavilionLayout(
   });
 
   const lastBay = rawBays[rawBays.length - 1];
-  const galleryEndX = lastBay ? lastBay.maxX + 1.45 : GALLERY_START_X + 3.0;
+  const galleryEndX = lastBay ? lastBay.maxX + 1.65 : GALLERY_START_X + 3.2;
 
-  // Estancia III (Caliza / Oficio) y Estancia IV (Patinillo) se desplazan dinamicamente al este del ultimo vano
   const craftStartX = galleryEndX;
   const craftTransitionStartX = craftStartX + 0.45;
-  const craftTransitionEndX = craftStartX + 3.65;
+  const craftTransitionEndX = craftStartX + 3.85;
   const craftEndX = craftStartX + CRAFT_SPAN;
 
   const duskStartX = craftEndX;
   const duskEndWallX = duskStartX + DUSK_SPAN;
-  const duskFocusX = duskStartX + 1.55;
+  const duskFocusX = duskStartX + 1.75;
 
   const room2ScrollVh = rawBays.reduce((sum, bay) => sum + bay.scrollVh, 0);
   const totalScrollVh =
     ROOM_I_SCROLL_VH + room2ScrollVh + ROOM_III_SCROLL_VH + ROOM_IV_SCROLL_VH;
-  // ScrollTrigger maps progress 0..1 across scrollable height = total - viewport(100vh)
   const maxScrollVh = Math.max(totalScrollVh - 100, 100);
 
   const room1StartVh = 0;
@@ -257,7 +264,6 @@ export function computePavilionLayout(
   const room3StartVh = room2StartVh + room2ScrollVh;
   const room4StartVh = room3StartVh + ROOM_III_SCROLL_VH;
 
-  // Calculamos focos exactos en progreso normalizado [0, 1] sincronizados con la altura HTML
   const room1FocusVh = 0;
   let runningBayVh = room2StartVh;
   const bays: ProjectBayLayout[] = rawBays.map((raw) => {
@@ -295,13 +301,13 @@ export function computePavilionLayout(
   const room4FocusVh = maxScrollVh;
 
   const craftStaticPose: CameraPose = {
-    position: [craftStartX + 2.05, 1.34, 3.12],
-    lookAt: [craftStartX + 1.45, 1.02, -1.35],
+    position: [craftStartX + 1.45, 1.46, 4.45],
+    lookAt: [craftStartX + 2.35, 1.22, NORTH_WALL_Z + 0.25],
   };
 
   const duskStaticPose: CameraPose = {
-    position: [duskFocusX - 0.32, 1.18, 2.55],
-    lookAt: [duskEndWallX - 0.35, 0.78, -0.62],
+    position: [duskFocusX - 2.45, 1.52, 4.05],
+    lookAt: [duskStartX + 1.35, 0.68, -0.2],
   };
 
   const firstBay = bays[0] ?? null;
@@ -353,7 +359,6 @@ export function computePavilionLayout(
     },
   };
 
-  // Construimos secuencia monotona de waypoints sin quiebres entre estancias y vanos
   const thresholdExitProgress = Math.min(
     rooms.I.endProgress * 0.72,
     (firstBay?.focusProgress ?? rooms.II.startProgress) * 0.5,
@@ -371,8 +376,8 @@ export function computePavilionLayout(
       progress: thresholdExitProgress,
       roomId: 'I',
       baySlug: null,
-      position: [2.85, 1.32, 3.05],
-      lookAt: [3.2, 0.96, -0.75],
+      position: [3.2, 1.44, 3.55],
+      lookAt: [3.4, 1.25, -0.85],
     },
     ...bays.map(
       (bay): CameraWaypoint => ({
@@ -399,7 +404,6 @@ export function computePavilionLayout(
     },
   ];
 
-  // Garantizamos estricta monotonia creciente en progress para todos los waypoints
   for (let i = 1; i < waypoints.length; i += 1) {
     const prev = waypoints[i - 1];
     const curr = waypoints[i];
@@ -415,8 +419,6 @@ export function computePavilionLayout(
   const basinCenterZ = (BASIN_MIN_Z + BASIN_MAX_Z) * 0.5;
   const canalWidth = duskEndWallX - WEST_WALL_X;
   const canalCenterX = (WEST_WALL_X + duskEndWallX) * 0.5;
-
-  // El muro norte ceramico cubre desde la esquina oeste hasta el inicio de la camara de caliza
   const tiledNorthWallWidth = craftStartX - WEST_WALL_X;
   const tiledNorthWallCenterX = (WEST_WALL_X + craftStartX) * 0.5;
 
@@ -435,6 +437,7 @@ export function computePavilionLayout(
       floorY: FLOOR_Y,
       wallHeight: WALL_HEIGHT,
       wallCenterY: WALL_CENTER_Y,
+      ceilingY: CEILING_Y,
       northWallZ: NORTH_WALL_Z,
       westWallX: WEST_WALL_X,
       basinMinZ: BASIN_MIN_Z,
@@ -447,6 +450,7 @@ export function computePavilionLayout(
       canalCenterX,
       tiledNorthWallWidth,
       tiledNorthWallCenterX,
+      thresholdEndX: THRESHOLD_END_X,
       craftStartX,
       craftTransitionStartX,
       craftTransitionEndX,
@@ -460,8 +464,8 @@ export function computePavilionLayout(
 }
 
 /**
- * Evalua la estancia activa, vano enfocado, factor de transicion a caliza y atenuacion solar al ocaso
- * a partir del progreso de scroll normalizado [0, 1].
+ * Evalua la estancia activa, estela enfocada, transicion a travertino y descenso solar 22 -> 6 grados
+ * a partir del progreso normalizado [0, 1].
  */
 export function resolveScrollStateFromProgress(
   layout: PavilionLayout,
@@ -492,20 +496,19 @@ export function resolveScrollStateFromProgress(
     }
   }
 
-  // En Estancia III el muro pasa de esmalte vitreo humedo a caliza mate
   const ceramicToStoneFactor = smoothstep(
     rooms.III.startProgress - 0.04,
     rooms.III.focusProgress + 0.03,
     progress,
   );
 
-  // Descenso progresivo del angulo solar hasta 9 grados en Estancia IV + luminaria sumergida
+  // Descenso progresivo del angulo solar de 22 grados hasta 6 grados en el Patio del Ocaso (IV)
   const duskFactor = smoothstep(
     rooms.III.endProgress - 0.05,
     1.0,
     progress,
   );
-  const sunElevationDeg = baseSunElevationDeg + (9.0 - baseSunElevationDeg) * duskFactor;
+  const sunElevationDeg = baseSunElevationDeg + (6.0 - baseSunElevationDeg) * duskFactor;
 
   return {
     activeRoomId,

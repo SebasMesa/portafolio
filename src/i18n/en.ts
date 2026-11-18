@@ -24,22 +24,22 @@ export const EN_DICTIONARY: Dictionary = {
     I: {
       index: '01',
       shortLabel: 'Threshold', // COPY-GEN
-      fullTitle: 'Solar Threshold', // COPY-GEN
+      fullTitle: 'Filtered Light Threshold', // COPY-GEN
     },
     II: {
       index: '02',
-      shortLabel: 'Gallery', // COPY-GEN
-      fullTitle: 'Basin Gallery', // COPY-GEN
+      shortLabel: 'Mirror', // COPY-GEN
+      fullTitle: 'Mirror & Monolith Chamber', // COPY-GEN
     },
     III: {
       index: '03',
-      shortLabel: 'Craft', // COPY-GEN
-      fullTitle: 'Limestone Wall', // COPY-GEN
+      shortLabel: 'Limestone', // COPY-GEN
+      fullTitle: 'Limestone & Craft Wall', // COPY-GEN
     },
     IV: {
       index: '04',
-      shortLabel: 'Patio', // COPY-GEN
-      fullTitle: 'Contact Patio', // COPY-GEN
+      shortLabel: 'Dusk', // COPY-GEN
+      fullTitle: 'Dusk Patio', // COPY-GEN
     },
   },
   threshold: {
@@ -48,21 +48,21 @@ export const EN_DICTIONARY: Dictionary = {
     lastName: 'Mesa',
     headline: 'Digital systems shaped with structural rigor and visual craft.', // COPY-GEN
     location: 'Medellín, Colombia',
-    cta: 'Enter the basin', // COPY-GEN
-    waterPromptActive: 'Move cursor or tap over the water', // COPY-GEN
+    cta: 'Enter the chamber', // COPY-GEN
+    waterPromptActive: 'Move cursor or tap over the water mirror', // COPY-GEN
     waterPromptReduced: 'Reduced motion active', // COPY-GEN
   },
   gallery: {
-    eyebrow: 'Room II · Basin Gallery', // COPY-GEN
+    eyebrow: 'Room II · Mirror & Monolith Chamber', // COPY-GEN
     heading: 'Selected work', // COPY-GEN
-    baySelectorLabel: 'Gallery bay selection', // COPY-GEN
-    featuredBadge: 'Main pavilion', // COPY-GEN
-    modularBadge: 'Modular bay', // COPY-GEN
+    baySelectorLabel: 'Gallery monolith selection', // COPY-GEN
+    featuredBadge: 'Primary monolith', // COPY-GEN
+    modularBadge: 'Modular stele', // COPY-GEN
     openProject: 'Open dossier', // COPY-GEN
     ctaNext: 'Continue to Limestone Wall', // COPY-GEN
   },
   craft: {
-    eyebrow: 'Room III · Practice', // COPY-GEN
+    eyebrow: 'Room III · Limestone & Craft', // COPY-GEN
     heading: 'Craft & practice', // COPY-GEN
     summary:
       'Full Stack engineering focused on clear interfaces and maintainable web architectures.', // COPY-GEN
@@ -72,10 +72,10 @@ export const EN_DICTIONARY: Dictionary = {
     locationValue: 'Medellín, Colombia',
     availabilityLabel: 'Availability', // COPY-GEN
     availabilityValue: 'Freelance / Full-time',
-    ctaNext: 'Continue to patio', // COPY-GEN
+    ctaNext: 'Continue to dusk patio', // COPY-GEN
   },
   contact: {
-    eyebrow: 'Room IV · Dusk Contact Patio', // COPY-GEN
+    eyebrow: 'Room IV · Dusk Patio', // COPY-GEN
     heading: 'Direct inquiry', // COPY-GEN
     emailLabel: 'Email', // COPY-GEN
     copyEmailLabel: 'Copy email', // COPY-GEN

@@ -12,6 +12,12 @@ const TOKEN_VAR_MAP: Readonly<Record<keyof PaletteTokens, string>> = {
   caustic: '--color-caustic',
   focusStone: '--color-focus-stone',
   focusDeep: '--color-focus-deep',
+  basaltDeep: '--color-basalt-deep',
+  basaltSurface: '--color-basalt-surface',
+  basaltHairline: '--color-basalt-hairline',
+  luminousStone: '--color-luminous-stone',
+  luminousMuted: '--color-luminous-muted',
+  scrimBasalt: '--color-scrim-basalt',
 };
 
 /**

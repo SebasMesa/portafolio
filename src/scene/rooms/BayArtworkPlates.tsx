@@ -15,6 +15,7 @@ interface BayArtworkPlatesProps {
   readonly layout: PavilionLayout;
   readonly palette: PaletteDefinition;
   readonly locale: Locale;
+  readonly hdrOutput: boolean;
 }
 
 const BAY_ARTWORK_VERT = `
@@ -33,42 +34,59 @@ uniform sampler2D uMap;
 uniform vec3 uSunColor;
 uniform vec3 uMortarColor;
 uniform vec3 uDuskGlowColor;
+uniform vec3 uCausticColor;
 uniform float uDuskFactor;
 uniform float uOpacity;
 uniform float uWarmHighlightDamp;
+uniform float uHdrOutput;
 
 in vec2 vUv;
 out vec4 fragColor;
 
+vec3 acesToneMapApprox(vec3 x) {
+  return clamp((x * (2.51 * x + 0.03)) / (x * (2.43 * x + 0.59) + 0.14), 0.0, 1.0);
+}
+
 vec3 linearToSrgbOut(vec3 c) {
-  return pow(clamp(c, 0.0, 1.0), vec3(1.0 / 2.2));
+  vec3 clamped = max(c, vec3(0.0));
+  vec3 low = clamped * 12.92;
+  vec3 high = 1.055 * pow(clamped, vec3(1.0 / 2.4)) - 0.055;
+  return mix(low, high, step(vec3(0.0031308), clamped));
 }
 
 void main() {
   vec4 tex = texture(uMap, vUv);
-  float topAo = mix(0.90, 1.0, smoothstep(0.0, 0.16, 1.0 - vUv.y));
-  float bottomAo = mix(0.95, 1.0, smoothstep(0.0, 0.10, vUv.y));
+  float topAo = mix(0.84, 1.0, smoothstep(0.0, 0.18, 1.0 - vUv.y));
+  float bottomAo = mix(0.88, 1.0, smoothstep(0.0, 0.14, vUv.y));
   float borderDist = min(min(vUv.x, 1.0 - vUv.x), min(vUv.y, 1.0 - vUv.y));
-  float edgeMask = smoothstep(0.0, 0.012, borderDist);
+  float edgeMask = smoothstep(0.0, 0.015, borderDist);
 
-  // Atenuacion calibrada para evitar blancos quemados bajo la luz del pabellon
-  vec3 dampedRgb = mix(tex.rgb, min(tex.rgb, vec3(0.91)) * vec3(0.98, 0.96, 0.92), uWarmHighlightDamp);
-  vec3 sunMod = mix(vec3(0.96, 0.94, 0.90), uSunColor, 0.34);
-  vec3 duskMod = mix(vec3(1.0), mix(vec3(0.76), uDuskGlowColor * 0.48 + vec3(0.54), 0.42), uDuskFactor * 0.48);
-  vec3 litBody = dampedRgb * sunMod * duskMod * topAo * bottomAo;
+  // Atenuacion calibrada < 0.78 lineal para evitar Bloom/bleed en placas e imagenes
+  vec3 dampedRgb = mix(tex.rgb, min(tex.rgb, vec3(0.74)) * vec3(0.95, 0.94, 0.91), uWarmHighlightDamp);
+  vec3 gallerySpot = mix(vec3(0.72), mix(uSunColor, uCausticColor, 0.18), 0.32);
+  vec3 duskMod = mix(vec3(1.0), mix(vec3(0.68), uDuskGlowColor * 0.45 + vec3(0.45), 0.42), uDuskFactor * 0.55);
+  vec3 litBody = min(dampedRgb * gallerySpot * duskMod * topAo * bottomAo, vec3(0.76));
 
-  vec3 framed = mix(uMortarColor * 0.86, litBody, edgeMask);
-  fragColor = vec4(linearToSrgbOut(framed), tex.a * uOpacity);
+  vec3 framed = mix(uMortarColor * 0.18, litBody, edgeMask);
+  if (uHdrOutput > 0.5) {
+    fragColor = vec4(framed, tex.a * uOpacity);
+  } else {
+    fragColor = vec4(linearToSrgbOut(acesToneMapApprox(framed)), tex.a * uOpacity);
+  }
 }
 `;
 
 function createFallbackPixelTexture(): THREE.DataTexture {
-  const tex = new THREE.DataTexture(new Uint8Array([244, 239, 230, 255]), 1, 1);
+  const tex = new THREE.DataTexture(new Uint8Array([19, 26, 23, 255]), 1, 1);
   tex.colorSpace = THREE.SRGBColorSpace;
   tex.needsUpdate = true;
   return tex;
 }
 
+/**
+ * Dibuja la placa arquitectonica del monolito Campus en piedra basaltica oscura grabada
+ * para integrarse con la penumbra del santuario sin aspecto de tarjeta blanca.
+ */
 function drawArchitecturalPlaqueCanvas(
   canvas: HTMLCanvasElement,
   spec: BayArchitecturalPlaqueSpec,
@@ -81,48 +99,42 @@ function drawArchitecturalPlaqueCanvas(
   const { width, height } = canvas;
   const { tokens } = palette;
 
-  ctx.fillStyle = tokens.stoneElevated;
+  ctx.fillStyle = tokens.basaltDeep;
   ctx.fillRect(0, 0, width, height);
 
-  // Grano mineral sutil sobre piedra caliza
-  ctx.fillStyle = tokens.stone;
+  ctx.fillStyle = tokens.basaltSurface;
   ctx.fillRect(28, 28, width - 56, height - 56);
 
-  // Filete de mortero perimetral
-  ctx.strokeStyle = tokens.mortar;
-  ctx.lineWidth = 3;
+  // Filete fino arquitectonico
+  ctx.strokeStyle = tokens.basaltHairline;
+  ctx.lineWidth = 2;
   ctx.strokeRect(48, 48, width - 96, height - 96);
 
-  // Jamba esmaltada de arranque
-  ctx.fillStyle = tokens.glazeDeep;
-  ctx.fillRect(48, 48, 14, height - 96);
+  // Jamba luminosa mineral izquierda
+  ctx.fillStyle = tokens.glazeMid;
+  ctx.fillRect(48, 48, 10, height - 96);
 
   const leftX = 104;
   const contentWidth = width - leftX - 96;
 
-  // Epigrafe superior
-  ctx.fillStyle = tokens.accentText;
+  ctx.fillStyle = tokens.caustic;
   ctx.font = '500 26px "JetBrains Mono", monospace';
   ctx.fillText(spec.kicker[locale], leftX, 134);
 
-  // Titulo monumental
-  ctx.fillStyle = tokens.ink;
+  ctx.fillStyle = tokens.luminousStone;
   ctx.font = '400 154px "Mazius Display", Georgia, serif';
   ctx.fillText(spec.headline, leftX, 298);
 
-  // Filete horizontal
-  ctx.fillStyle = tokens.mortar;
+  ctx.fillStyle = tokens.basaltHairline;
   ctx.fillRect(leftX, 342, contentWidth, 2);
 
-  // Subtitulo de categoria
-  ctx.fillStyle = tokens.ink;
+  ctx.fillStyle = tokens.luminousStone;
   ctx.font = '500 34px "Plus Jakarta Sans", system-ui, sans-serif';
   ctx.fillText(spec.subline[locale], leftX, 404);
 
-  // Bloques modulares del monorepo (distribuidos en banda superior visible sobre el zocalo)
-  ctx.fillStyle = tokens.stoneElevated;
+  ctx.fillStyle = tokens.basaltDeep;
   ctx.fillRect(leftX, 444, contentWidth, 148);
-  ctx.strokeStyle = tokens.mortar;
+  ctx.strokeStyle = tokens.basaltHairline;
   ctx.lineWidth = 2;
   ctx.strokeRect(leftX, 444, contentWidth, 148);
 
@@ -132,28 +144,27 @@ function drawArchitecturalPlaqueCanvas(
   modules.forEach((modName, idx) => {
     const bx = leftX + 24 + idx * (cellW + gap);
     const by = 472;
-    ctx.fillStyle = tokens.stone;
+    ctx.fillStyle = tokens.basaltSurface;
     ctx.fillRect(bx, by, cellW, 92);
-    ctx.strokeStyle = idx === 1 ? tokens.glazeDeep : tokens.mortar;
-    ctx.lineWidth = idx === 1 ? 2.5 : 1.5;
+    ctx.strokeStyle = idx === 1 ? tokens.caustic : tokens.basaltHairline;
+    ctx.lineWidth = idx === 1 ? 2 : 1.5;
     ctx.strokeRect(bx, by, cellW, 92);
 
-    ctx.fillStyle = tokens.accentText;
+    ctx.fillStyle = idx === 1 ? tokens.caustic : tokens.luminousStone;
     ctx.font = '500 18px "JetBrains Mono", monospace';
     ctx.textAlign = 'center';
     ctx.fillText(modName, bx + cellW * 0.5, by + 53, cellW - 14);
   });
   ctx.textAlign = 'left';
 
-  // Metadatos del stack (alineados arriba-derecha para permanecer legibles sobre la placa editorial)
-  ctx.fillStyle = tokens.inkMuted;
+  ctx.fillStyle = tokens.luminousMuted;
   ctx.font = '500 24px "JetBrains Mono", monospace';
   ctx.fillText(spec.footerLine, leftX, 654, contentWidth);
 
-  ctx.fillStyle = tokens.glazeDeep;
-  ctx.fillRect(leftX, 696, 120, 4);
+  ctx.fillStyle = tokens.caustic;
+  ctx.fillRect(leftX, 696, 120, 3);
 
-  ctx.fillStyle = tokens.inkMuted;
+  ctx.fillStyle = tokens.luminousMuted;
   ctx.font = '400 24px "Plus Jakarta Sans", system-ui, sans-serif';
   ctx.fillText(spec.noteLine[locale], leftX, 754);
 }
@@ -161,6 +172,7 @@ function drawArchitecturalPlaqueCanvas(
 interface PlateMaterialHandle {
   readonly material: THREE.ShaderMaterial;
   readonly setDuskFactor: (value: number) => void;
+  readonly setHdrOutput: (hdr: boolean) => void;
   readonly setLoadedTexture: (texture: THREE.Texture) => void;
 }
 
@@ -169,15 +181,18 @@ function createArtworkMaterial(
   initialTexture: THREE.Texture,
   initialOpacity: number,
   warmHighlightDamp: number,
+  hdrOutput: boolean,
 ): PlateMaterialHandle {
   const uniforms = {
     uMap: { value: initialTexture },
     uSunColor: { value: new THREE.Color(palette.shader.sunColor) },
     uMortarColor: { value: new THREE.Color(palette.shader.mortarColor) },
     uDuskGlowColor: { value: new THREE.Color(palette.shader.duskGlowColor) },
+    uCausticColor: { value: new THREE.Color(palette.shader.causticColor) },
     uDuskFactor: { value: 0 },
     uOpacity: { value: initialOpacity },
     uWarmHighlightDamp: { value: warmHighlightDamp },
+    uHdrOutput: { value: hdrOutput ? 1 : 0 },
   };
 
   const material = new THREE.ShaderMaterial({
@@ -189,16 +204,19 @@ function createArtworkMaterial(
     depthWrite: true,
   });
 
-  const setDuskFactor = (value: number): void => {
-    uniforms.uDuskFactor.value = value;
+  return {
+    material,
+    setDuskFactor: (value: number) => {
+      uniforms.uDuskFactor.value = value;
+    },
+    setHdrOutput: (hdr: boolean) => {
+      uniforms.uHdrOutput.value = hdr ? 1 : 0;
+    },
+    setLoadedTexture: (texture: THREE.Texture) => {
+      uniforms.uMap.value = texture;
+      uniforms.uOpacity.value = 1;
+    },
   };
-
-  const setLoadedTexture = (texture: THREE.Texture): void => {
-    uniforms.uMap.value = texture;
-    uniforms.uOpacity.value = 1;
-  };
-
-  return { material, setDuskFactor, setLoadedTexture };
 }
 
 interface BayPlateMountProps {
@@ -206,12 +224,14 @@ interface BayPlateMountProps {
   readonly layout: PavilionLayout;
   readonly palette: PaletteDefinition;
   readonly maxAnisotropy: number;
+  readonly hdrOutput: boolean;
 }
 
 interface ArchitecturalPlaqueHandle {
   readonly material: THREE.ShaderMaterial;
   readonly geometry: THREE.PlaneGeometry;
   readonly setDuskFactor: (value: number) => void;
+  readonly setHdrOutput: (hdr: boolean) => void;
   readonly redraw: (spec: BayArchitecturalPlaqueSpec, palette: PaletteDefinition, locale: Locale) => void;
   readonly dispose: () => void;
 }
@@ -220,6 +240,7 @@ function createArchitecturalPlaqueHandle(
   bay: ProjectBayLayout,
   palette: PaletteDefinition,
   maxAnisotropy: number,
+  hdrOutput: boolean,
 ): ArchitecturalPlaqueHandle {
   const cvs = document.createElement('canvas');
   cvs.width = 1440;
@@ -229,13 +250,14 @@ function createArchitecturalPlaqueHandle(
   tex.colorSpace = THREE.SRGBColorSpace;
   tex.anisotropy = maxAnisotropy;
 
-  const matHandle = createArtworkMaterial(palette, tex, 1, 0.28);
+  const matHandle = createArtworkMaterial(palette, tex, 1, 0.14, hdrOutput);
   const geom = new THREE.PlaneGeometry(bay.width - 0.54, bay.height - 0.48);
 
   return {
     material: matHandle.material,
     geometry: geom,
     setDuskFactor: matHandle.setDuskFactor,
+    setHdrOutput: matHandle.setHdrOutput,
     redraw: (spec, activePalette, locale) => {
       drawArchitecturalPlaqueCanvas(cvs, spec, activePalette, locale);
       tex.needsUpdate = true;
@@ -256,6 +278,7 @@ function BayImagePlate({
   imageHeight,
   palette,
   maxAnisotropy,
+  hdrOutput,
 }: BayPlateMountProps & {
   readonly imageSrc: string;
   readonly imageWidth: number;
@@ -276,10 +299,14 @@ function BayImagePlate({
     }
 
     const fallback = createFallbackPixelTexture();
-    const matHandle = createArtworkMaterial(palette, fallback, 0, 0.72);
+    const matHandle = createArtworkMaterial(palette, fallback, 0, 0.72, hdrOutput);
     const geom = new THREE.PlaneGeometry(w, h);
     return { handle: matHandle, fallbackTex: fallback, geometry: geom };
-  }, [bay.height, bay.width, imageHeight, imageWidth, palette]);
+  }, [bay.height, bay.width, hdrOutput, imageHeight, imageWidth, palette]);
+
+  useEffect(() => {
+    handle.setHdrOutput(hdrOutput);
+  }, [handle, hdrOutput]);
 
   useFrame(() => {
     const scroll = getScrollFrameState();
@@ -315,7 +342,7 @@ function BayImagePlate({
       },
       undefined,
       () => {
-        // Silencio limpio si falla descarga offline; el fondo ceramico permanece integro
+        // Silencio limpio si falla descarga offline
       },
     );
 
@@ -328,7 +355,7 @@ function BayImagePlate({
     };
   }, [fallbackTex, geometry, handle, imageSrc, maxAnisotropy]);
 
-  const yOffset = bay.featured ? bay.height * 0.5 + 0.14 : bay.height * 0.5 + 0.22;
+  const yOffset = bay.featured ? bay.height * 0.5 + 0.34 : bay.height * 0.5 + 0.32;
 
   return (
     <mesh
@@ -348,14 +375,19 @@ function BayArchitecturalPlaquePlate({
   palette,
   locale,
   maxAnisotropy,
+  hdrOutput,
 }: BayPlateMountProps & {
   readonly plaqueSpec: BayArchitecturalPlaqueSpec;
   readonly locale: Locale;
 }) {
   const plaqueHandle = useMemo(
-    () => createArchitecturalPlaqueHandle(bay, palette, maxAnisotropy),
-    [bay, maxAnisotropy, palette],
+    () => createArchitecturalPlaqueHandle(bay, palette, maxAnisotropy, hdrOutput),
+    [bay, hdrOutput, maxAnisotropy, palette],
   );
+
+  useEffect(() => {
+    plaqueHandle.setHdrOutput(hdrOutput);
+  }, [hdrOutput, plaqueHandle]);
 
   useFrame(() => {
     const scroll = getScrollFrameState();
@@ -387,7 +419,7 @@ function BayArchitecturalPlaquePlate({
     };
   }, [plaqueHandle]);
 
-  const yOffset = bay.featured ? bay.height * 0.5 + 0.14 : bay.height * 0.5 + 0.18;
+  const yOffset = bay.featured ? bay.height * 0.5 + 0.34 : bay.height * 0.5 + 0.32;
 
   return (
     <mesh
@@ -400,10 +432,10 @@ function BayArchitecturalPlaquePlate({
 }
 
 /**
- * Monta dentro de los vanos de Estancia II las capturas reales optimizadas (Bonco)
- * y las placas arquitectonicas caladas (Campus mientras llega su captura final).
+ * Monta dentro de las estelas monoliticas de Estancia II las capturas reales (Bonco)
+ * y la placa grabada de Campus bajo iluminacion controlada sin quemar blancos.
  */
-export function BayArtworkPlates({ layout, palette, locale }: BayArtworkPlatesProps) {
+export function BayArtworkPlates({ layout, palette, locale, hdrOutput }: BayArtworkPlatesProps) {
   const { gl } = useThree();
   const maxAnisotropy = Math.min(gl.capabilities.getMaxAnisotropy(), 4);
 
@@ -424,6 +456,7 @@ export function BayArtworkPlates({ layout, palette, locale }: BayArtworkPlatesPr
               imageHeight={media.imageHeight}
               palette={palette}
               maxAnisotropy={maxAnisotropy}
+              hdrOutput={hdrOutput}
             />
           );
         }
@@ -438,6 +471,7 @@ export function BayArtworkPlates({ layout, palette, locale }: BayArtworkPlatesPr
               palette={palette}
               locale={locale}
               maxAnisotropy={maxAnisotropy}
+              hdrOutput={hdrOutput}
             />
           );
         }

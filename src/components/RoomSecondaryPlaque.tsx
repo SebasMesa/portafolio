@@ -60,13 +60,13 @@ interface RoomSecondaryPlaqueProps {
 }
 
 /**
- * Contenido editorial para las Estancias II, III y IV, diferido tras el primer paint de Estancia I.
+ * Composicion editorial asimetrica sin cajas ni tarjetas para Estancias II, III y IV.
+ * Flota directamente sobre el gradiente oscuro del santuario con filetes finos de 1px y ancho <= 62ch.
  */
 export default function RoomSecondaryPlaque({
   layout,
   activeRoomId,
   activeBaySlug,
-  reducedMotion,
   onSelectRoom,
   onBeforeOpenProject,
 }: RoomSecondaryPlaqueProps) {
@@ -112,27 +112,28 @@ export default function RoomSecondaryPlaque({
     }, 2600);
   };
 
-  const plaqueClass = reducedMotion
-    ? `${styles['plaque'] ?? ''} ${styles['plaqueReduced'] ?? ''}`
-    : styles['plaque'];
-
   const activeBay =
     layout.bays.find((bay) => bay.slug === activeBaySlug) ??
     layout.featuredBay ??
     layout.bays[0] ??
     null;
 
+  const roomIndex = dict.rooms[activeRoomId].index;
+
   return (
     <article
       key={activeRoomId}
       aria-labelledby="active-room-heading"
-      className={plaqueClass}
+      className={`${styles['editorialRegion'] ?? ''} ${secondaryStyles['galleryColumn'] ?? ''}`}
       data-active-room={activeRoomId}
       data-testid="room-plaque"
     >
       {activeRoomId === 'II' && activeBay ? (
         <>
-          <p className={`${styles['eyebrow'] ?? ''} tabular-nums`}>{dict.gallery.eyebrow}</p>
+          <p className={`${styles['eyebrow'] ?? ''} tabular-nums`}>
+            <span className={styles['eyebrowIndex']}>{roomIndex}</span>
+            <span>{dict.gallery.eyebrow}</span>
+          </p>
           <h1 id="active-room-heading" className={secondaryStyles['sectionTitle']}>
             {dict.gallery.heading}
           </h1>
@@ -152,38 +153,45 @@ export default function RoomSecondaryPlaque({
                   data-testid={`bay-tab-${bay.slug}`}
                   className={
                     isSelected
-                      ? `${secondaryStyles['bayChip'] ?? ''} ${secondaryStyles['bayChipActive'] ?? ''}`
-                      : secondaryStyles['bayChip']
+                      ? `${secondaryStyles['bayTab'] ?? ''} ${secondaryStyles['bayTabActive'] ?? ''}`
+                      : secondaryStyles['bayTab']
                   }
                   onClick={() => {
                     emitAcousticPulse('bay');
                     onSelectRoom('II', bay.slug);
                   }}
                 >
-                  <span className="tabular-nums">{String(bay.index + 1).padStart(2, '0')}</span>
+                  <span className={`${secondaryStyles['bayTabIndex'] ?? ''} tabular-nums`}>
+                    {String(bay.index + 1).padStart(2, '0')}
+                  </span>
                   <span>{bay.title}</span>
                 </button>
               );
             })}
           </div>
 
-          <div className={secondaryStyles['activeBayCard']} data-testid={`active-bay-${activeBay.slug}`}>
+          <div className={secondaryStyles['activeBayRow']} data-testid={`active-bay-${activeBay.slug}`}>
             <p className={`${secondaryStyles['bayBadge'] ?? ''} tabular-nums`}>
               {activeBay.featured ? dict.gallery.featuredBadge : dict.gallery.modularBadge}
             </p>
             <h2 className={secondaryStyles['workTitle']}>{activeBay.title}</h2>
           </div>
 
-          <div className={styles['footerRow']}>
+          <div className={secondaryStyles['actionRow']}>
             <a
               href={`#obra/${activeBay.slug}`}
-              className={styles['primaryAction']}
+              className={styles['architecturalAction']}
               data-testid={`open-bay-${activeBay.slug}`}
               onClick={(event) => {
                 onBeforeOpenProject?.(event.currentTarget);
               }}
             >
-              {dict.gallery.openProject} · {activeBay.title}
+              <span>
+                {dict.gallery.openProject} · {activeBay.title}
+              </span>
+              <span aria-hidden="true" className={styles['actionArrow']}>
+                →
+              </span>
             </a>
             <button
               type="button"
@@ -198,11 +206,14 @@ export default function RoomSecondaryPlaque({
         </>
       ) : activeRoomId === 'III' ? (
         <>
-          <p className={`${styles['eyebrow'] ?? ''} tabular-nums`}>{dict.craft.eyebrow}</p>
+          <p className={`${styles['eyebrow'] ?? ''} tabular-nums`}>
+            <span className={styles['eyebrowIndex']}>{roomIndex}</span>
+            <span>{dict.craft.eyebrow}</span>
+          </p>
           <h1 id="active-room-heading" className={secondaryStyles['sectionTitle']}>
             {dict.craft.heading}
           </h1>
-          <p className={styles['leadCopy']}>{dict.craft.summary}</p>
+          <p className={secondaryStyles['craftSummary']}>{dict.craft.summary}</p>
 
           <dl className={secondaryStyles['specList']}>
             <div className={secondaryStyles['specRow']}>
@@ -219,21 +230,27 @@ export default function RoomSecondaryPlaque({
             </div>
           </dl>
 
-          <div className={styles['footerRow']}>
+          <div className={secondaryStyles['actionRow']}>
             <button
               type="button"
-              className={styles['primaryAction']}
+              className={styles['architecturalAction']}
               onClick={() => {
                 onSelectRoom('IV');
               }}
             >
-              {dict.craft.ctaNext}
+              <span>{dict.craft.ctaNext}</span>
+              <span aria-hidden="true" className={styles['actionArrow']}>
+                →
+              </span>
             </button>
           </div>
         </>
       ) : (
         <>
-          <p className={`${styles['eyebrow'] ?? ''} tabular-nums`}>{dict.contact.eyebrow}</p>
+          <p className={`${styles['eyebrow'] ?? ''} tabular-nums`}>
+            <span className={styles['eyebrowIndex']}>{roomIndex}</span>
+            <span>{dict.contact.eyebrow}</span>
+          </p>
           <h1 id="active-room-heading" className={secondaryStyles['sectionTitle']}>
             {dict.contact.heading}
           </h1>
@@ -285,7 +302,7 @@ export default function RoomSecondaryPlaque({
                   rel="noopener noreferrer"
                   className={secondaryStyles['inlineLink']}
                 >
-                  @SebasMesa
+                  @SebasMesa ↗
                 </a>
               </dd>
             </div>
@@ -298,13 +315,13 @@ export default function RoomSecondaryPlaque({
                   rel="noopener noreferrer"
                   className={secondaryStyles['inlineLink']}
                 >
-                  @lefiamma
+                  @lefiamma ↗
                 </a>
               </dd>
             </div>
           </dl>
 
-          <div className={styles['footerRow']}>
+          <div className={secondaryStyles['actionRow']}>
             <button
               type="button"
               className={secondaryStyles['secondaryAction']}
@@ -312,7 +329,7 @@ export default function RoomSecondaryPlaque({
                 onSelectRoom('I');
               }}
             >
-              {dict.contact.returnTop}
+              ↑ {dict.contact.returnTop}
             </button>
           </div>
         </>

@@ -2,12 +2,13 @@ import { useCallback, useMemo, useRef, type RefObject } from 'react';
 import * as THREE from 'three';
 import { useFrame, type ThreeEvent } from '@react-three/fiber';
 import { emitAcousticPulse } from '../audio/audioBridge.ts';
-import { createRippleRing, MAX_RIPPLE_COUNT } from '../shaders/materialRegistry.ts';
+import {
+  createRippleRing,
+  MAX_RIPPLE_COUNT,
+  type RippleSyncTarget,
+} from '../shaders/materialRegistry.ts';
 
-export interface RippleSyncTarget {
-  readonly uPointerBias: THREE.IUniform<THREE.Vector2>;
-  readonly uRipples: THREE.IUniform<THREE.Vector4[]>;
-}
+export type { RippleSyncTarget } from '../shaders/materialRegistry.ts';
 
 export interface CursorPhysicsController {
   readonly onPointerMove: (event: ThreeEvent<PointerEvent>) => void;
@@ -43,7 +44,7 @@ function createInitialSimState(): CursorSimState {
 
 /**
  * Puente de fisica de cursor sin asignaciones por fotograma ni lecturas de ref en render.
- * Gestiona un anillo prealocado de hasta 6 impulsos en el agua + sesgo solar suavizado.
+ * Gestiona un anillo prealocado de hasta 6 impulsos en el espejo de agua + sesgo solar suavizado.
  */
 export function useCursorPhysicsBridge(options: CursorPhysicsOptions): CursorPhysicsController {
   const simRef = useRef<CursorSimState | null>(null);
@@ -117,6 +118,7 @@ export function useCursorPhysicsBridge(options: CursorPhysicsOptions): CursorPhy
       const sim = getSim();
       for (const target of targets) {
         target.uPointerBias.value.copy(sim.pointerBias);
+        if (!target.uRipples) continue;
         const destArray = target.uRipples.value;
         for (let i = 0; i < MAX_RIPPLE_COUNT; i += 1) {
           const src = sim.ripples[i];

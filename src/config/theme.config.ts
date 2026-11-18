@@ -18,11 +18,21 @@ export interface PaletteTokens {
   readonly caustic: string;
   readonly focusStone: string;
   readonly focusDeep: string;
+  readonly basaltDeep: string;
+  readonly basaltSurface: string;
+  readonly basaltHairline: string;
+  readonly luminousStone: string;
+  readonly luminousMuted: string;
+  readonly scrimBasalt: string;
 }
 
 export interface GlazePhysicalParams {
   readonly stoneColor: string;
   readonly mortarColor: string;
+  readonly basaltColor: string;
+  readonly travertineColor: string;
+  readonly bronzeColor: string;
+  readonly waterObsidian: string;
   readonly glazeAbsorption: string;
   readonly glazeBody: string;
   readonly biscuitWarmth: string;
@@ -38,6 +48,9 @@ export interface GlazePhysicalParams {
   readonly mortarRoughness: number;
   readonly tileEdgePool: number;
   readonly sunElevationDeg: number;
+  readonly bloomThreshold: number;
+  readonly bloomIntensity: number;
+  readonly filmGrainIntensity: number;
 }
 
 export interface PaletteDefinition {
@@ -65,25 +78,38 @@ export const PALETTES: Readonly<Record<PaletteId, PaletteDefinition>> = {
       caustic: '#5CE1B8',
       focusStone: '#0A4A3C',
       focusDeep: '#5CE1B8',
+      basaltDeep: '#0B100E',
+      basaltSurface: '#131A17',
+      basaltHairline: '#2B3A34',
+      luminousStone: '#F4EFE6',
+      luminousMuted: '#BAC7C0',
+      scrimBasalt: '#070B0A',
     },
     shader: {
       stoneColor: '#F4EFE6',
       mortarColor: '#DBD3C5',
+      basaltColor: '#313D39',
+      travertineColor: '#8B8171',
+      bronzeColor: '#1E211D',
+      waterObsidian: '#050B09',
       glazeAbsorption: '#0A4A3C',
       glazeBody: '#177E65',
       biscuitWarmth: '#E6DDD0',
       causticColor: '#5CE1B8',
-      sunColor: '#FFF8EC',
+      sunColor: '#FFF6E8',
       duskGlowColor: '#28A383',
       iorGlaze: 1.54,
       iorWater: 1.333,
-      glazeThickness: 0.038,
-      absorptionDensity: 2.65,
-      glazeRoughness: 0.075,
-      stoneRoughness: 0.82,
+      glazeThickness: 0.044,
+      absorptionDensity: 2.95,
+      glazeRoughness: 0.068,
+      stoneRoughness: 0.84,
       mortarRoughness: 0.9,
-      tileEdgePool: 0.42,
-      sunElevationDeg: 24,
+      tileEdgePool: 0.44,
+      sunElevationDeg: 22,
+      bloomThreshold: 0.88,
+      bloomIntensity: 0.34,
+      filmGrainIntensity: 0.024,
     },
   },
   terracotta: {
@@ -102,25 +128,38 @@ export const PALETTES: Readonly<Record<PaletteId, PaletteDefinition>> = {
       caustic: '#FFA45B',
       focusStone: '#8F2D0E',
       focusDeep: '#FFA45B',
+      basaltDeep: '#120D0B',
+      basaltSurface: '#1D1511',
+      basaltHairline: '#3F2D25',
+      luminousStone: '#F6EFE6',
+      luminousMuted: '#CEBEB3',
+      scrimBasalt: '#0D0907',
     },
     shader: {
       stoneColor: '#F6EFE6',
       mortarColor: '#DED2C5',
+      basaltColor: '#3C2D27',
+      travertineColor: '#927B69',
+      bronzeColor: '#251B16',
+      waterObsidian: '#0D0705',
       glazeAbsorption: '#8F2D0E',
       glazeBody: '#D94E1F',
       biscuitWarmth: '#EAD8C7',
       causticColor: '#FFA45B',
-      sunColor: '#FFF2DF',
+      sunColor: '#FFF0DA',
       duskGlowColor: '#E36F35',
       iorGlaze: 1.53,
       iorWater: 1.333,
-      glazeThickness: 0.034,
-      absorptionDensity: 2.35,
-      glazeRoughness: 0.11,
-      stoneRoughness: 0.84,
+      glazeThickness: 0.04,
+      absorptionDensity: 2.75,
+      glazeRoughness: 0.088,
+      stoneRoughness: 0.85,
       mortarRoughness: 0.9,
-      tileEdgePool: 0.38,
-      sunElevationDeg: 26,
+      tileEdgePool: 0.4,
+      sunElevationDeg: 22,
+      bloomThreshold: 0.88,
+      bloomIntensity: 0.34,
+      filmGrainIntensity: 0.024,
     },
   },
   garnet: {
@@ -139,25 +178,38 @@ export const PALETTES: Readonly<Record<PaletteId, PaletteDefinition>> = {
       caustic: '#F28B82',
       focusStone: '#4D0F1C',
       focusDeep: '#F28B82',
+      basaltDeep: '#110B0D',
+      basaltSurface: '#1B1215',
+      basaltHairline: '#3B252C',
+      luminousStone: '#F5EFEA',
+      luminousMuted: '#CCB9BF',
+      scrimBasalt: '#0C0809',
     },
     shader: {
       stoneColor: '#F5EFEA',
       mortarColor: '#DDD2CC',
+      basaltColor: '#37272C',
+      travertineColor: '#887175',
+      bronzeColor: '#23171B',
+      waterObsidian: '#0B0507',
       glazeAbsorption: '#4D0F1C',
       glazeBody: '#8F1D35',
       biscuitWarmth: '#E7DCD7',
       causticColor: '#F28B82',
-      sunColor: '#FFF0EB',
+      sunColor: '#FFEFE9',
       duskGlowColor: '#B8324C',
       iorGlaze: 1.56,
       iorWater: 1.333,
-      glazeThickness: 0.042,
-      absorptionDensity: 2.9,
-      glazeRoughness: 0.068,
-      stoneRoughness: 0.81,
+      glazeThickness: 0.046,
+      absorptionDensity: 3.1,
+      glazeRoughness: 0.064,
+      stoneRoughness: 0.82,
       mortarRoughness: 0.9,
-      tileEdgePool: 0.46,
+      tileEdgePool: 0.48,
       sunElevationDeg: 22,
+      bloomThreshold: 0.88,
+      bloomIntensity: 0.34,
+      filmGrainIntensity: 0.024,
     },
   },
 };

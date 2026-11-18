@@ -1,16 +1,17 @@
-// Uniformes globales y metricas arquitectonicas por superficie
-uniform vec2 uTileScale;
+uniform vec3 uBlockHalfSize;
 
-out vec2 vUv;
-out vec2 vTileUv;
+attribute vec4 aInstanceData;
+
+out vec3 vLocalPos;
 out vec3 vWorldPos;
 out vec3 vWorldNormal;
 out vec3 vWorldTangent;
 out vec3 vWorldBitangent;
+out vec4 vBlockSeed;
 
 void main() {
-  vUv = uv;
-  vTileUv = uv * uTileScale;
+  vLocalPos = position;
+  vBlockSeed = aInstanceData;
 
   vec4 localPos = vec4(position, 1.0);
   vec3 localNormal = normal;
@@ -23,11 +24,9 @@ void main() {
   vec4 worldPos4 = modelMatrix * localPos;
   vWorldPos = worldPos4.xyz;
 
-  mat3 normalWorldMat = mat3(modelMatrix);
-  vec3 nW = normalize(normalWorldMat * localNormal);
+  vec3 nW = normalize(mat3(modelMatrix) * localNormal);
   vWorldNormal = nW;
 
-  // Base ortonormal tangente consistente para muros verticales, suelo y bordillos
   vec3 upRef = abs(nW.y) < 0.92 ? vec3(0.0, 1.0, 0.0) : vec3(0.0, 0.0, 1.0);
   vec3 tW = normalize(cross(upRef, nW));
   vec3 bW = normalize(cross(nW, tW));

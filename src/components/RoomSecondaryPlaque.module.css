@@ -1,164 +1,212 @@
+.galleryColumn {
+  max-inline-size: min(36rem, 100%);
+}
+
 .sectionTitle {
   font-family: var(--font-display);
   font-weight: 400;
-  font-size: var(--text-display-section);
-  line-height: 1.02;
-  letter-spacing: -0.02em;
+  font-size: clamp(1.75rem, 2.85vw + 0.45rem, 3.05rem);
+  line-height: 0.98;
+  letter-spacing: -0.022em;
   text-wrap: balance;
-  color: var(--color-ink);
+  color: var(--color-luminous-stone);
 }
 
 .workTitle {
   font-family: var(--font-display);
   font-weight: 400;
   font-size: var(--text-title-work);
-  line-height: 1.08;
-  color: var(--color-ink);
+  line-height: 1.04;
+  color: var(--color-luminous-stone);
+}
+
+.craftSummary {
+  margin-top: 0.85rem;
+  max-inline-size: var(--measure-reading);
+  font-size: var(--text-body-lead);
+  line-height: 1.54;
+  color: var(--color-luminous-muted);
 }
 
 .baySelector {
   display: flex;
   flex-wrap: wrap;
-  gap: 0.45rem;
-  margin-top: 1rem;
+  gap: 0.4rem 1.25rem;
+  margin-top: 0.95rem;
 }
 
-.bayChip {
+.bayTab {
   display: inline-flex;
   align-items: baseline;
   gap: 0.45rem;
-  padding: 0.38rem 0.72rem;
-  background-color: var(--color-stone);
-  border: 1px solid var(--color-mortar);
-  border-radius: var(--radius-plaque);
-  color: var(--color-ink-muted);
+  min-inline-size: 24px;
+  min-block-size: 36px;
+  padding: 0.3rem 0.1rem;
+  background: transparent;
+  border: 0;
+  border-bottom: 1px solid transparent;
+  color: var(--color-luminous-muted);
   font-family: var(--font-sans);
-  font-size: 0.875rem;
+  font-size: 0.9rem;
   cursor: pointer;
+  transition: color 180ms ease, border-color 180ms ease;
 }
 
-.bayChip:hover {
-  color: var(--color-ink);
+.bayTab:hover {
+  color: var(--color-luminous-stone);
 }
 
-.bayChipActive {
-  background-color: var(--color-glaze-deep);
-  border-color: var(--color-glaze-deep);
-  color: var(--color-stone);
+.bayTabActive {
+  color: var(--color-luminous-stone);
+  border-bottom-color: var(--color-caustic);
 }
 
-.bayChipActive:hover {
-  color: var(--color-stone);
+.bayTabIndex {
+  font-size: 0.75rem;
+  color: var(--color-luminous-muted);
 }
 
-.bayChipActive:focus-visible {
+.bayTabActive .bayTabIndex {
+  color: var(--color-caustic);
+}
+
+.bayTab:focus-visible {
   outline: 2px solid var(--color-focus-deep);
-  outline-offset: 2px;
+  outline-offset: 3px;
 }
 
-.activeBayCard {
+.activeBayRow {
   margin-top: 0.95rem;
-  padding-top: 0.85rem;
-  border-top: 1px solid var(--color-mortar);
+  padding-top: 0.9rem;
+  border-top: 1px solid color-mix(in srgb, var(--color-luminous-muted) 24%, transparent);
 }
 
 .bayBadge {
   margin-bottom: 0.25rem;
   font-size: var(--text-mono-meta);
   text-transform: uppercase;
-  letter-spacing: 0.06em;
-  color: var(--color-accent-text);
+  letter-spacing: 0.08em;
+  color: var(--color-caustic);
 }
 
 .specList {
   margin-top: 1rem;
-  border-top: 1px solid var(--color-mortar);
+  max-inline-size: var(--measure-reading);
+  border-top: 1px solid color-mix(in srgb, var(--color-luminous-muted) 26%, transparent);
 }
 
 .specRow {
   display: flex;
   flex-wrap: wrap;
   justify-content: space-between;
+  align-items: baseline;
   gap: 0.35rem 1.25rem;
-  padding-block: 0.55rem;
-  border-bottom: 1px solid var(--color-mortar);
+  padding-block: 0.58rem;
+  border-bottom: 1px solid color-mix(in srgb, var(--color-luminous-muted) 20%, transparent);
 }
 
 .specTerm {
   font-family: var(--font-mono);
   font-size: var(--text-mono-meta);
   text-transform: uppercase;
-  letter-spacing: 0.05em;
-  color: var(--color-ink-muted);
+  letter-spacing: 0.06em;
+  color: var(--color-luminous-muted);
 }
 
 .specValue {
   max-inline-size: var(--measure-reading);
-  font-size: 0.95rem;
-  color: var(--color-ink);
+  font-size: 0.96rem;
+  color: var(--color-luminous-stone);
 }
 
 .inlineLink {
-  color: var(--color-accent-text);
+  color: var(--color-luminous-stone);
   text-decoration: underline;
-  text-underline-offset: 3px;
+  text-decoration-color: var(--color-caustic);
+  text-underline-offset: 4px;
+  transition: color 180ms ease;
+}
+
+.inlineLink:hover {
+  color: var(--color-caustic);
+}
+
+.inlineLink:focus-visible {
+  outline: 2px solid var(--color-focus-deep);
+  outline-offset: 3px;
+}
+
+.actionRow {
+  margin-top: 1.15rem;
+  padding-top: 0.9rem;
+  border-top: 1px solid color-mix(in srgb, var(--color-luminous-muted) 24%, transparent);
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem 1.5rem;
 }
 
 .secondaryAction {
-  padding: 0.55rem 0.9rem;
-  background-color: transparent;
-  border: 1px solid var(--color-mortar);
-  border-radius: var(--radius-plaque);
-  color: var(--color-ink);
+  min-inline-size: 24px;
+  min-block-size: 38px;
+  padding: 0.42rem 0.15rem;
+  background: transparent;
+  border: 0;
+  border-bottom: 1px solid color-mix(in srgb, var(--color-luminous-muted) 32%, transparent);
+  color: var(--color-luminous-muted);
   font-family: var(--font-sans);
   font-size: 0.875rem;
   cursor: pointer;
+  transition: color 180ms ease, border-color 180ms ease;
 }
 
 .secondaryAction:hover {
-  border-color: var(--color-ink-muted);
+  color: var(--color-luminous-stone);
+  border-bottom-color: var(--color-luminous-stone);
+}
+
+.secondaryAction:focus-visible {
+  outline: 2px solid var(--color-focus-deep);
+  outline-offset: 3px;
 }
 
 .copyGroup {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 0.55rem 0.75rem;
+  gap: 0.5rem 0.85rem;
 }
 
 .copyAction {
   display: inline-flex;
   align-items: center;
-  gap: 0.35rem;
+  gap: 0.38rem;
   min-inline-size: 24px;
-  min-block-size: 34px;
-  padding: 0.3rem 0.68rem;
-  background-color: var(--color-stone);
-  border: 1px solid var(--color-mortar);
-  border-radius: var(--radius-plaque);
-  color: var(--color-ink);
+  min-block-size: 36px;
+  padding: 0.28rem 0.65rem;
+  background: transparent;
+  border: 1px solid color-mix(in srgb, var(--color-luminous-muted) 36%, transparent);
+  border-radius: 1px;
+  color: var(--color-luminous-stone);
   font-family: var(--font-mono);
   font-size: var(--text-mono-meta);
   cursor: pointer;
+  transition: color 180ms ease, border-color 180ms ease;
 }
 
 .copyAction:hover {
-  border-color: var(--color-ink-muted);
+  border-color: var(--color-caustic);
+  color: var(--color-caustic);
 }
 
 .copyAction[data-copied] {
-  background-color: var(--color-glaze-deep);
-  border-color: var(--color-glaze-deep);
-  color: var(--color-stone);
-}
-
-.copyAction[data-copied]:hover {
-  background-color: var(--color-ink);
-  border-color: var(--color-ink);
+  border-color: var(--color-caustic);
+  color: var(--color-caustic);
 }
 
 .copyAction:focus-visible {
-  outline: 2px solid var(--color-focus-stone);
+  outline: 2px solid var(--color-focus-deep);
   outline-offset: 2px;
 }
 
@@ -171,7 +219,7 @@
   opacity: 0;
   font-family: var(--font-mono);
   font-size: var(--text-mono-meta);
-  color: var(--color-accent-text);
+  color: var(--color-caustic);
   transition: opacity 150ms ease;
 }
 
@@ -179,6 +227,20 @@
   opacity: 1;
   font-family: var(--font-mono);
   font-size: var(--text-mono-meta);
-  color: var(--color-accent-text);
+  color: var(--color-caustic);
   transition: opacity 150ms ease;
+}
+
+@media (pointer: coarse) {
+  .bayTab,
+  .secondaryAction,
+  .copyAction {
+    min-block-size: 42px;
+  }
+}
+
+@media (forced-colors: active) {
+  .bayTabActive {
+    border-bottom: 2px solid Highlight;
+  }
 }

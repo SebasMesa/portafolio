@@ -9,7 +9,7 @@ out float vWaveHeight;
 void main() {
   vUv = uv;
   vec4 baseWorld = modelMatrix * vec4(position, 1.0);
-  float wave = sampleWaveField(baseWorld.xz, uTime, uScrollEnergy, uRipples);
+  float wave = sampleWaveField(baseWorld.xz, uTime, uScrollEnergy, uRipples) * 0.55;
   baseWorld.y += wave;
   vWorldPos = baseWorld.xyz;
   vWaveHeight = wave;

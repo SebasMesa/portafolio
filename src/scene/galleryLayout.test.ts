@@ -25,11 +25,9 @@ describe('galleryLayout — motor parametrico extensible', () => {
     expect(layout3.bays).toHaveLength(3);
     expect(layout5.bays).toHaveLength(5);
 
-    // El canal crece estrictamente con mas proyectos
     expect(layout3.world.canalWidth).toBeGreaterThan(layout2.world.canalWidth);
     expect(layout5.world.canalWidth).toBeGreaterThan(layout3.world.canalWidth);
 
-    // Estancias III y IV se desplazan limpiamente al este del ultimo vano sin colisionar
     for (const layout of [layout2, layout3, layout5]) {
       const lastBay = layout.bays[layout.bays.length - 1];
       expect(lastBay).toBeDefined();
@@ -39,7 +37,6 @@ describe('galleryLayout — motor parametrico extensible', () => {
       expect(layout.world.duskStartX).toBeGreaterThan(layout.world.craftStartX);
       expect(layout.world.duskEndWallX).toBeGreaterThan(layout.world.duskStartX);
 
-      // Sin colisiones horizontales entre vanos consecutivos
       for (let i = 1; i < layout.bays.length; i += 1) {
         const prev = layout.bays[i - 1];
         const curr = layout.bays[i];
@@ -53,7 +50,6 @@ describe('galleryLayout — motor parametrico extensible', () => {
         }
       }
 
-      // Todos los waypoints mantienen progreso estrictamente creciente en [0, 1]
       expect(layout.waypoints[0]?.progress).toBe(0);
       expect(layout.waypoints[layout.waypoints.length - 1]?.progress).toBe(1);
       for (let i = 1; i < layout.waypoints.length; i += 1) {
@@ -64,7 +60,7 @@ describe('galleryLayout — motor parametrico extensible', () => {
     }
   });
 
-  it('asigna el Pabellon Principal Monumental al proyecto con featured: true sin depender del orden de entrada', () => {
+  it('asigna el Monolito Principal al proyecto con featured: true sin depender del orden de entrada', () => {
     const unorderedInput: ProjectGalleryDescriptor[] = [
       { slug: 'tercera', title: 'Obra Tercera', featured: false, order: 4 },
       { slug: 'bonco', title: 'Bonco S.A.S', featured: false, order: 1 },
@@ -85,16 +81,16 @@ describe('galleryLayout — motor parametrico extensible', () => {
     expect(first && second ? first.plinthDepth > second.plinthDepth : false).toBe(true);
   });
 
-  it('resuelve correctamente las estancias y descenso solar 24 -> 9 grados a lo largo del recorrido', () => {
+  it('resuelve correctamente las estancias y descenso solar 22 -> 6 grados a lo largo del recorrido', () => {
     const layout = computePavilionLayout(INITIAL_PROJECTS);
-    const startState = resolveScrollStateFromProgress(layout, 0, 24);
+    const startState = resolveScrollStateFromProgress(layout, 0, 22);
     const boncoFocus = layout.bays.find((b) => b.slug === 'bonco')?.focusProgress ?? 0.45;
-    const midGalleryState = resolveScrollStateFromProgress(layout, boncoFocus, 24);
-    const craftState = resolveScrollStateFromProgress(layout, layout.rooms.III.focusProgress, 24);
-    const duskState = resolveScrollStateFromProgress(layout, 1, 24);
+    const midGalleryState = resolveScrollStateFromProgress(layout, boncoFocus, 22);
+    const craftState = resolveScrollStateFromProgress(layout, layout.rooms.III.focusProgress, 22);
+    const duskState = resolveScrollStateFromProgress(layout, 1, 22);
 
     expect(startState.activeRoomId).toBe('I');
-    expect(startState.sunElevationDeg).toBeCloseTo(24, 1);
+    expect(startState.sunElevationDeg).toBeCloseTo(22, 1);
     expect(startState.duskFactor).toBe(0);
 
     expect(midGalleryState.activeRoomId).toBe('II');
@@ -105,6 +101,6 @@ describe('galleryLayout — motor parametrico extensible', () => {
 
     expect(duskState.activeRoomId).toBe('IV');
     expect(duskState.duskFactor).toBeCloseTo(1, 3);
-    expect(duskState.sunElevationDeg).toBeCloseTo(9, 1);
+    expect(duskState.sunElevationDeg).toBeCloseTo(6, 1);
   });
 });

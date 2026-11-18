@@ -15,9 +15,8 @@ interface SiteHeaderProps {
 }
 
 /**
- * Cabecera arquitectonica sobria sin selector de paleta ni glassmorphism.
- * Integra navegacion por estancias, selector ES/EN y control acustico procedural Web Audio API
- * estrictamente silenciado por defecto hasta gesto explicito del visitante.
+ * Cabecera editorial minimalista integrada sobre la penumbra del santuario (sin caja de fondo ni blur).
+ * Integra firma, indices 01-04 de estancia, conmutador ES/EN y control de acustica procedural (muted por defecto).
  */
 export function SiteHeader({
   roomOrder,
@@ -116,7 +115,7 @@ export function SiteHeader({
                 <span className={`${styles['navIndex'] ?? ''} tabular-nums`}>
                   {room.index}
                 </span>
-                <span>{room.shortLabel}</span>
+                <span className={styles['navLabel']}>{room.shortLabel}</span>
               </button>
             );
           })}
@@ -143,6 +142,9 @@ export function SiteHeader({
             >
               ES
             </button>
+            <span aria-hidden="true" className={styles['langSlash']}>
+              /
+            </span>
             <button
               type="button"
               aria-pressed={locale === 'en'}

@@ -8,6 +8,12 @@ export interface TierSpec {
   readonly waveOctaves: number;
   readonly enableFbm: boolean;
   readonly enableDispersion: boolean;
+  readonly enableShadows: boolean;
+  readonly shadowMapSize: number;
+  readonly enablePostProcessing: boolean;
+  readonly enableBloom: boolean;
+  readonly bloomLevels: number;
+  readonly dustParticleCount: number;
 }
 
 export interface QualitySnapshot {
@@ -47,6 +53,12 @@ const TIER_SPECS: Readonly<Record<QualityTier, TierSpec>> = {
     waveOctaves: 4,
     enableFbm: true,
     enableDispersion: true,
+    enableShadows: true,
+    shadowMapSize: 1024,
+    enablePostProcessing: true,
+    enableBloom: true,
+    bloomLevels: 2,
+    dustParticleCount: 200,
   },
   medium: {
     tier: 'medium',
@@ -56,6 +68,12 @@ const TIER_SPECS: Readonly<Record<QualityTier, TierSpec>> = {
     waveOctaves: 3,
     enableFbm: true,
     enableDispersion: true,
+    enableShadows: true,
+    shadowMapSize: 512,
+    enablePostProcessing: true,
+    enableBloom: true,
+    bloomLevels: 1,
+    dustParticleCount: 90,
   },
   low: {
     tier: 'low',
@@ -65,6 +83,12 @@ const TIER_SPECS: Readonly<Record<QualityTier, TierSpec>> = {
     waveOctaves: 0,
     enableFbm: false,
     enableDispersion: false,
+    enableShadows: false,
+    shadowMapSize: 0,
+    enablePostProcessing: false,
+    enableBloom: false,
+    bloomLevels: 0,
+    dustParticleCount: 0,
   },
 };
 

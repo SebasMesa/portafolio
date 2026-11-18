@@ -20,6 +20,12 @@ function injectBootstrapPalettePlugin(): Plugin {
         `--color-caustic: ${tokens.caustic};`,
         `--color-focus-stone: ${tokens.focusStone};`,
         `--color-focus-deep: ${tokens.focusDeep};`,
+        `--color-basalt-deep: ${tokens.basaltDeep};`,
+        `--color-basalt-surface: ${tokens.basaltSurface};`,
+        `--color-basalt-hairline: ${tokens.basaltHairline};`,
+        `--color-luminous-stone: ${tokens.luminousStone};`,
+        `--color-luminous-muted: ${tokens.luminousMuted};`,
+        `--color-scrim-basalt: ${tokens.scrimBasalt};`,
       ].join('\n        ');
 
       return html
@@ -38,8 +44,8 @@ function injectBootstrapPalettePlugin(): Plugin {
       body {
         margin: 0;
         min-height: 100%;
-        background-color: var(--color-stone);
-        color: var(--color-ink);
+        background-color: var(--color-basalt-deep);
+        color: var(--color-luminous-stone);
       }
     </style>`,
         );

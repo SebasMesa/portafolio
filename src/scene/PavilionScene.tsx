@@ -14,14 +14,15 @@ interface PavilionSceneProps {
 
 /**
  * Contexto WebGL2 unico persistente de toda la aplicacion.
- * Ejecuta las 4 estancias arquitectonicas en una sola instancia sin FBOs.
+ * Habilita PCFSoftShadowMap para la luz proyectada del santuario y un pase HDR unico en high/medium.
  */
 export default function PavilionScene({ layout, quality, locale, onReady }: PavilionSceneProps) {
   return (
     <Canvas
+      shadows={quality.spec.enableShadows ? 'soft' : false}
       dpr={[quality.spec.dpr[0], quality.spec.dpr[1]]}
       camera={{
-        fov: 35,
+        fov: 36,
         near: 0.1,
         far: 65,
         position: [...layout.rooms.I.staticPose.position],

@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef } from 'react';
+import { useCallback, useEffect, useMemo, useRef } from 'react';
 import { useFrame, useThree } from '@react-three/fiber';
 import { getActivePalette } from '../config/theme.config.ts';
 import {
@@ -8,11 +8,13 @@ import {
 } from '../config/quality.config.ts';
 import type { Locale } from '../i18n/types.ts';
 import {
-  createCeramicMaterial,
+  createDustMotesMaterial,
+  createStoneMaterialSet,
+  createSunShaftMaterial,
+  createTranslucentBlockMaterial,
   createWaterMaterial,
   writeSunDirection,
-  type CeramicUniforms,
-  type PavilionUniformTarget,
+  type RippleSyncTarget,
 } from '../shaders/materialRegistry.ts';
 import { useCursorPhysicsBridge } from './CursorPhysicsBridge.tsx';
 import {
@@ -21,6 +23,9 @@ import {
 } from './galleryLayout.ts';
 import { getScrollFrameState } from '../scroll/scrollStore.ts';
 import { CameraRig } from './CameraRig.tsx';
+import { ColoredSunShafts } from './components/ColoredSunShafts.tsx';
+import { DarkMirrorWater } from './components/DarkMirrorWater.tsx';
+import { CinematicPostProcessing } from './components/CinematicPostProcessing.tsx';
 import { SolarThresholdRoom } from './rooms/SolarThresholdRoom.tsx';
 import { BasinGalleryRoom } from './rooms/BasinGalleryRoom.tsx';
 import { LimestoneCraftRoom } from './rooms/LimestoneCraftRoom.tsx';
@@ -34,13 +39,13 @@ interface PavilionWorldProps {
 }
 
 /**
- * Mundo unico continuo del pabellon de 4 estancias:
- * gestiona materiales compartidos WebGL2, evolucion atmosferica solar (24 -> 9 deg),
- * ondas de cursor y sincronia de camara en 0 FBOs.
+ * Santuario Monolitico de 4 Estancias Continuas (v2.0):
+ * Penumbra volcanica al 90 %, bloques vitreos 3D retroiluminados, SpotLight RGB con sombras suaves,
+ * haces volumetricos, motas de polvo, espejo de agua oscura y pase unico HDR (HalfFloatType).
  */
 export function PavilionWorld({ layout, quality, locale, onFirstFrame }: PavilionWorldProps) {
   const palette = getActivePalette();
-  const { gl } = useThree();
+  const { gl, viewport } = useThree();
   const elapsedRef = useRef<number>(0);
   const firstFrameFiredRef = useRef<boolean>(false);
 
@@ -55,100 +60,72 @@ export function PavilionWorld({ layout, quality, locale, onFirstFrame }: Pavilio
   }, [gl]);
 
   const { world } = layout;
+  const campusCenterX = layout.featuredBay?.centerX ?? 7.1;
 
   const resources = useMemo(() => {
-    const northWall = createCeramicMaterial(palette, quality.spec, {
-      materialMode: 'glaze',
-      tileScale: [world.tiledNorthWallWidth / 0.4, world.wallHeight / 0.4],
+    const stone = createStoneMaterialSet(palette, {
       waterLevel: world.waterLevel,
       duskZoneX: world.duskStartX,
-      eastWallX: world.duskEndWallX,
+      campusCenterX,
     });
 
-    const westWall = createCeramicMaterial(palette, quality.spec, {
-      materialMode: 'glaze',
-      tileScale: [world.basinDepth / 0.4, world.wallHeight / 0.4],
-      waterLevel: world.waterLevel,
-      duskZoneX: world.duskStartX,
-      eastWallX: world.duskEndWallX,
+    const solarBlocks = createTranslucentBlockMaterial(palette, quality.spec, {
+      blockHalfSize: [0.3, 0.24, 0.07],
+      upwardGlow: 0,
     });
 
-    const poolFloor = createCeramicMaterial(palette, quality.spec, {
-      materialMode: 'glaze',
-      tileScale: [world.canalWidth / 0.4, world.basinDepth / 0.4],
-      waterLevel: world.waterLevel,
-      duskZoneX: world.duskStartX,
-      eastWallX: world.duskEndWallX,
-    });
-
-    const limestone = createCeramicMaterial(palette, quality.spec, {
-      materialMode: 'stone',
-      tileScale: [4, 2],
-      waterLevel: world.waterLevel,
-      duskZoneX: world.duskStartX,
-      eastWallX: world.duskEndWallX,
-    });
-
-    const bayPlate = createCeramicMaterial(palette, quality.spec, {
-      materialMode: 'glaze',
-      tileScale: [1, 1],
-      waterLevel: world.waterLevel,
-      duskZoneX: world.duskStartX,
-      eastWallX: world.duskEndWallX,
-      baseStoneFactor: 0.05,
-    });
-
-    const craftWall = createCeramicMaterial(palette, quality.spec, {
-      materialMode: 'glaze',
-      tileScale: [(world.craftEndX - world.craftStartX) / 0.4, world.wallHeight / 0.4],
-      waterLevel: world.waterLevel,
-      duskZoneX: world.duskStartX,
-      eastWallX: world.duskEndWallX,
-      stoneTransitionRange: [world.craftTransitionStartX, world.craftTransitionEndX],
-    });
-
-    const duskWall = createCeramicMaterial(palette, quality.spec, {
-      materialMode: 'glaze',
-      tileScale: [1, 1],
-      waterLevel: world.waterLevel,
-      duskZoneX: world.duskStartX,
-      eastWallX: world.duskEndWallX,
+    const duskBlocks = createTranslucentBlockMaterial(palette, quality.spec, {
+      blockHalfSize: [0.28, 0.22, 0.07],
+      upwardGlow: 1.0,
     });
 
     const water = createWaterMaterial(palette, quality.spec, {
       duskZoneX: world.duskStartX,
+      thresholdEndX: world.thresholdEndX,
+      campusCenterX,
     });
+
+    const sunShaft = createSunShaftMaterial(palette, quality.spec, {
+      columns: 5,
+      intensity: 0.54,
+      duskOnly: false,
+    });
+
+    const duskShaft = createSunShaftMaterial(palette, quality.spec, {
+      columns: 4,
+      intensity: 0.34,
+      duskOnly: true,
+    });
+
+    const dustMotes = createDustMotesMaterial(
+      palette,
+      Math.min(viewport.dpr, quality.spec.dpr[1]),
+      quality.reducedMotion,
+    );
 
     const waterSubdivisionsX =
       quality.spec.tier === 'high'
-        ? Math.min(120, Math.round(world.canalWidth * 4.2))
+        ? Math.min(110, Math.round(world.canalWidth * 3.8))
         : quality.spec.tier === 'medium'
-          ? Math.min(72, Math.round(world.canalWidth * 2.5))
+          ? Math.min(68, Math.round(world.canalWidth * 2.2))
           : 20;
     const waterSubdivisionsZ =
-      quality.spec.tier === 'high' ? 32 : quality.spec.tier === 'medium' ? 20 : 8;
+      quality.spec.tier === 'high' ? 28 : quality.spec.tier === 'medium' ? 18 : 8;
 
-    const ceramicTargets: readonly CeramicUniforms[] = [
-      northWall.uniforms,
-      westWall.uniforms,
-      poolFloor.uniforms,
-      limestone.uniforms,
-      bayPlate.uniforms,
-      craftWall.uniforms,
-      duskWall.uniforms,
+    const rippleTargets: readonly RippleSyncTarget[] = [
+      solarBlocks.uniforms,
+      duskBlocks.uniforms,
+      water.uniforms,
     ];
 
-    const uniformTargets: readonly PavilionUniformTarget[] = [...ceramicTargets, water.uniforms];
-
     const dispose = (): void => {
-      northWall.material.dispose();
-      westWall.material.dispose();
-      poolFloor.material.dispose();
-      limestone.material.dispose();
-      bayPlate.material.dispose();
-      craftWall.material.dispose();
-      duskWall.material.dispose();
+      stone.dispose();
+      solarBlocks.material.dispose();
+      duskBlocks.material.dispose();
       water.material.dispose();
+      sunShaft.material.dispose();
+      duskShaft.material.dispose();
+      dustMotes.material.dispose();
     };
 
     const syncAtmosphere = (
@@ -156,48 +133,73 @@ export function PavilionWorld({ layout, quality, locale, onFirstFrame }: Pavilio
       scrollEnergy: number,
       duskFactor: number,
       sunElevationDeg: number,
-      ceramicToStoneFactor: number,
     ): void => {
-      for (const uniforms of uniformTargets) {
-        uniforms.uTime.value = time;
-        uniforms.uScrollEnergy.value = scrollEnergy;
-        uniforms.uDuskFactor.value = duskFactor;
-        writeSunDirection(uniforms.uSunDir.value, sunElevationDeg);
-      }
-      // Muro de Estancia III interpola suavemente hacia piedra caliza mate
-      craftWall.uniforms.uCeramicToStoneFactor.value = ceramicToStoneFactor * 0.55;
+      const hdrFlag = quality.spec.enablePostProcessing ? 1 : 0;
+
+      stone.sharedUniforms.uTime.value = time;
+      stone.sharedUniforms.uDuskFactor.value = duskFactor;
+
+      solarBlocks.uniforms.uTime.value = time;
+      solarBlocks.uniforms.uDuskFactor.value = duskFactor;
+      solarBlocks.uniforms.uHdrOutput.value = hdrFlag;
+      writeSunDirection(solarBlocks.uniforms.uSunDir.value, sunElevationDeg);
+
+      duskBlocks.uniforms.uTime.value = time;
+      duskBlocks.uniforms.uDuskFactor.value = duskFactor;
+      duskBlocks.uniforms.uHdrOutput.value = hdrFlag;
+      writeSunDirection(duskBlocks.uniforms.uSunDir.value, sunElevationDeg);
+
+      water.uniforms.uTime.value = time;
+      water.uniforms.uScrollEnergy.value = scrollEnergy;
+      water.uniforms.uDuskFactor.value = duskFactor;
+      water.uniforms.uHdrOutput.value = hdrFlag;
+      writeSunDirection(water.uniforms.uSunDir.value, sunElevationDeg);
+
+      sunShaft.uniforms.uTime.value = time;
+      sunShaft.uniforms.uDuskFactor.value = duskFactor;
+      sunShaft.uniforms.uHdrOutput.value = hdrFlag;
+
+      duskShaft.uniforms.uTime.value = time;
+      duskShaft.uniforms.uDuskFactor.value = duskFactor;
+      duskShaft.uniforms.uHdrOutput.value = hdrFlag;
+
+      dustMotes.uniforms.uTime.value = time;
+      dustMotes.uniforms.uDuskFactor.value = duskFactor;
+      dustMotes.uniforms.uReducedMotion.value = quality.reducedMotion ? 1 : 0;
     };
 
     return {
-      northWall,
-      westWall,
-      poolFloor,
-      limestone,
-      bayPlate,
-      craftWall,
-      duskWall,
+      stone,
+      solarBlocks,
+      duskBlocks,
       water,
+      sunShaft,
+      duskShaft,
+      dustMotes,
       waterSubdivisionsX,
       waterSubdivisionsZ,
-      uniformTargets,
+      rippleTargets,
       syncAtmosphere,
       dispose,
     };
   }, [
+    campusCenterX,
     palette,
+    quality.reducedMotion,
     quality.spec,
-    world.basinDepth,
+    viewport.dpr,
     world.canalWidth,
-    world.craftEndX,
-    world.craftStartX,
-    world.craftTransitionEndX,
-    world.craftTransitionStartX,
-    world.duskEndWallX,
     world.duskStartX,
-    world.tiledNorthWallWidth,
-    world.wallHeight,
+    world.thresholdEndX,
     world.waterLevel,
   ]);
+
+  const fireFirstFrameOnce = useCallback((): void => {
+    if (!firstFrameFiredRef.current) {
+      firstFrameFiredRef.current = true;
+      onFirstFrame();
+    }
+  }, [onFirstFrame]);
 
   useFrame((state, delta) => {
     if (!quality.reducedMotion) {
@@ -220,24 +222,21 @@ export function PavilionWorld({ layout, quality, locale, onFirstFrame }: Pavilio
       scrollEnergy,
       atmosphere.duskFactor,
       atmosphere.sunElevationDeg,
-      atmosphere.ceramicToStoneFactor,
     );
 
-    physics.syncUniformTargets(resources.uniformTargets);
+    physics.syncUniformTargets(resources.rippleTargets);
 
-    if (!firstFrameFiredRef.current) {
-      firstFrameFiredRef.current = true;
-      onFirstFrame();
+    if (!quality.spec.enablePostProcessing) {
+      fireFirstFrameOnce();
+      recordRenderStats(
+        delta,
+        state.gl.info.render.calls,
+        state.gl.info.render.triangles,
+        state.viewport.dpr,
+        state.gl.info.memory.geometries,
+        state.gl.info.memory.textures,
+      );
     }
-
-    recordRenderStats(
-      delta,
-      state.gl.info.render.calls,
-      state.gl.info.render.triangles,
-      state.viewport.dpr,
-      state.gl.info.memory.geometries,
-      state.gl.info.memory.textures,
-    );
   });
 
   useEffect(() => {
@@ -246,48 +245,81 @@ export function PavilionWorld({ layout, quality, locale, onFirstFrame }: Pavilio
     };
   }, [resources]);
 
-  const isLowTier = quality.spec.tier === 'low';
+  const castShadows = quality.spec.enableShadows;
+  const hdrOutput = quality.spec.enablePostProcessing;
 
   return (
     <>
-      <color attach="background" args={[palette.tokens.stone]} />
+      <color attach="background" args={[palette.tokens.basaltDeep]} />
+      <fogExp2 attach="fog" args={[palette.tokens.basaltDeep, 0.018]} />
+
+      {/* Penumbra atmosferica sutil (90 % del santuario en sombra profunda) */}
+      <hemisphereLight
+        args={[palette.shader.glazeBody, palette.tokens.basaltDeep, 0.36]}
+      />
 
       <CameraRig layout={layout} reducedMotion={quality.reducedMotion} />
 
+      <ColoredSunShafts
+        layout={layout}
+        palette={palette}
+        quality={quality}
+        shaftMaterial={resources.sunShaft.material}
+        duskShaftMaterial={resources.duskShaft.material}
+        dustMaterial={resources.dustMotes.material}
+      />
+
+      <DarkMirrorWater
+        world={world}
+        waterMaterial={resources.water.material}
+        basaltMaterial={resources.stone.basalt}
+        subdivisionsX={resources.waterSubdivisionsX}
+        subdivisionsZ={resources.waterSubdivisionsZ}
+        physics={physics}
+      />
+
       <SolarThresholdRoom
         world={world}
-        northWallMaterial={resources.northWall.material}
-        westWallMaterial={resources.westWall.material}
-        poolFloorMaterial={resources.poolFloor.material}
-        limestoneMaterial={resources.limestone.material}
-        waterMaterial={resources.water.material}
-        waterSubdivisionsX={resources.waterSubdivisionsX}
-        waterSubdivisionsZ={resources.waterSubdivisionsZ}
-        showPilaster={!isLowTier}
-        physics={physics}
+        basaltMaterial={resources.stone.basalt}
+        bronzeMaterial={resources.stone.bronze}
+        blockMaterial={resources.solarBlocks.material}
+        castShadows={castShadows}
       />
 
       <BasinGalleryRoom
         layout={layout}
         palette={palette}
         locale={locale}
-        limestoneMaterial={resources.limestone.material}
-        plateMaterial={resources.bayPlate.material}
-        showCelosiaBeams={!isLowTier}
+        basaltMaterial={resources.stone.basalt}
+        bronzeMaterial={resources.stone.bronze}
+        blockMaterial={resources.solarBlocks.material}
+        castShadows={castShadows}
+        hdrOutput={hdrOutput}
       />
 
       <LimestoneCraftRoom
         world={world}
-        craftWallMaterial={resources.craftWall.material}
-        limestoneMaterial={resources.limestone.material}
-        showBenchAndJamb={!isLowTier}
+        palette={palette}
+        travertineMaterial={resources.stone.travertine}
+        basaltMaterial={resources.stone.basalt}
+        bronzeMaterial={resources.stone.bronze}
+        blockMaterial={resources.solarBlocks.material}
+        castShadows={castShadows}
       />
 
       <DuskPatioRoom
-        world={world}
-        duskWallMaterial={resources.duskWall.material}
-        limestoneMaterial={resources.limestone.material}
-        showSillCap={!isLowTier}
+        layout={layout}
+        palette={palette}
+        basaltMaterial={resources.stone.basalt}
+        bronzeMaterial={resources.stone.bronze}
+        duskBlockMaterial={resources.duskBlocks.material}
+        castShadows={castShadows}
+      />
+
+      <CinematicPostProcessing
+        quality={quality}
+        palette={palette}
+        onFirstFrame={fireFirstFrameOnce}
       />
     </>
   );
