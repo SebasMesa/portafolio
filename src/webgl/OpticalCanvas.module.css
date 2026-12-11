@@ -1,0 +1,30 @@
+.backdropCanvas {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  display: block;
+}
+
+.cssFallback {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  background-color: var(--surface-bg);
+  transition: background-color var(--dur-polar) var(--ease-in-out);
+}
+
+.cssFallback[data-polarity='obsidian'] {
+  background-image:
+    radial-gradient(62% 54% at 72% 24%, rgba(99, 217, 180, 0.08), transparent 70%),
+    radial-gradient(48% 42% at 24% 78%, rgba(243, 239, 232, 0.04), transparent 72%);
+}
+
+.cssFallback[data-polarity='stone'] {
+  background-image:
+    radial-gradient(60% 50% at 68% 20%, rgba(14, 91, 71, 0.04), transparent 72%),
+    radial-gradient(50% 45% at 20% 80%, rgba(212, 206, 194, 0.25), transparent 74%);
+}

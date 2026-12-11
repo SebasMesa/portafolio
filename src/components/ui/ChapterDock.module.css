@@ -1,0 +1,119 @@
+.dockWrap {
+  position: fixed;
+  left: 50%;
+  bottom: clamp(1rem, 2.6vh, 1.75rem);
+  transform: translateX(-50%);
+  z-index: 380;
+  max-width: calc(100vw - 1.5rem);
+}
+
+.dock {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  padding: 0.3rem;
+  border-radius: 999px;
+  border: 1px solid var(--dock-border);
+  background-color: var(--dock-bg);
+  -webkit-backdrop-filter: blur(18px) saturate(165%);
+  backdrop-filter: blur(18px) saturate(165%);
+  transition:
+    background-color var(--dur-polar) var(--ease-in-out),
+    border-color var(--dur-polar) var(--ease-in-out);
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+
+.dock::-webkit-scrollbar {
+  display: none;
+}
+
+.list {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 0.15rem;
+}
+
+.activeOverlay {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  gap: 0.15rem;
+  pointer-events: none;
+  border-radius: 999px;
+  background-color: var(--dock-active-bg);
+  color: var(--dock-active-ink);
+  transition:
+    clip-path 260ms var(--ease-in-out),
+    background-color var(--dur-polar) var(--ease-in-out),
+    color var(--dur-polar) var(--ease-in-out);
+}
+
+.tab,
+.tabClone {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.38rem;
+  padding: 0.44rem 0.78rem;
+  border-radius: 999px;
+  white-space: nowrap;
+  font-family: var(--font-body);
+  font-size: 0.8125rem;
+  font-weight: 500;
+  line-height: 1;
+}
+
+.tab {
+  color: var(--ink-secondary);
+  transition:
+    color var(--dur-ui) ease,
+    transform var(--dur-press) var(--ease-out);
+}
+
+.tab:active {
+  transform: scale(0.97);
+}
+
+.tabIndex {
+  font-family: var(--font-mono);
+  font-size: 0.6875rem;
+  font-variant-numeric: tabular-nums;
+  opacity: 0.72;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .tab:hover {
+    color: var(--ink-primary);
+  }
+}
+
+@media (max-width: 640px) {
+  .tab,
+  .tabClone {
+    padding: 0.42rem 0.62rem;
+    font-size: 0.75rem;
+  }
+
+  .tabIndex {
+    display: none;
+  }
+}
+
+@media (prefers-reduced-transparency: reduce) {
+  .dock {
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .activeOverlay {
+    transition: none;
+  }
+
+  .tab:active {
+    transform: none;
+  }
+}

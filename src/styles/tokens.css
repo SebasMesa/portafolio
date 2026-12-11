@@ -1,42 +1,108 @@
 :root {
-  /* Valores por defecto sincronizados con jade (bootstrapTheme los sobreescribe antes del primer render segun ACTIVE_PALETTE) */
-  --color-stone: #F4EFE6;
-  --color-stone-elevated: #FAF7F1;
-  --color-mortar: #DBD3C5;
-  --color-ink: #0B1411;
-  --color-ink-muted: #3E4D47;
-  --color-glaze-deep: #0A4A3C;
-  --color-glaze-mid: #177E65;
-  --color-accent-text: #0E5C49;
-  --color-caustic: #5CE1B8;
-  --color-focus-stone: #0A4A3C;
-  --color-focus-deep: #5CE1B8;
-
-  /* Tokens de penumbra monolitica v2.0 (nunca #000 puro) */
-  --color-basalt-deep: #0B100E;
-  --color-basalt-surface: #131A17;
-  --color-basalt-hairline: #2B3A34;
-  --color-luminous-stone: #F4EFE6;
-  --color-luminous-muted: #BAC7C0;
-  --color-scrim-basalt: #070B0A;
-
-  /* Familias tipograficas */
+  /* Tipografía de autor autoalojada */
   --font-display: 'Mazius Display', 'Mazius Fallback', Georgia, serif;
-  --font-sans: 'Plus Jakarta Sans', 'Jakarta Fallback', system-ui, -apple-system, sans-serif;
-  --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
+  --font-body: 'Plus Jakarta Sans', 'Jakarta Fallback', system-ui, -apple-system, sans-serif;
+  --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, monospace;
 
-  /* Escala tipografica fluida */
-  --text-display-hero: clamp(3.25rem, 7.5vw, 8.25rem);
-  --text-display-section: clamp(2.15rem, 4.1vw + 0.65rem, 4.4rem);
-  --text-title-work: clamp(1.65rem, 2.5vw + 0.6rem, 2.85rem);
-  --text-body-lead: clamp(1.0625rem, 0.55vw + 0.95rem, 1.25rem);
-  --text-body: clamp(0.9375rem, 0.25vw + 0.875rem, 1.0625rem);
-  --text-mono-meta: clamp(0.75rem, 0.15vw + 0.72rem, 0.84375rem);
+  /* Curvas y duraciones calibradas (Emil Kowalski / Apple Craft) */
+  --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+  --ease-in-out: cubic-bezier(0.77, 0, 0.175, 1);
+  --ease-drawer: cubic-bezier(0.32, 0.72, 0, 1);
 
-  /* Arquitectura espacial y lectura */
-  --measure-reading: 62ch;
-  --measure-intro: 52ch;
-  --space-gutter: clamp(1.25rem, 4vw, 4.5rem);
-  --radius-tile: 3px;
-  --radius-plaque: 2px;
+  --dur-press: 140ms;
+  --dur-ui: 200ms;
+  --dur-polar: 460ms;
+  --dur-sheet: 420ms;
+
+  /* Escala tipográfica fluida con tamaño óptico */
+  --text-hero: clamp(3.85rem, 11.4vw, 10.75rem);
+  --text-display: clamp(2.25rem, 5vw, 5.15rem);
+  --text-heading: clamp(1.55rem, 2.5vw, 2.65rem);
+  --text-lead: clamp(1.0625rem, 0.7vw + 0.92rem, 1.4rem);
+  --text-body: clamp(0.95rem, 0.24vw + 0.88rem, 1.0625rem);
+  --text-mono: clamp(0.74rem, 0.14vw + 0.69rem, 0.8125rem);
+
+  /* Espaciado arquitectónico */
+  --gutter: clamp(1.25rem, 4.4vw, 4.75rem);
+  --max-measure: 1380px;
+  --read-measure: 62ch;
+}
+
+/* Polaridad por defecto: Obsidiana mineral */
+:root,
+[data-polarity='obsidian'] {
+  --surface-bg: #0A0D0C;
+  --surface-card: #131816;
+  --surface-elevated: #1A211E;
+  --surface-hairline: #26302C;
+  --ink-primary: #F3EFE8;
+  --ink-secondary: #A7B2AC;
+  --ink-accent: #63D9B4;
+  --focus-ring: #7BE8C6;
+  --dock-bg: rgba(19, 24, 22, 0.72);
+  --dock-border: rgba(243, 239, 232, 0.14);
+  --dock-active-bg: #F3EFE8;
+  --dock-active-ink: #0A0D0C;
+  --selection-bg: #63D9B4;
+  --selection-ink: #0A0D0C;
+}
+
+@supports (color: oklch(0.5 0.1 180)) {
+  :root,
+  [data-polarity='obsidian'] {
+    --surface-bg: oklch(0.135 0.008 165);
+  }
+}
+
+/* Polaridad editorial diurna: Piedra cálida / Marfil */
+[data-polarity='stone'] {
+  --surface-bg: #F3EFE8;
+  --surface-card: #FAF8F4;
+  --surface-elevated: #FFFFFF;
+  --surface-hairline: #D4CEC2;
+  --ink-primary: #0E1412;
+  --ink-secondary: #46534E;
+  --ink-accent: #0E5B47;
+  --focus-ring: #0A4A3C;
+  --dock-bg: rgba(250, 248, 244, 0.78);
+  --dock-border: rgba(14, 20, 18, 0.13);
+  --dock-active-bg: #0E1412;
+  --dock-active-ink: #F3EFE8;
+  --selection-bg: #0E5B47;
+  --selection-ink: #FAF8F4;
+}
+
+@supports (color: oklch(0.5 0.1 180)) {
+  [data-polarity='stone'] {
+    --surface-bg: oklch(0.955 0.009 85);
+  }
+}
+
+@media (prefers-reduced-transparency: reduce) {
+  :root,
+  [data-polarity='obsidian'] {
+    --dock-bg: #151B18;
+    --dock-border: #384640;
+  }
+
+  [data-polarity='stone'] {
+    --dock-bg: #FAF8F4;
+    --dock-border: #B8B0A0;
+  }
+}
+
+@media (prefers-contrast: more) {
+  [data-polarity='obsidian'] {
+    --surface-bg: #070908;
+    --ink-primary: #FFFFFF;
+    --ink-secondary: #D4DDD8;
+    --surface-hairline: #495952;
+  }
+
+  [data-polarity='stone'] {
+    --surface-bg: #FBF9F5;
+    --ink-primary: #000000;
+    --ink-secondary: #222B27;
+    --surface-hairline: #7B7468;
+  }
 }

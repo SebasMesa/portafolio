@@ -1,0 +1,27 @@
+.hud {
+  position: fixed;
+  top: 4.5rem;
+  right: var(--gutter);
+  z-index: 600;
+  min-width: 220px;
+  padding: 0.75rem 0.9rem;
+  border-radius: 6px;
+  border: 1px solid rgba(243, 239, 232, 0.22);
+  background-color: rgba(10, 13, 12, 0.9);
+  color: #f3efe8;
+  font-family: var(--font-mono);
+  font-size: 0.6875rem;
+  font-variant-numeric: tabular-nums;
+  line-height: 1.5;
+  pointer-events: none;
+}
+
+.row {
+  display: flex;
+  justify-content: space-between;
+  gap: 1rem;
+}
+
+.key {
+  color: #a7b2ac;
+}

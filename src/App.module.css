@@ -1,0 +1,13 @@
+.shell {
+  position: relative;
+  min-height: 100%;
+}
+
+.main {
+  position: relative;
+  z-index: 10;
+}
+
+.sectionFrame {
+  position: relative;
+}

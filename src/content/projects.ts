@@ -6,6 +6,8 @@ const RAW_PROJECTS: readonly ProjectRecord[] = [
     title: 'Campus',
     featured: true,
     order: 0,
+    opticalMood: 'campus',
+    visualKind: 'interactive-campus',
     category: {
       es: 'Plataforma Educativa & Arquitectura Web',
       en: 'Educational Platform & Web Architecture',
@@ -15,7 +17,7 @@ const RAW_PROJECTS: readonly ProjectRecord[] = [
       en: 'Hands-on Spanish-language web programming platform designed for secondary education (grades 10 and 11), where students learn by writing real HTML, CSS, and JavaScript code directly in the browser with step-by-step feedback and automated verification.',
     },
     scope: {
-      es: 'Currículo interactivo en navegador con editor real de código, guía guiada paso a paso por lección, pruebas automáticas del resultado y base de datos preparada para persistencia y autenticación segura.',
+      es: 'Currículo interactivo en navegador con editor real de código, guía paso a paso por lección, pruebas automáticas del resultado y base de datos preparada para persistencia y autenticación segura.',
       en: 'Interactive in-browser curriculum featuring a live code editor, step-by-step lesson guidance, automated verification checks, and a database foundation ready for persistent student progress and secure authentication.',
     },
     architecture: {
@@ -110,6 +112,8 @@ const RAW_PROJECTS: readonly ProjectRecord[] = [
     title: 'Bonco S.A.S',
     featured: false,
     order: 1,
+    opticalMood: 'bonco',
+    visualKind: 'media',
     category: {
       es: 'Catálogo Web & Presencia Digital',
       en: 'Web Catalog & Digital Presence',

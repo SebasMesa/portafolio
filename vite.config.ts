@@ -1,51 +1,42 @@
 import { defineConfig, type Plugin } from 'vite';
 import react from '@vitejs/plugin-react';
-import { getActivePalette } from './src/config/theme.config.ts';
+import { THEME_TOKENS } from './src/config/theme.config.ts';
 
-function injectBootstrapPalettePlugin(): Plugin {
+function injectBootstrapThemePlugin(): Plugin {
   return {
     name: 'portfolio-art-theme-bootstrap',
     transformIndexHtml(html) {
-      const palette = getActivePalette();
-      const { tokens } = palette;
-      const cssVars = [
-        `--color-stone: ${tokens.stone};`,
-        `--color-stone-elevated: ${tokens.stoneElevated};`,
-        `--color-mortar: ${tokens.mortar};`,
-        `--color-ink: ${tokens.ink};`,
-        `--color-ink-muted: ${tokens.inkMuted};`,
-        `--color-glaze-deep: ${tokens.glazeDeep};`,
-        `--color-glaze-mid: ${tokens.glazeMid};`,
-        `--color-accent-text: ${tokens.accentText};`,
-        `--color-caustic: ${tokens.caustic};`,
-        `--color-focus-stone: ${tokens.focusStone};`,
-        `--color-focus-deep: ${tokens.focusDeep};`,
-        `--color-basalt-deep: ${tokens.basaltDeep};`,
-        `--color-basalt-surface: ${tokens.basaltSurface};`,
-        `--color-basalt-hairline: ${tokens.basaltHairline};`,
-        `--color-luminous-stone: ${tokens.luminousStone};`,
-        `--color-luminous-muted: ${tokens.luminousMuted};`,
-        `--color-scrim-basalt: ${tokens.scrimBasalt};`,
-      ].join('\n        ');
+      const { obsidian } = THEME_TOKENS;
+      const faviconSvg = `<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='6' fill='${obsidian.bg}'/><circle cx='16' cy='16' r='5' fill='${obsidian.accent}'/></svg>`;
+      const encodedFavicon = `data:image/svg+xml,${encodeURIComponent(faviconSvg)}`;
 
       return html
-        .replace('<html lang="es">', `<html lang="es" data-palette="${palette.id}">`)
-        .replace(
-          '__FAVICON_COLOR__',
-          encodeURIComponent(tokens.glazeDeep),
-        )
+        .replace('<html lang="es">', '<html lang="es" data-polarity="obsidian">')
+        .replace('__FAVICON_URI__', encodedFavicon)
         .replace(
           /<style id="theme-bootstrap-vars">[\s\S]*?<\/style>/,
           `<style id="theme-bootstrap-vars">
       :root {
-        ${cssVars}
+        --surface-bg: ${obsidian.bg};
+        --surface-elevated: ${obsidian.surfaceElevated};
+        --surface-card: ${obsidian.surface};
+        --surface-hairline: ${obsidian.hairline};
+        --ink-primary: ${obsidian.ink};
+        --ink-secondary: ${obsidian.inkMuted};
+        --ink-accent: ${obsidian.accent};
+        --focus-ring: ${obsidian.focus};
+      }
+      @supports (color: oklch(0.5 0.1 180)) {
+        :root {
+          --surface-bg: ${obsidian.bgOklch};
+        }
       }
       html,
       body {
         margin: 0;
         min-height: 100%;
-        background-color: var(--color-basalt-deep);
-        color: var(--color-luminous-stone);
+        background-color: var(--surface-bg);
+        color: var(--ink-primary);
       }
     </style>`,
         );
@@ -58,7 +49,6 @@ function stripGlslWhitespacePlugin(): Plugin {
     name: 'portfolio-art-glsl-minify',
     transform(code, id) {
       if (!id.endsWith('.glsl?raw')) return null;
-      // Only strips GLSL comments and redundant whitespace while keeping preprocessor directives intact
       const parsed = code.replace(/^export default /, '').replace(/;?\s*$/, '');
       const raw: unknown = JSON.parse(parsed);
       if (typeof raw !== 'string') return null;
@@ -77,12 +67,12 @@ function stripGlslWhitespacePlugin(): Plugin {
 }
 
 export default defineConfig({
-  plugins: [react(), injectBootstrapPalettePlugin(), stripGlslWhitespacePlugin()],
+  plugins: [react(), injectBootstrapThemePlugin(), stripGlslWhitespacePlugin()],
   build: {
     target: 'es2022',
     sourcemap: false,
     cssCodeSplit: true,
-    chunkSizeWarningLimit: 760,
+    chunkSizeWarningLimit: 500,
     rolldownOptions: {
       output: {
         codeSplitting: {
@@ -93,19 +83,14 @@ export default defineConfig({
               priority: 40,
             },
             {
-              name: 'vendor-three',
-              test: /[\\/]node_modules[\\/]three[\\/]/,
+              name: 'vendor-motion',
+              test: /[\\/]node_modules[\\/](?:motion|framer-motion|motion-dom|motion-utils)[\\/]/,
               priority: 30,
             },
             {
-              name: 'vendor-r3f',
-              test: /[\\/]node_modules[\\/](?:@react-three|react-reconciler|its-fine|zustand|suspend-react)[\\/]/,
-              priority: 20,
-            },
-            {
               name: 'vendor-scroll',
-              test: /[\\/]node_modules[\\/](?:gsap|lenis)[\\/]/,
-              priority: 10,
+              test: /[\\/]node_modules[\\/](?:gsap|@gsap|lenis)[\\/]/,
+              priority: 20,
             },
           ],
         },

@@ -1,12 +1,4 @@
-import type { RoomId } from '../scene/galleryLayout.ts';
-
 export type Locale = 'es' | 'en';
-
-export interface RoomNavCopy {
-  readonly index: string;
-  readonly shortLabel: string;
-  readonly fullTitle: string;
-}
 
 export interface Dictionary {
   readonly localeCode: Locale;
@@ -14,62 +6,66 @@ export interface Dictionary {
   readonly skipToContent: string;
   readonly header: {
     readonly brandName: string;
-    readonly navAriaLabel: string;
     readonly languageSwitchLabel: string;
     readonly languageChangedTo: string;
-    readonly audioToggle: string;
-    readonly audioActiveState: string;
-    readonly audioMutedState: string;
-    readonly audioReducedNote: string;
-    readonly audioEnabledAnnouncement: string;
-    readonly audioMutedAnnouncement: string;
-    readonly audioReducedAnnouncement: string;
+    readonly contactAction: string;
   };
-  readonly rooms: Readonly<Record<RoomId, RoomNavCopy>>;
-  readonly threshold: {
-    readonly eyebrow: string;
+  readonly dock: {
+    readonly navAriaLabel: string;
+  };
+  readonly cursor: {
+    readonly open: string;
+    readonly interact: string;
+    readonly visit: string;
+    readonly copy: string;
+  };
+  readonly hero: {
     readonly firstName: string;
     readonly lastName: string;
-    readonly headline: string;
-    readonly location: string;
-    readonly cta: string;
-    readonly waterPromptActive: string;
-    readonly waterPromptReduced: string;
+    readonly statement: string;
+    readonly exploreCta: string;
+    readonly locationLabel: string;
+    readonly timeZoneLabel: string;
+    readonly availabilityLabel: string;
   };
-  readonly gallery: {
-    readonly eyebrow: string;
-    readonly heading: string;
-    readonly baySelectorLabel: string;
-    readonly featuredBadge: string;
-    readonly modularBadge: string;
-    readonly openProject: string;
-    readonly ctaNext: string;
+  readonly works: {
+    readonly titleRegular: string;
+    readonly titleItalic: string;
+    readonly openCaseStudy: string;
+    readonly visitLive: string;
+    readonly featuredTag: string;
+    readonly campusArtifact: {
+      readonly themeLight: string;
+      readonly themeDark: string;
+      readonly statusLabel: string;
+      readonly packagesHeading: string;
+      readonly verificationLabel: string;
+      readonly verificationCheck: string;
+    };
   };
   readonly craft: {
-    readonly eyebrow: string;
-    readonly heading: string;
-    readonly summary: string;
-    readonly practiceLabel: string;
-    readonly practiceValue: string;
-    readonly locationLabel: string;
-    readonly locationValue: string;
-    readonly availabilityLabel: string;
-    readonly availabilityValue: string;
-    readonly ctaNext: string;
+    readonly titleRegular: string;
+    readonly titleItalic: string;
+    readonly intro: string;
+  };
+  readonly about: {
+    readonly titleRegular: string;
+    readonly titleItalic: string;
+    readonly extensionNote: string;
   };
   readonly contact: {
-    readonly eyebrow: string;
-    readonly heading: string;
-    readonly emailLabel: string;
-    readonly copyEmailLabel: string;
-    readonly emailCopiedFeedback: string;
-    readonly emailCopyErrorFeedback: string;
+    readonly titleRegular: string;
+    readonly titleItalic: string;
+    readonly copyPrompt: string;
+    readonly copiedFeedback: string;
+    readonly copyErrorFeedback: string;
     readonly githubLabel: string;
     readonly instagramLabel: string;
-    readonly returnTop: string;
+    readonly backToTop: string;
   };
-  readonly dossier: {
+  readonly caseStudy: {
     readonly closeLabel: string;
+    readonly dragHint: string;
     readonly yearLabel: string;
     readonly roleLabel: string;
     readonly summaryLabel: string;
@@ -81,8 +77,6 @@ export interface Dictionary {
     readonly linksLabel: string;
     readonly liveLinkLabel: string;
     readonly repositoryLinkLabel: string;
-    readonly featuredTag: string;
-    readonly modularTag: string;
     readonly notFoundTitle: string;
     readonly notFoundBody: string;
   };

@@ -1,36 +1,25 @@
-# Datos Pendientes del Dueño — `portfolio-art`
+# Datos Pendientes del Dueño — `portfolio-art` v3.0
 
-> **Regla `00-no-negociables.md` §1:** Todo dato biográfico, técnico, visual o de proyecto ausente en `legacy/` **se omite estrictamente de la interfaz** y permanece registrado aquí hasta confirmación explícita de Sebastian Mesa.
-
----
-
-## 1. Prioridad Crítica / Estado Actual tras Fase 3
-
-### 1.1 Proyecto **Campus** *(pieza de ingeniería mayor, `featured: true`)*
-La arquitectura, alcance y decisiones reales quedaron incorporadas en `src/content/projects.ts` desde [`blueprint/BLUEPRINT-PORTFOLIO-ART.md`](../blueprint/BLUEPRINT-PORTFOLIO-ART.md) (§6.2) y validación `/grill-me`. Campos resueltos vs. pendientes de entrega:
-- [x] Nombre público oficial cerrado con el dueño: **`Campus`**.
-- [x] Categoría, resumen (`summary`), alcance (`scope`), arquitectura modular `pnpm`, 3 decisiones de ingeniería y stack (`8` tecnologías).
-- [ ] Año (`year`) y rol exacto (`role`) de Sebastian Mesa (omitidos limpiamente de la ficha mientras se confirman).
-- [ ] Capturas reales en alta resolución para galería (`gallery`) y su textura 3D en Estancia II (hoy muestra placa arquitectónica de piedra caliza con metadatos verificados).
-- [ ] Enlaces reales verificables (`links.live` y/o `links.repository`, si son públicos; hoy omitidos sin placeholders).
-
-### 1.2 Proyecto **Bonco (`Bonco S.A.S`)** *(vano modular 1)*
-- [x] Optimización de captura hero (`public/media/works/bonco-hero.webp`, `1560×638`), montada en el vano 3D y con dimensiones explícitas en `src/content/projects.ts` (`links.live = https://bonco.com.co`, `stack = PHP / TailwindCSS / MySQL`).
-- [ ] Confirmar si `https://bonco.com.co` sigue en producción o conviene archivarlo como referencia histórica.
-- [ ] Año (`year`) y rol (`role`) exacto en el proyecto Bonco (omitidos limpiamente en `<ProjectDossier />`).
-- [ ] Decisiones técnicas adicionales o capturas complementarias (si se desea ampliar la ficha más allá de resumen, visual y enlace).
+> **Regla `00-no-negociables.md` §1:** Todo dato biográfico, técnico, visual o de proyecto sin respaldo verificado se omite de la interfaz pública y queda listado aquí hasta que Sebastian Mesa decida incorporarlo.
 
 ---
 
-## 2. Prioridad Alta (Estancia III — Perfil y Oficio)
+## 1. Proyectos (`src/content/projects.ts`)
 
-- [ ] **Validación de stack actual vigente:** El legado lista `HTML, CSS, JavaScript, React, Python, Firebase, SQL, Angular, PHP, Tailwind CSS` (y `Three.js` en componentes 3D). Confirmar exactamente qué tecnologías deseas exhibir en la línea sobria de Estancia III (por ejemplo, si Angular, PHP o Tailwind siguen vigentes o prefieres focalizarte en React/TypeScript/Node/Three.js).
-- [ ] **Titular y bio definitiva de Estancia III:** Revisar o reemplazar las propuestas `COPY-GEN` en [docs/copy-generado.md](./copy-generado.md) (`threshold.headline`, `craft.summary`).
-- [ ] **Confirmación de disponibilidad y ubicación:** Ratificar `Medellín, Colombia` y `Freelance / Full-time` heredados de `legacy/ContactMe.jsx`.
+### 1.1 **Campus**
+- [x] Arquitectura monorepo `pnpm` (`5` paquetes), temas reales OKLCH (`Cámara clara #F6F7F4` / `Tinta fría #090B0F`), decisiones de ingeniería, stack y artefacto interactivo en vivo.
+- [ ] Año (`year`) y rol exacto (`role`) si deseas mostrarlos en la ficha.
+- [ ] Capturas reales en `public/media/works/` si en el futuro quieres sumar galería fotográfica junto al artefacto interactivo.
+- [ ] Enlaces reales verificables (`links.live` y/o `links.repository`), si son públicos.
+
+### 1.2 **Bonco S.A.S**
+- [x] Captura real optimizada (`public/media/works/bonco-hero.webp`, `1560×638`), `https://bonco.com.co` y stack (`PHP`, `TailwindCSS`, `MySQL`).
+- [ ] Año (`year`), rol exacto (`role`) y si el enlace en vivo sigue activo o pasa a referencia de archivo.
 
 ---
 
-## 3. Prioridad Media (Opcional / Mejora de Despliegue y Tipografía)
+## 2. Capítulos Personales Extensibles (`src/content/about.ts` & `src/sections/registry.tsx`)
 
-- [ ] **Preferencia final de tipografía Display:** Validar si se conserva **Mazius Display (`SIL OFL 1.1`)** por defecto (cubre 100 % español y tiene licencia libre para repositorio abierto) o si prefieres que autoalojes manualmente **Boska** bajo tu licencia personal **ITF Free Font License**.
-- [ ] **Dominio público definitivo y meta OpenGraph / favicon:** URL de producción final del nuevo portafolio (`custom domain` vs. subruta) para configurar `<link rel="canonical">` y metadatos `og:image` en Fase 3–4.
+- [ ] **Historia personal / Biografía ampliada:** Los bloques actuales (`ABOUT_BLOCKS`) están redactados como prosa sobria provisional (`COPY-GEN`). Puedes reemplazarlos o sumar nuevos bloques (`story`, `portrait`, `timeline`, `notes`).
+- [ ] **Fotografía personal:** Opcional cuando tengas un retrato editorial optimizado en `public/media/`.
+- [ ] **Nuevas secciones sobre ti:** La arquitectura soporta enchufar nuevos capítulos (p. ej. *Notas*, *Fotografía*, *Lab*, *Trayectoria*) en `src/sections/sectionsMeta.ts` y `src/sections/registry.tsx`.

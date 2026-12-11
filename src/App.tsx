@@ -1,299 +1,157 @@
-import {
-  Component,
-  lazy,
-  startTransition,
-  Suspense,
-  useCallback,
-  useMemo,
-  useEffect,
-  useRef,
-  useState,
-  useSyncExternalStore,
-  type ReactNode,
-} from 'react';
-import { getActivePalette } from './config/theme.config.ts';
+import { useCallback, useEffect, useMemo, useRef, useSyncExternalStore } from 'react';
+import { MotionConfig } from 'motion/react';
+import { useGSAP } from '@gsap/react';
+import { gsap } from 'gsap';
+import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { getQualitySnapshot, subscribeQuality } from './config/quality.config.ts';
-import { INITIAL_PROJECTS } from './content/projectsIndex.ts';
-import { computePavilionLayout } from './scene/galleryLayout.ts';
+import { I18nProvider } from './i18n/I18nProvider.tsx';
+import { useI18n } from './i18n/useI18n.ts';
+import type { Dictionary, Locale } from './i18n/types.ts';
 import {
-  computeTargetScrollTopPx,
-  getScrollLocationSnapshot,
-  subscribeScrollLocation,
-} from './scroll/scrollStore.ts';
-import { useArchitecturalScroll } from './scroll/useArchitecturalScroll.ts';
-import {
-  disposeAcousticsBridge,
-  emitAcousticPulse,
-  syncAcousticsReducedMotion,
-} from './audio/audioBridge.ts';
-import { useI18n } from './i18n/i18nContext.ts';
-import { ArchitecturalPoster } from './components/ArchitecturalPoster.tsx';
-import { SiteHeader } from './components/SiteHeader.tsx';
-import { RoomNarrativeOverlay } from './components/RoomNarrativeOverlay.tsx';
-import { preloadSecondaryPlaque } from './components/secondaryPlaqueLoader.ts';
-import { ProjectDossierLazy, preloadProjectDossier } from './components/projectDossierLoader.ts';
+  setActiveChapter,
+  setActiveWorkSlug,
+  useAtmosphere,
+} from './motion/atmosphereStore.ts';
+import { refreshScrollTriggers, startScrollRuntime } from './motion/scrollRuntime.ts';
+import { OpticalCanvas } from './webgl/OpticalCanvas.tsx';
+import { OpeningCurtain } from './components/ui/OpeningCurtain.tsx';
+import { OpticalCursor } from './components/ui/OpticalCursor.tsx';
+import { SiteHeader } from './components/ui/SiteHeader.tsx';
+import { ChapterDock } from './components/ui/ChapterDock.tsx';
+import { DebugHud } from './components/ui/DebugHud.tsx';
+import { CaseStudySheet } from './components/works/CaseStudySheet.tsx';
+import { getRegisteredSections } from './sections/registry.tsx';
+import styles from './App.module.css';
 
-function parseProjectHashSlug(hash: string): string | null {
-  const match = /^#obra\/([a-z0-9-]+)$/.exec(hash);
-  const candidate = match?.[1] ?? null;
-  if (!candidate) return null;
-  return INITIAL_PROJECTS.some((project) => project.slug === candidate) ? candidate : null;
+gsap.registerPlugin(ScrollTrigger);
+
+const WORK_HASH_PREFIX = '#obra/';
+
+function readWorkSlugFromHash(hash: string): string | null {
+  if (!hash.startsWith(WORK_HASH_PREFIX)) return null;
+  const raw = hash.slice(WORK_HASH_PREFIX.length).trim();
+  return raw.length > 0 ? decodeURIComponent(raw) : null;
 }
 
-const PavilionSceneLazy = lazy(() => import('./scene/PavilionScene.tsx'));
-const DebugHudLazy = lazy(() =>
-  import('./components/DebugHud.tsx').then((module) => ({ default: module.DebugHud })),
-);
-
-interface SceneErrorBoundaryProps {
-  readonly children: ReactNode;
-}
-
-interface SceneErrorBoundaryState {
-  readonly hasError: boolean;
-}
-
-class SceneErrorBoundary extends Component<SceneErrorBoundaryProps, SceneErrorBoundaryState> {
-  public override state: SceneErrorBoundaryState = { hasError: false };
-
-  public static getDerivedStateFromError(): SceneErrorBoundaryState {
-    return { hasError: true };
-  }
-
-  public override render(): ReactNode {
-    if (this.state.hasError) {
-      return null;
-    }
-    return this.props.children;
-  }
-}
-
-export function App() {
-  const quality = useSyncExternalStore(subscribeQuality, getQualitySnapshot);
-  const locationState = useSyncExternalStore(subscribeScrollLocation, getScrollLocationSnapshot);
-  const { locale, dict } = useI18n();
-  const palette = getActivePalette();
-
-  const layout = useMemo(() => computePavilionLayout(INITIAL_PROJECTS), []);
-  const scrollerRef = useRef<HTMLElement | null>(null);
-
-  const [mountScene, setMountScene] = useState<boolean>(false);
-  const [sceneReady, setSceneReady] = useState<boolean>(false);
-  const [activeDossierSlug, setActiveDossierSlug] = useState<string | null>(() =>
-    typeof window !== 'undefined' ? parseProjectHashSlug(window.location.hash) : null,
+function PortfolioShell() {
+  const quality = useSyncExternalStore(
+    subscribeQuality,
+    getQualitySnapshot,
+    getQualitySnapshot,
   );
-
-  const lastFocusedRef = useRef<HTMLElement | null>(null);
-  const savedScrollTopRef = useRef<number | null>(null);
-  const activeDossierRef = useRef<string | null>(activeDossierSlug);
-  const initialHashAppliedRef = useRef<boolean>(false);
-  const prevRoomRef = useRef(locationState.activeRoomId);
+  const { dict } = useI18n();
+  const { activeWorkSlug } = useAtmosphere();
+  const mainRef = useRef<HTMLElement | null>(null);
+  const sections = useMemo(() => getRegisteredSections(), []);
 
   useEffect(() => {
-    activeDossierRef.current = activeDossierSlug;
-  }, [activeDossierSlug]);
-
-  useEffect(() => {
-    syncAcousticsReducedMotion(quality.reducedMotion);
+    const stopRuntime = startScrollRuntime(quality.reducedMotion);
+    return () => {
+      stopRuntime();
+    };
   }, [quality.reducedMotion]);
 
   useEffect(() => {
-    if (locationState.activeRoomId !== prevRoomRef.current) {
-      prevRoomRef.current = locationState.activeRoomId;
-      emitAcousticPulse('room');
-    }
-  }, [locationState.activeRoomId]);
-
-  useEffect(() => {
+    const syncHash = () => {
+      setActiveWorkSlug(readWorkSlugFromHash(window.location.hash));
+    };
+    syncHash();
+    window.addEventListener('hashchange', syncHash);
     return () => {
-      disposeAcousticsBridge();
+      window.removeEventListener('hashchange', syncHash);
     };
   }, []);
 
-  const { scrollToRoom, beginDossierMotion, endDossierMotion } = useArchitecturalScroll({
-    scrollerRef,
-    layout,
-    reducedMotion: quality.reducedMotion,
-    baseSunElevationDeg: palette.shader.sunElevationDeg,
-  });
+  useGSAP(
+    () => {
+      const container = mainRef.current;
+      if (container === null) return;
 
-  // Diferimos descarga WebGL2 y placa secundaria tras el primer paint LCP (< 300 ms)
-  useEffect(() => {
-    const rafId = window.requestAnimationFrame(() => {
-      preloadSecondaryPlaque();
-      startTransition(() => {
-        setMountScene(true);
-      });
-    });
-    return () => {
-      window.cancelAnimationFrame(rafId);
-    };
-  }, []);
+      for (const section of sections) {
+        const el = document.getElementById(section.id);
+        if (el === null) continue;
 
-  const handleBeforeOpenProject = useCallback((triggerEl: HTMLElement | null) => {
-    lastFocusedRef.current = triggerEl;
-    savedScrollTopRef.current = window.scrollY;
-    preloadProjectDossier();
-  }, []);
-
-  const openDossierSlug = useCallback(
-    (slug: string, isInitialEntry: boolean) => {
-      const bay = layout.bays.find((item) => item.slug === slug);
-      preloadProjectDossier();
-      if (!isInitialEntry) {
-        emitAcousticPulse('dossier');
+        ScrollTrigger.create({
+          trigger: el,
+          start: 'top 52%',
+          end: 'bottom 52%',
+          onEnter: () => {
+            setActiveChapter(section.id, section.polarity, section.mood);
+          },
+          onEnterBack: () => {
+            setActiveChapter(section.id, section.polarity, section.mood);
+          },
+        });
       }
-      if (bay) {
-        if (savedScrollTopRef.current === null) {
-          savedScrollTopRef.current =
-            isInitialEntry || window.scrollY < 4
-              ? computeTargetScrollTopPx(bay.focusProgress)
-              : window.scrollY;
-        }
-        if (isInitialEntry) {
-          scrollToRoom('II', bay.slug, true);
-        }
-        beginDossierMotion(bay.slug, bay.focusProgress);
-      }
+
+      refreshScrollTriggers();
     },
-    [beginDossierMotion, layout.bays, scrollToRoom],
+    { scope: mainRef, dependencies: [sections] },
   );
 
-  // Sincronia inicial si entra directamente con URL profunda #obra/<slug>
-  useEffect(() => {
-    if (initialHashAppliedRef.current) return;
-    initialHashAppliedRef.current = true;
-    if (activeDossierSlug) {
-      openDossierSlug(activeDossierSlug, true);
+  const handleOpenWork = useCallback((slug: string) => {
+    const targetHash = `${WORK_HASH_PREFIX}${encodeURIComponent(slug)}`;
+    if (window.location.hash !== targetHash) {
+      window.history.pushState(null, '', targetHash);
     }
-  }, [activeDossierSlug, openDossierSlug]);
-
-  const finishDossierClose = useCallback(
-    (closingSlug: string, clearUrlHash: boolean) => {
-      const restoreTop = savedScrollTopRef.current ?? undefined;
-      const restoreTarget = lastFocusedRef.current;
-      savedScrollTopRef.current = null;
-      lastFocusedRef.current = null;
-      setActiveDossierSlug(null);
-      emitAcousticPulse('dossier');
-
-      if (clearUrlHash && window.location.hash.startsWith('#obra/')) {
-        window.history.replaceState(null, '', window.location.pathname + window.location.search);
-      }
-
-      endDossierMotion(restoreTop);
-      window.requestAnimationFrame(() => {
-        if (restoreTarget?.isConnected) {
-          restoreTarget.focus();
-          return;
-        }
-        (
-          document.querySelector<HTMLElement>(`[data-testid="open-bay-${closingSlug}"]`) ??
-          document.getElementById('room-narrative-region')
-        )?.focus();
-      });
-    },
-    [endDossierMotion],
-  );
-
-  const handleCloseDossier = useCallback(() => {
-    const closingSlug = activeDossierRef.current;
-    if (closingSlug) finishDossierClose(closingSlug, true);
-  }, [finishDossierClose]);
-
-  useEffect(() => {
-    const onHashChange = (): void => {
-      const nextSlug = parseProjectHashSlug(window.location.hash);
-      const prevSlug = activeDossierRef.current;
-
-      if (nextSlug !== null && nextSlug !== prevSlug) {
-        if (lastFocusedRef.current === null && document.activeElement instanceof HTMLElement) {
-          lastFocusedRef.current = document.activeElement;
-        }
-        openDossierSlug(nextSlug, false);
-        setActiveDossierSlug(nextSlug);
-      } else if (nextSlug === null && prevSlug !== null) {
-        finishDossierClose(prevSlug, false);
-      }
-    };
-
-    window.addEventListener('hashchange', onHashChange);
-    return () => {
-      window.removeEventListener('hashchange', onHashChange);
-    };
-  }, [finishDossierClose, openDossierSlug]);
-
-  const handleSceneReady = useCallback(() => {
-    setSceneReady(true);
+    setActiveWorkSlug(slug);
   }, []);
 
-  const isDossierOpen = activeDossierSlug !== null;
+  const handleCloseWork = useCallback(() => {
+    if (window.location.hash.startsWith(WORK_HASH_PREFIX)) {
+      window.history.replaceState(null, '', window.location.pathname + window.location.search);
+    }
+    setActiveWorkSlug(null);
+  }, []);
 
   return (
-    <>
-      <div inert={isDossierOpen}>
-        <ArchitecturalPoster isSceneReady={sceneReady} />
+    <div className={styles.shell}>
+      <a href="#main-content" className="skip-link">
+        {dict.skipToContent}
+      </a>
 
-        <SiteHeader
-          roomOrder={layout.roomOrder}
-          activeRoomId={locationState.activeRoomId}
-          reducedMotion={quality.reducedMotion}
-          onSelectRoom={scrollToRoom}
-        />
+      <OpticalCanvas quality={quality} />
+      <OpeningCurtain skip={quality.reducedMotion || quality.noIntro} />
+      <OpticalCursor disabled={quality.reducedMotion} />
+      <SiteHeader reducedMotion={quality.reducedMotion} />
 
-        {mountScene ? (
-          <SceneErrorBoundary>
-            <Suspense fallback={null}>
-              <PavilionSceneLazy
-                layout={layout}
-                quality={quality}
-                locale={locale}
-                onReady={handleSceneReady}
+      <main ref={mainRef} id="main-content" className={styles.main}>
+        {sections.map((section) => {
+          const SectionComponent = section.Component;
+          return (
+            <div key={section.id} className={styles.sectionFrame}>
+              <SectionComponent
+                sectionId={section.id}
+                reducedMotion={quality.reducedMotion}
+                onOpenWork={handleOpenWork}
               />
-            </Suspense>
-          </SceneErrorBoundary>
-        ) : null}
+            </div>
+          );
+        })}
+      </main>
 
-        <main id="main-content" ref={scrollerRef} className="scrollTrack">
-          {layout.roomOrder.map((roomId) => {
-            const room = layout.rooms[roomId];
-            return (
-              <section
-                key={roomId}
-                id={`estancia-${roomId}`}
-                aria-label={dict.rooms[roomId].fullTitle}
-                className="scrollRoomSection"
-                style={{ minBlockSize: `${String(room.scrollWeightVh)}vh` }}
-              />
-            );
-          })}
-        </main>
+      <ChapterDock sections={sections} reducedMotion={quality.reducedMotion} />
+      <CaseStudySheet
+        slug={activeWorkSlug}
+        reducedMotion={quality.reducedMotion}
+        onClose={handleCloseWork}
+      />
+      <DebugHud quality={quality} />
+    </div>
+  );
+}
 
-        <RoomNarrativeOverlay
-          layout={layout}
-          activeRoomId={locationState.activeRoomId}
-          activeBaySlug={locationState.activeBaySlug}
-          reducedMotion={quality.reducedMotion}
-          onSelectRoom={scrollToRoom}
-          onBeforeOpenProject={handleBeforeOpenProject}
-        />
-      </div>
+export interface AppProps {
+  readonly initialLocale: Locale;
+  readonly initialDict: Dictionary;
+}
 
-      {activeDossierSlug !== null ? (
-        <Suspense fallback={null}>
-          <ProjectDossierLazy
-            slug={activeDossierSlug}
-            reducedMotion={quality.reducedMotion}
-            onClose={handleCloseDossier}
-          />
-        </Suspense>
-      ) : null}
-
-      {quality.debugEnabled ? (
-        <Suspense fallback={null}>
-          <DebugHudLazy />
-        </Suspense>
-      ) : null}
-    </>
+export function App({ initialLocale, initialDict }: AppProps) {
+  return (
+    <MotionConfig reducedMotion="user">
+      <I18nProvider initialLocale={initialLocale} initialDict={initialDict}>
+        <PortfolioShell />
+      </I18nProvider>
+    </MotionConfig>
   );
 }

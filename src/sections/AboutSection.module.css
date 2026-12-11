@@ -1,0 +1,113 @@
+.about {
+  position: relative;
+  padding: clamp(5rem, 12vh, 8.5rem) var(--gutter) clamp(7rem, 16vh, 11rem);
+  color: var(--ink-primary);
+}
+
+.inner {
+  width: 100%;
+  max-width: var(--max-measure);
+  margin-inline: auto;
+  display: grid;
+  grid-template-columns: minmax(0, 0.85fr) minmax(0, 1.15fr);
+  gap: clamp(2.5rem, 6vw, 6rem);
+  align-items: start;
+}
+
+.stickyCol {
+  position: sticky;
+  top: clamp(5.5rem, 12vh, 8rem);
+  display: flex;
+  flex-direction: column;
+  gap: 2.25rem;
+}
+
+.heading {
+  font-family: var(--font-display);
+  font-size: var(--text-display);
+  font-weight: 400;
+  line-height: 0.95;
+  letter-spacing: -0.03em;
+}
+
+.headingItalic {
+  font-style: italic;
+}
+
+.factsLedger {
+  display: flex;
+  flex-direction: column;
+  border-top: 1px solid var(--surface-hairline);
+}
+
+.factRow {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 0.85rem 0;
+  border-bottom: 1px solid var(--surface-hairline);
+}
+
+.factLabel {
+  font-family: var(--font-mono);
+  font-size: var(--text-mono);
+  letter-spacing: 0.03em;
+  color: var(--ink-secondary);
+}
+
+.factValue {
+  font-family: var(--font-body);
+  font-size: 0.95rem;
+  font-weight: 500;
+  text-align: right;
+}
+
+.blocksCol {
+  display: flex;
+  flex-direction: column;
+  gap: clamp(2.5rem, 5vh, 4rem);
+  padding-top: 0.35rem;
+}
+
+.block {
+  display: flex;
+  flex-direction: column;
+  gap: 0.9rem;
+  padding-bottom: clamp(2rem, 4vh, 3rem);
+  border-bottom: 1px solid var(--surface-hairline);
+}
+
+.blockHeading {
+  font-family: var(--font-display);
+  font-size: var(--text-heading);
+  font-weight: 400;
+  line-height: 1.08;
+  letter-spacing: -0.02em;
+  max-inline-size: 24ch;
+}
+
+.blockBody {
+  font-family: var(--font-body);
+  font-size: var(--text-lead);
+  line-height: 1.62;
+  color: var(--ink-secondary);
+  max-inline-size: var(--read-measure);
+}
+
+.extensionNote {
+  font-family: var(--font-mono);
+  font-size: var(--text-mono);
+  color: var(--ink-secondary);
+  max-inline-size: 52ch;
+}
+
+@media (max-width: 900px) {
+  .inner {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .stickyCol {
+    position: static;
+  }
+}

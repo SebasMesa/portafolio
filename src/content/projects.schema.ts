@@ -49,6 +49,9 @@ export const ProjectLinksSchema = z
     { message: 'Project links object must define at least live or repository URL.' },
   );
 
+export const ProjectOpticalMoodSchema = z.enum(['mineral', 'campus', 'bonco', 'dusk']);
+export const ProjectVisualKindSchema = z.enum(['interactive-campus', 'media']);
+
 export const ProjectSchema = z
   .object({
     slug: z
@@ -58,6 +61,8 @@ export const ProjectSchema = z
     title: z.string().min(1),
     featured: z.boolean(),
     order: z.number().int().min(0),
+    opticalMood: ProjectOpticalMoodSchema,
+    visualKind: ProjectVisualKindSchema,
     year: z.string().min(1).optional(),
     role: LocalizedTextSchema.optional(),
     category: LocalizedTextSchema,

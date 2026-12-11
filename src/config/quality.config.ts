@@ -1,25 +1,21 @@
 export type QualityTier = 'high' | 'medium' | 'low';
 
+export type FboFormat = 'RGBA16F' | 'RGBA8' | 'css-fallback';
+
 export interface TierSpec {
   readonly tier: QualityTier;
-  readonly dpr: readonly [number, number];
-  readonly antialias: boolean;
-  readonly maxRipples: number;
-  readonly waveOctaves: number;
-  readonly enableFbm: boolean;
+  readonly maxDpr: number;
+  readonly enableWebGL: boolean;
+  readonly fboSize: number;
+  readonly fbmOctaves: number;
   readonly enableDispersion: boolean;
-  readonly enableShadows: boolean;
-  readonly shadowMapSize: number;
-  readonly enablePostProcessing: boolean;
-  readonly enableBloom: boolean;
-  readonly bloomLevels: number;
-  readonly dustParticleCount: number;
 }
 
 export interface QualitySnapshot {
   readonly tier: QualityTier;
   readonly spec: TierSpec;
   readonly debugEnabled: boolean;
+  readonly noIntro: boolean;
   readonly forcedByQuery: boolean;
   readonly reducedMotion: boolean;
   readonly gpuRenderer: string;
@@ -28,11 +24,9 @@ export interface QualitySnapshot {
 export interface TelemetryStats {
   readonly fps: number;
   readonly frameTimeMs: number;
-  readonly drawCalls: number;
-  readonly triangles: number;
   readonly dpr: number;
-  readonly geometries: number;
-  readonly textures: number;
+  readonly fboFormat: FboFormat;
+  readonly webglActive: boolean;
 }
 
 interface NavigatorWithHardwareHints extends Navigator {
@@ -42,53 +36,33 @@ interface NavigatorWithHardwareHints extends Navigator {
 interface UrlQualityFlags {
   readonly forcedTier: QualityTier | null;
   readonly debugEnabled: boolean;
+  readonly noIntro: boolean;
 }
 
 const TIER_SPECS: Readonly<Record<QualityTier, TierSpec>> = {
   high: {
     tier: 'high',
-    dpr: [1, 2],
-    antialias: true,
-    maxRipples: 6,
-    waveOctaves: 4,
-    enableFbm: true,
+    maxDpr: 1.5,
+    enableWebGL: true,
+    fboSize: 160,
+    fbmOctaves: 4,
     enableDispersion: true,
-    enableShadows: true,
-    shadowMapSize: 1024,
-    enablePostProcessing: true,
-    enableBloom: true,
-    bloomLevels: 2,
-    dustParticleCount: 200,
   },
   medium: {
     tier: 'medium',
-    dpr: [1, 1.5],
-    antialias: true,
-    maxRipples: 3,
-    waveOctaves: 3,
-    enableFbm: true,
-    enableDispersion: true,
-    enableShadows: true,
-    shadowMapSize: 512,
-    enablePostProcessing: true,
-    enableBloom: true,
-    bloomLevels: 1,
-    dustParticleCount: 90,
+    maxDpr: 1.0,
+    enableWebGL: true,
+    fboSize: 96,
+    fbmOctaves: 3,
+    enableDispersion: false,
   },
   low: {
     tier: 'low',
-    dpr: [1, 1],
-    antialias: false,
-    maxRipples: 0,
-    waveOctaves: 0,
-    enableFbm: false,
+    maxDpr: 1.0,
+    enableWebGL: false,
+    fboSize: 0,
+    fbmOctaves: 0,
     enableDispersion: false,
-    enableShadows: false,
-    shadowMapSize: 0,
-    enablePostProcessing: false,
-    enableBloom: false,
-    bloomLevels: 0,
-    dustParticleCount: 0,
   },
 };
 
@@ -100,9 +74,11 @@ export function parseUrlQualityFlags(search: string): UrlQualityFlags {
   const params = new URLSearchParams(search);
   const rawTier = params.get('tier');
   const rawDebug = params.get('debug');
+  const rawNoIntro = params.get('no-intro');
   return {
     forcedTier: isQualityTier(rawTier) ? rawTier : null,
     debugEnabled: rawDebug === '1' || rawDebug === 'true',
+    noIntro: rawNoIntro === '1' || rawNoIntro === 'true',
   };
 }
 
@@ -114,6 +90,7 @@ function readReducedMotionPreference(): boolean {
 }
 
 function detectInitialTier(reducedMotion: boolean): QualityTier {
+  if (reducedMotion) return 'low';
   if (typeof navigator === 'undefined') return 'medium';
   const nav = navigator as NavigatorWithHardwareHints;
   const memory = nav.deviceMemory;
@@ -121,7 +98,6 @@ function detectInitialTier(reducedMotion: boolean): QualityTier {
 
   if (memory !== undefined && memory <= 2) return 'low';
   if (cores <= 2) return 'low';
-  if (reducedMotion) return 'medium';
   if ((memory !== undefined && memory <= 4) || cores <= 4) return 'medium';
   return 'high';
 }
@@ -129,7 +105,7 @@ function detectInitialTier(reducedMotion: boolean): QualityTier {
 const initialFlags =
   typeof window !== 'undefined'
     ? parseUrlQualityFlags(window.location.search)
-    : { forcedTier: null, debugEnabled: false };
+    : { forcedTier: null, debugEnabled: false, noIntro: false };
 
 const initialReducedMotion = readReducedMotionPreference();
 const initialTier = initialFlags.forcedTier ?? detectInitialTier(initialReducedMotion);
@@ -138,6 +114,7 @@ let currentSnapshot: QualitySnapshot = {
   tier: initialTier,
   spec: TIER_SPECS[initialTier],
   debugEnabled: initialFlags.debugEnabled,
+  noIntro: initialFlags.noIntro,
   forcedByQuery: initialFlags.forcedTier !== null,
   reducedMotion: initialReducedMotion,
   gpuRenderer: 'unprobed',
@@ -146,11 +123,9 @@ let currentSnapshot: QualitySnapshot = {
 let currentTelemetry: TelemetryStats = {
   fps: 60,
   frameTimeMs: 16.6,
-  drawCalls: 0,
-  triangles: 0,
   dpr: 1,
-  geometries: 0,
-  textures: 0,
+  fboFormat: 'css-fallback',
+  webglActive: false,
 };
 
 const qualityListeners = new Set<() => void>();
@@ -167,8 +142,16 @@ function emitTelemetry(): void {
 if (typeof window !== 'undefined' && typeof window.matchMedia === 'function') {
   const mq = window.matchMedia('(prefers-reduced-motion: reduce)');
   mq.addEventListener('change', (event: MediaQueryListEvent) => {
+    const nextTier: QualityTier =
+      currentSnapshot.forcedByQuery
+        ? currentSnapshot.tier
+        : event.matches
+          ? 'low'
+          : detectInitialTier(false);
     currentSnapshot = {
       ...currentSnapshot,
+      tier: nextTier,
+      spec: TIER_SPECS[nextTier],
       reducedMotion: event.matches,
     };
     emitQuality();
@@ -197,7 +180,10 @@ export function subscribeTelemetry(listener: () => void): () => void {
   };
 }
 
-export function inspectWebGLRenderer(gl: WebGLRenderingContext | WebGL2RenderingContext): void {
+export function inspectWebGLRenderer(
+  gl: WebGL2RenderingContext,
+  fboFormat: FboFormat,
+): void {
   const debugExt = gl.getExtension('WEBGL_debug_renderer_info');
   let rendererName = 'webgl2';
   if (debugExt !== null) {
@@ -211,7 +197,7 @@ export function inspectWebGLRenderer(gl: WebGLRenderingContext | WebGL2Rendering
   if (!currentSnapshot.forcedByQuery) {
     const lowered = rendererName.toLowerCase();
     if (/swiftshader|llvmpipe|software rasterizer|mali-4|adreno \(tm\) 3/.test(lowered)) {
-      nextTier = 'low';
+      nextTier = 'medium';
     } else if (/intel\(r\) hd graphics [45]|mali-g5|adreno \(tm\) 5/.test(lowered) && nextTier === 'high') {
       nextTier = 'medium';
     }
@@ -223,13 +209,28 @@ export function inspectWebGLRenderer(gl: WebGLRenderingContext | WebGL2Rendering
     spec: TIER_SPECS[nextTier],
     gpuRenderer: rendererName,
   };
+  currentTelemetry = {
+    ...currentTelemetry,
+    fboFormat,
+    webglActive: true,
+  };
   emitQuality();
+  emitTelemetry();
 }
 
-const DOWNGRADE_WINDOW_MS = 2200;
-const LOW_FPS_THRESHOLD = 45;
-const COOLDOWN_MS = 2500;
-const WARMUP_FRAMES = 3;
+export function setFallbackTelemetry(): void {
+  currentTelemetry = {
+    ...currentTelemetry,
+    fboFormat: 'css-fallback',
+    webglActive: false,
+  };
+  emitTelemetry();
+}
+
+const DOWNGRADE_WINDOW_MS = 2400;
+const LOW_FPS_THRESHOLD = 42;
+const COOLDOWN_MS = 3000;
+const WARMUP_FRAMES = 4;
 
 let warmupFrames = 0;
 let windowAccumMs = 0;
@@ -239,16 +240,13 @@ let lastHudPublishAtMs = 0;
 
 /**
  * Monitor adaptativo de frametime sin asignaciones por frame.
- * Omite los 3 primeros frames de compilacion shader y degrada tier (high -> medium -> low)
- * si FPS < 45 sostenido (> 2 s), respetando siempre overrides manuales ?tier= y reduced-motion.
+ * Omite los primeros frames de arranque y degrada tier solo ante caídas sostenidas de FPS.
  */
 export function recordRenderStats(
   deltaSeconds: number,
-  drawCalls: number,
-  triangles: number,
   dpr: number,
-  geometries: number,
-  textures: number,
+  fboFormat: FboFormat,
+  webglActive: boolean,
 ): void {
   if (warmupFrames < WARMUP_FRAMES) {
     warmupFrames += 1;
@@ -266,11 +264,9 @@ export function recordRenderStats(
     currentTelemetry = {
       fps,
       frameTimeMs: Number(avgMs.toFixed(1)),
-      drawCalls,
-      triangles,
       dpr: Number(dpr.toFixed(2)),
-      geometries,
-      textures,
+      fboFormat,
+      webglActive,
     };
     lastHudPublishAtMs = nowMs;
     emitTelemetry();

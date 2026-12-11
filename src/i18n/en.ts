@@ -1,105 +1,85 @@
 import type { Dictionary } from './types.ts';
 
 /**
- * English dictionary keeping strict parity with ES_DICTIONARY and docs/copy-generado.md (COPY-GEN).
+ * English dictionary (lazy-loaded on demand).
  */
 export const EN_DICTIONARY: Dictionary = {
   localeCode: 'en',
-  htmlTitle: 'Sebastian Mesa · Architectural Web Pavilion', // COPY-GEN
-  skipToContent: 'Skip to editorial narrative', // COPY-GEN
+  htmlTitle: 'Sebastian Mesa — Full Stack & Interfaces', // COPY-GEN
+  skipToContent: 'Skip to main content', // COPY-GEN
   header: {
     brandName: 'Sebastian Mesa',
-    navAriaLabel: 'Pavilion rooms', // COPY-GEN
-    languageSwitchLabel: 'Language selector', // COPY-GEN
+    languageSwitchLabel: 'Switch language', // COPY-GEN
     languageChangedTo: 'Language switched to English', // COPY-GEN
-    audioToggle: 'Room acoustics', // COPY-GEN
-    audioActiveState: 'Active', // COPY-GEN
-    audioMutedState: 'Muted', // COPY-GEN
-    audioReducedNote: 'Disabled by reduced motion', // COPY-GEN
-    audioEnabledAnnouncement: 'Generative room acoustics enabled', // COPY-GEN
-    audioMutedAnnouncement: 'Room acoustics muted', // COPY-GEN
-    audioReducedAnnouncement: 'Room acoustics disabled while reduced motion is active', // COPY-GEN
+    contactAction: 'Contact', // COPY-GEN
   },
-  rooms: {
-    I: {
-      index: '01',
-      shortLabel: 'Threshold', // COPY-GEN
-      fullTitle: 'Filtered Light Threshold', // COPY-GEN
-    },
-    II: {
-      index: '02',
-      shortLabel: 'Mirror', // COPY-GEN
-      fullTitle: 'Mirror & Monolith Chamber', // COPY-GEN
-    },
-    III: {
-      index: '03',
-      shortLabel: 'Limestone', // COPY-GEN
-      fullTitle: 'Limestone & Craft Wall', // COPY-GEN
-    },
-    IV: {
-      index: '04',
-      shortLabel: 'Dusk', // COPY-GEN
-      fullTitle: 'Dusk Patio', // COPY-GEN
-    },
+  dock: {
+    navAriaLabel: 'Portfolio chapters', // COPY-GEN
   },
-  threshold: {
-    eyebrow: 'Sebastian Mesa · Web Architecture', // COPY-GEN
+  cursor: {
+    open: 'Open', // COPY-GEN
+    interact: 'Explore', // COPY-GEN
+    visit: 'Visit', // COPY-GEN
+    copy: 'Copy', // COPY-GEN
+  },
+  hero: {
     firstName: 'Sebastian',
     lastName: 'Mesa',
-    headline: 'Digital systems shaped with structural rigor and visual craft.', // COPY-GEN
-    location: 'Medellín, Colombia',
-    cta: 'Enter the chamber', // COPY-GEN
-    waterPromptActive: 'Move cursor or tap over the water mirror', // COPY-GEN
-    waterPromptReduced: 'Reduced motion active', // COPY-GEN
+    statement: 'Full Stack engineering, web systems, and interfaces built with structural rigor.', // COPY-GEN
+    exploreCta: 'Explore selected works', // COPY-GEN
+    locationLabel: 'Medellín, Colombia',
+    timeZoneLabel: 'Local time', // COPY-GEN
+    availabilityLabel: 'Freelance / Full-time',
   },
-  gallery: {
-    eyebrow: 'Room II · Mirror & Monolith Chamber', // COPY-GEN
-    heading: 'Selected work', // COPY-GEN
-    baySelectorLabel: 'Gallery monolith selection', // COPY-GEN
-    featuredBadge: 'Primary monolith', // COPY-GEN
-    modularBadge: 'Modular stele', // COPY-GEN
-    openProject: 'Open dossier', // COPY-GEN
-    ctaNext: 'Continue to Limestone Wall', // COPY-GEN
+  works: {
+    titleRegular: 'Selected', // COPY-GEN
+    titleItalic: 'works', // COPY-GEN
+    openCaseStudy: 'Open case study', // COPY-GEN
+    visitLive: 'Visit live site', // COPY-GEN
+    featuredTag: 'Flagship engineering', // COPY-GEN
+    campusArtifact: {
+      themeLight: 'Cámara clara',
+      themeDark: 'Tinta fría',
+      statusLabel: 'Live OKLCH system', // COPY-GEN
+      packagesHeading: 'Monorepo packages', // COPY-GEN
+      verificationLabel: 'In-browser verification · Grades 10 & 11', // COPY-GEN
+      verificationCheck: 'HTML / CSS / JS · Lesson assertions passing', // COPY-GEN
+    },
   },
   craft: {
-    eyebrow: 'Room III · Limestone & Craft', // COPY-GEN
-    heading: 'Craft & practice', // COPY-GEN
-    summary:
-      'Full Stack engineering focused on clear interfaces and maintainable web architectures.', // COPY-GEN
-    practiceLabel: 'Practice', // COPY-GEN
-    practiceValue: 'Full Stack engineering · React, Node.js & web architecture',
-    locationLabel: 'Location', // COPY-GEN
-    locationValue: 'Medellín, Colombia',
-    availabilityLabel: 'Availability', // COPY-GEN
-    availabilityValue: 'Freelance / Full-time',
-    ctaNext: 'Continue to dusk patio', // COPY-GEN
+    titleRegular: 'Technical', // COPY-GEN
+    titleItalic: 'craft', // COPY-GEN
+    intro: 'Full Stack engineering from relational schema design down to the final rendered frame.', // COPY-GEN
+  },
+  about: {
+    titleRegular: 'About', // COPY-GEN
+    titleItalic: 'me', // COPY-GEN
+    extensionNote: 'Editorial space structured for future notes, story, and visual archive entries.', // COPY-GEN
   },
   contact: {
-    eyebrow: 'Room IV · Dusk Patio', // COPY-GEN
-    heading: 'Direct inquiry', // COPY-GEN
-    emailLabel: 'Email', // COPY-GEN
-    copyEmailLabel: 'Copy email', // COPY-GEN
-    emailCopiedFeedback: 'Email copied to clipboard', // COPY-GEN
-    emailCopyErrorFeedback: 'Could not copy automatically', // COPY-GEN
+    titleRegular: 'Direct', // COPY-GEN
+    titleItalic: 'conversation', // COPY-GEN
+    copyPrompt: 'Click to copy', // COPY-GEN
+    copiedFeedback: 'Copied to clipboard', // COPY-GEN
+    copyErrorFeedback: 'Select address to copy', // COPY-GEN
     githubLabel: 'GitHub',
     instagramLabel: 'Instagram',
-    returnTop: 'Return to threshold', // COPY-GEN
+    backToTop: 'Back to top', // COPY-GEN
   },
-  dossier: {
-    closeLabel: 'Return to gallery', // COPY-GEN
+  caseStudy: {
+    closeLabel: 'Close', // COPY-GEN
+    dragHint: 'Drag down or press ESC', // COPY-GEN
     yearLabel: 'Year', // COPY-GEN
     roleLabel: 'Role', // COPY-GEN
     summaryLabel: 'Overview', // COPY-GEN
-    scopeLabel: 'Scope & learning flow', // COPY-GEN
+    scopeLabel: 'Scope', // COPY-GEN
     architectureLabel: 'Modular architecture', // COPY-GEN
     decisionsLabel: 'Engineering decisions', // COPY-GEN
     galleryLabel: 'Visual record', // COPY-GEN
     stackLabel: 'Stack', // COPY-GEN
-    linksLabel: 'External links', // COPY-GEN
+    linksLabel: 'Links', // COPY-GEN
     liveLinkLabel: 'Visit live site', // COPY-GEN
     repositoryLinkLabel: 'View repository', // COPY-GEN
-    featuredTag: 'Main pavilion · Dossier', // COPY-GEN
-    modularTag: 'Modular bay · Dossier', // COPY-GEN
     notFoundTitle: 'Uncatalogued work', // COPY-GEN
     notFoundBody: 'No published project matches this identifier.', // COPY-GEN
   },

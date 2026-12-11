@@ -1,0 +1,56 @@
+.curtain {
+  position: fixed;
+  inset: 0;
+  z-index: 800;
+  pointer-events: none;
+  display: grid;
+  place-items: center;
+}
+
+.veil {
+  position: absolute;
+  inset: 0;
+  background-color: #070908;
+  clip-path: inset(0 0 0 0);
+  transition:
+    clip-path 780ms var(--ease-in-out),
+    opacity 320ms var(--ease-out);
+}
+
+.curtain[data-phase='opening'] .veil {
+  clip-path: inset(0 0 100% 0);
+}
+
+.curtain[data-phase='done'] {
+  opacity: 0;
+}
+
+.monogram {
+  position: relative;
+  z-index: 1;
+  display: inline-flex;
+  align-items: baseline;
+  gap: 0.14em;
+  font-family: var(--font-display);
+  font-size: clamp(2rem, 4vw, 3.25rem);
+  letter-spacing: -0.04em;
+  color: #f3efe8;
+  transition:
+    opacity 340ms var(--ease-out),
+    transform 420ms var(--ease-out);
+}
+
+.monogramItalic {
+  font-style: italic;
+}
+
+.curtain[data-phase='opening'] .monogram {
+  opacity: 0;
+  transform: translateY(-10px);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .curtain {
+    display: none;
+  }
+}

@@ -1,0 +1,41 @@
+import { describe, expect, it } from 'vitest';
+import { ES_DICTIONARY } from './es.ts';
+import { EN_DICTIONARY } from './en.ts';
+
+function collectStringLeaves(node: unknown, prefix = ''): Record<string, string> {
+  const leaves: Record<string, string> = {};
+  if (typeof node === 'string') {
+    leaves[prefix] = node;
+    return leaves;
+  }
+  if (typeof node === 'object' && node !== null) {
+    for (const [key, value] of Object.entries(node)) {
+      const nextPrefix = prefix.length > 0 ? `${prefix}.${key}` : key;
+      Object.assign(leaves, collectStringLeaves(value, nextPrefix));
+    }
+  }
+  return leaves;
+}
+
+describe('i18n dictionaries ES / EN parity', () => {
+  it('maintains identical key structure and non-empty strings across ES and EN', () => {
+    const esLeaves = collectStringLeaves(ES_DICTIONARY);
+    const enLeaves = collectStringLeaves(EN_DICTIONARY);
+
+    expect(Object.keys(esLeaves).sort()).toEqual(Object.keys(enLeaves).sort());
+
+    for (const [key, value] of Object.entries(esLeaves)) {
+      expect(value.trim().length, `ES key ${key} must be non-empty`).toBeGreaterThan(0);
+    }
+    for (const [key, value] of Object.entries(enLeaves)) {
+      expect(value.trim().length, `EN key ${key} must be non-empty`).toBeGreaterThan(0);
+    }
+  });
+
+  it('contains zero legacy pavilion/pool metaphors or eyebrows', () => {
+    const serialized = JSON.stringify({ ES_DICTIONARY, EN_DICTIONARY }).toLowerCase();
+    expect(serialized).not.toContain('estancia');
+    expect(serialized).not.toContain('pabellón');
+    expect(serialized).not.toContain('eyebrow');
+  });
+});

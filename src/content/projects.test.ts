@@ -1,7 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { BAY_MEDIA_CATALOG } from '../scene/bayMediaCatalog.ts';
 import { PROJECTS, getProjectBySlug } from './projects.ts';
-import { INITIAL_PROJECTS } from './projectsIndex.ts';
 import {
   ProjectSchema,
   getDossierRenderFlags,
@@ -11,9 +9,6 @@ import {
 describe('projects Zod schema & factual catalog curation', () => {
   it('validates the full curated catalog (Campus & Bonco S.A.S) in exact order', () => {
     expect(PROJECTS.map((project) => project.slug)).toEqual(['campus', 'bonco']);
-    expect(PROJECTS.map((project) => project.slug)).toEqual(
-      INITIAL_PROJECTS.map((project) => project.slug),
-    );
     expect(PROJECTS[0]?.title).toBe('Campus');
     expect(PROJECTS[1]?.title).toBe('Bonco S.A.S');
   });
@@ -24,6 +19,8 @@ describe('projects Zod schema & factual catalog curation', () => {
     if (!campus) return;
 
     expect(campus.featured).toBe(true);
+    expect(campus.opticalMood).toBe('campus');
+    expect(campus.visualKind).toBe('interactive-campus');
     expect(campus.architecture?.modules).toHaveLength(5);
     expect(campus.engineeringDecisions).toHaveLength(3);
     expect(campus.stack).toHaveLength(8);
@@ -42,20 +39,16 @@ describe('projects Zod schema & factual catalog curation', () => {
       hasStack: true,
       hasLinks: false,
     });
-
-    const campusPlaque = BAY_MEDIA_CATALOG['campus']?.plaque;
-    expect(campusPlaque?.kicker.es).toContain('ESTANCIA II');
-    expect(campusPlaque?.kicker.en).toContain('ROOM II');
-    expect(campusPlaque?.noteLine.es).toContain('#obra/campus');
-    expect(campusPlaque?.noteLine.en).toContain('#obra/campus');
   });
 
-  it('validates Bonco S.A.S with minimal profile + explicit WebP dimensions and omits unverified architecture sections', () => {
+  it('validates Bonco S.A.S with minimal profile + explicit WebP dimensions and omits unverified sections', () => {
     const bonco = getProjectBySlug('bonco');
     expect(bonco).toBeDefined();
     if (!bonco) return;
 
     expect(bonco.featured).toBe(false);
+    expect(bonco.opticalMood).toBe('bonco');
+    expect(bonco.visualKind).toBe('media');
     expect(bonco.stack).toEqual(['PHP', 'TailwindCSS', 'MySQL']);
     expect(bonco.links?.live).toBe('https://bonco.com.co');
     expect(bonco.links?.repository).toBeUndefined();
@@ -80,12 +73,6 @@ describe('projects Zod schema & factual catalog curation', () => {
       hasStack: true,
       hasLinks: true,
     });
-
-    const boncoMedia = BAY_MEDIA_CATALOG['bonco'];
-    expect(boncoMedia).toBeDefined();
-    expect(boncoMedia?.imageSrc).toBe(bonco.gallery[0]?.src);
-    expect(boncoMedia?.imageWidth).toBe(bonco.gallery[0]?.width);
-    expect(boncoMedia?.imageHeight).toBe(bonco.gallery[0]?.height);
   });
 
   it('rejects malformed projects, duplicate slugs, missing dimensions, and invalid URLs', () => {
@@ -95,6 +82,8 @@ describe('projects Zod schema & factual catalog curation', () => {
         title: 'Bad',
         featured: false,
         order: 0,
+        opticalMood: 'mineral',
+        visualKind: 'media',
         category: { es: 'A', en: 'A' },
         summary: { es: 'B', en: 'B' },
         stack: ['TS'],
@@ -108,6 +97,8 @@ describe('projects Zod schema & factual catalog curation', () => {
         title: 'Bad Gallery',
         featured: false,
         order: 0,
+        opticalMood: 'mineral',
+        visualKind: 'media',
         category: { es: 'A', en: 'A' },
         summary: { es: 'B', en: 'B' },
         stack: ['TS'],
@@ -128,6 +119,8 @@ describe('projects Zod schema & factual catalog curation', () => {
         title: 'Bad Link',
         featured: false,
         order: 0,
+        opticalMood: 'mineral',
+        visualKind: 'media',
         category: { es: 'A', en: 'A' },
         summary: { es: 'B', en: 'B' },
         stack: ['PHP'],

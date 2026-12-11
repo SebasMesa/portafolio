@@ -1,0 +1,32 @@
+.lineMask {
+  display: block;
+  overflow: clip;
+  padding-top: 0.04em;
+  margin-top: -0.04em;
+  padding-bottom: 0.24em;
+  margin-bottom: -0.24em;
+  padding-right: 0.1em;
+}
+
+.lineInner {
+  display: block;
+  transform: translateY(108%);
+  opacity: 0;
+  transition:
+    transform 760ms var(--ease-out),
+    opacity 540ms var(--ease-out);
+  transition-delay: var(--line-delay, 0ms);
+}
+
+.visible .lineInner {
+  transform: translateY(0);
+  opacity: 1;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .lineInner {
+    transform: none;
+    transition: opacity 220ms ease;
+    transition-delay: 0ms;
+  }
+}

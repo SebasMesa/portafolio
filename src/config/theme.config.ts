@@ -1,219 +1,113 @@
-export type PaletteId = 'jade' | 'terracotta' | 'garnet';
+export type Polarity = 'obsidian' | 'stone';
 
-/**
- * Unica fuente de verdad cromatica del portafolio.
- * No existe selector publico en la interfaz; cambia unicamente desde codigo.
- */
-export const ACTIVE_PALETTE: PaletteId = 'jade'; // 'jade' | 'terracotta' | 'garnet'
+export type OpticalMoodId = 'mineral' | 'campus' | 'bonco' | 'stone' | 'dusk';
 
-export interface PaletteTokens {
-  readonly stone: string;
-  readonly stoneElevated: string;
-  readonly mortar: string;
+export interface PolaritySurfaceSpec {
+  readonly bg: string;
+  readonly bgOklch: string;
+  readonly surface: string;
+  readonly surfaceElevated: string;
+  readonly hairline: string;
   readonly ink: string;
   readonly inkMuted: string;
-  readonly glazeDeep: string;
-  readonly glazeMid: string;
-  readonly accentText: string;
-  readonly caustic: string;
-  readonly focusStone: string;
-  readonly focusDeep: string;
-  readonly basaltDeep: string;
-  readonly basaltSurface: string;
-  readonly basaltHairline: string;
-  readonly luminousStone: string;
-  readonly luminousMuted: string;
-  readonly scrimBasalt: string;
+  readonly accent: string;
+  readonly focus: string;
+  readonly dockBg: string;
+  readonly dockBorder: string;
+  readonly dockActiveBg: string;
+  readonly dockActiveInk: string;
 }
 
-export interface GlazePhysicalParams {
-  readonly stoneColor: string;
-  readonly mortarColor: string;
-  readonly basaltColor: string;
-  readonly travertineColor: string;
-  readonly bronzeColor: string;
-  readonly waterObsidian: string;
-  readonly glazeAbsorption: string;
-  readonly glazeBody: string;
-  readonly biscuitWarmth: string;
-  readonly causticColor: string;
-  readonly sunColor: string;
-  readonly duskGlowColor: string;
-  readonly iorGlaze: number;
-  readonly iorWater: number;
-  readonly glazeThickness: number;
-  readonly absorptionDensity: number;
-  readonly glazeRoughness: number;
-  readonly stoneRoughness: number;
-  readonly mortarRoughness: number;
-  readonly tileEdgePool: number;
-  readonly sunElevationDeg: number;
-  readonly bloomThreshold: number;
-  readonly bloomIntensity: number;
-  readonly filmGrainIntensity: number;
+export interface OpticalMoodSpec {
+  readonly id: OpticalMoodId;
+  readonly core: readonly [number, number, number];
+  readonly caustic: readonly [number, number, number];
+  readonly sheen: readonly [number, number, number];
+  readonly lightMode: 0 | 1;
+  readonly causticStrength: number;
 }
 
-export interface PaletteDefinition {
-  readonly id: PaletteId;
-  readonly labelEs: string;
-  readonly labelEn: string;
-  readonly tokens: PaletteTokens;
-  readonly shader: GlazePhysicalParams;
-}
-
-export const PALETTES: Readonly<Record<PaletteId, PaletteDefinition>> = {
-  jade: {
-    id: 'jade',
-    labelEs: 'Jade Imperial Vitreo',
-    labelEn: 'Imperial Vitreous Jade',
-    tokens: {
-      stone: '#F4EFE6',
-      stoneElevated: '#FAF7F1',
-      mortar: '#DBD3C5',
-      ink: '#0B1411',
-      inkMuted: '#3E4D47',
-      glazeDeep: '#0A4A3C',
-      glazeMid: '#177E65',
-      accentText: '#0E5C49',
-      caustic: '#5CE1B8',
-      focusStone: '#0A4A3C',
-      focusDeep: '#5CE1B8',
-      basaltDeep: '#0B100E',
-      basaltSurface: '#131A17',
-      basaltHairline: '#2B3A34',
-      luminousStone: '#F4EFE6',
-      luminousMuted: '#BAC7C0',
-      scrimBasalt: '#070B0A',
-    },
-    shader: {
-      stoneColor: '#F4EFE6',
-      mortarColor: '#DBD3C5',
-      basaltColor: '#313D39',
-      travertineColor: '#8B8171',
-      bronzeColor: '#1E211D',
-      waterObsidian: '#050B09',
-      glazeAbsorption: '#0A4A3C',
-      glazeBody: '#177E65',
-      biscuitWarmth: '#E6DDD0',
-      causticColor: '#5CE1B8',
-      sunColor: '#FFF6E8',
-      duskGlowColor: '#28A383',
-      iorGlaze: 1.54,
-      iorWater: 1.333,
-      glazeThickness: 0.044,
-      absorptionDensity: 2.95,
-      glazeRoughness: 0.068,
-      stoneRoughness: 0.84,
-      mortarRoughness: 0.9,
-      tileEdgePool: 0.44,
-      sunElevationDeg: 22,
-      bloomThreshold: 0.88,
-      bloomIntensity: 0.34,
-      filmGrainIntensity: 0.024,
-    },
+/**
+ * Paleta editorial dual calibrada en OKLCH con respaldos hex sRGB verificados WCAG 2.2 AA:
+ * - obsidian: penumbra mineral profunda (#0A0D0C, nunca #000 plano) con tinta marfil (#F3EFE8, ~16.8:1)
+ * - stone: piedra/marfil cálido editorial (#F3EFE8) con tinta obsidiana (#0E1412, ~16.1:1)
+ */
+export const THEME_TOKENS: Readonly<Record<Polarity, PolaritySurfaceSpec>> = {
+  obsidian: {
+    bg: '#0A0D0C',
+    bgOklch: 'oklch(0.135 0.008 165)',
+    surface: '#131816',
+    surfaceElevated: '#1A211E',
+    hairline: '#26302C',
+    ink: '#F3EFE8',
+    inkMuted: '#A7B2AC',
+    accent: '#63D9B4',
+    focus: '#7BE8C6',
+    dockBg: 'rgba(19, 24, 22, 0.72)',
+    dockBorder: 'rgba(243, 239, 232, 0.14)',
+    dockActiveBg: '#F3EFE8',
+    dockActiveInk: '#0A0D0C',
   },
-  terracotta: {
-    id: 'terracotta',
-    labelEs: 'Terracota Solar Esmaltada',
-    labelEn: 'Glazed Solar Terracotta',
-    tokens: {
-      stone: '#F6EFE6',
-      stoneElevated: '#FBF7F2',
-      mortar: '#DED2C5',
-      ink: '#1C100B',
-      inkMuted: '#57433A',
-      glazeDeep: '#8F2D0E',
-      glazeMid: '#D94E1F',
-      accentText: '#9E3311',
-      caustic: '#FFA45B',
-      focusStone: '#8F2D0E',
-      focusDeep: '#FFA45B',
-      basaltDeep: '#120D0B',
-      basaltSurface: '#1D1511',
-      basaltHairline: '#3F2D25',
-      luminousStone: '#F6EFE6',
-      luminousMuted: '#CEBEB3',
-      scrimBasalt: '#0D0907',
-    },
-    shader: {
-      stoneColor: '#F6EFE6',
-      mortarColor: '#DED2C5',
-      basaltColor: '#3C2D27',
-      travertineColor: '#927B69',
-      bronzeColor: '#251B16',
-      waterObsidian: '#0D0705',
-      glazeAbsorption: '#8F2D0E',
-      glazeBody: '#D94E1F',
-      biscuitWarmth: '#EAD8C7',
-      causticColor: '#FFA45B',
-      sunColor: '#FFF0DA',
-      duskGlowColor: '#E36F35',
-      iorGlaze: 1.53,
-      iorWater: 1.333,
-      glazeThickness: 0.04,
-      absorptionDensity: 2.75,
-      glazeRoughness: 0.088,
-      stoneRoughness: 0.85,
-      mortarRoughness: 0.9,
-      tileEdgePool: 0.4,
-      sunElevationDeg: 22,
-      bloomThreshold: 0.88,
-      bloomIntensity: 0.34,
-      filmGrainIntensity: 0.024,
-    },
-  },
-  garnet: {
-    id: 'garnet',
-    labelEs: 'Granate Almandino Vitreo',
-    labelEn: 'Vitreous Almandine Garnet',
-    tokens: {
-      stone: '#F5EFEA',
-      stoneElevated: '#FAF6F3',
-      mortar: '#DDD2CC',
-      ink: '#160B0E',
-      inkMuted: '#533E44',
-      glazeDeep: '#4D0F1C',
-      glazeMid: '#8F1D35',
-      accentText: '#7D182D',
-      caustic: '#F28B82',
-      focusStone: '#4D0F1C',
-      focusDeep: '#F28B82',
-      basaltDeep: '#110B0D',
-      basaltSurface: '#1B1215',
-      basaltHairline: '#3B252C',
-      luminousStone: '#F5EFEA',
-      luminousMuted: '#CCB9BF',
-      scrimBasalt: '#0C0809',
-    },
-    shader: {
-      stoneColor: '#F5EFEA',
-      mortarColor: '#DDD2CC',
-      basaltColor: '#37272C',
-      travertineColor: '#887175',
-      bronzeColor: '#23171B',
-      waterObsidian: '#0B0507',
-      glazeAbsorption: '#4D0F1C',
-      glazeBody: '#8F1D35',
-      biscuitWarmth: '#E7DCD7',
-      causticColor: '#F28B82',
-      sunColor: '#FFEFE9',
-      duskGlowColor: '#B8324C',
-      iorGlaze: 1.56,
-      iorWater: 1.333,
-      glazeThickness: 0.046,
-      absorptionDensity: 3.1,
-      glazeRoughness: 0.064,
-      stoneRoughness: 0.82,
-      mortarRoughness: 0.9,
-      tileEdgePool: 0.48,
-      sunElevationDeg: 22,
-      bloomThreshold: 0.88,
-      bloomIntensity: 0.34,
-      filmGrainIntensity: 0.024,
-    },
+  stone: {
+    bg: '#F3EFE8',
+    bgOklch: 'oklch(0.955 0.009 85)',
+    surface: '#FAF8F4',
+    surfaceElevated: '#FFFFFF',
+    hairline: '#D4CEC2',
+    ink: '#0E1412',
+    inkMuted: '#46534E',
+    accent: '#0E5B47',
+    focus: '#0A4A3C',
+    dockBg: 'rgba(250, 248, 244, 0.78)',
+    dockBorder: 'rgba(14, 20, 18, 0.13)',
+    dockActiveBg: '#0E1412',
+    dockActiveInk: '#F3EFE8',
   },
 };
 
-export function getActivePalette(): PaletteDefinition {
-  return PALETTES[ACTIVE_PALETTE];
-}
+/**
+ * Perfiles ópticos del shader WebGL2:
+ * Tonalidades minerales y seda-vidrio desaturadas (cero plasma neón).
+ */
+export const OPTICAL_MOODS: Readonly<Record<OpticalMoodId, OpticalMoodSpec>> = {
+  mineral: {
+    id: 'mineral',
+    core: [0.04, 0.14, 0.11],
+    caustic: [0.84, 0.9, 0.86],
+    sheen: [0.42, 0.68, 0.6],
+    lightMode: 0,
+    causticStrength: 0.44,
+  },
+  campus: {
+    id: 'campus',
+    core: [0.05, 0.11, 0.18],
+    caustic: [0.82, 0.9, 0.96],
+    sheen: [0.45, 0.66, 0.84],
+    lightMode: 0,
+    causticStrength: 0.48,
+  },
+  bonco: {
+    id: 'bonco',
+    core: [0.18, 0.07, 0.05],
+    caustic: [0.95, 0.86, 0.78],
+    sheen: [0.8, 0.5, 0.4],
+    lightMode: 0,
+    causticStrength: 0.46,
+  },
+  stone: {
+    id: 'stone',
+    core: [0.95, 0.93, 0.9],
+    caustic: [0.99, 0.98, 0.95],
+    sheen: [0.88, 0.84, 0.78],
+    lightMode: 1,
+    causticStrength: 0.22,
+  },
+  dusk: {
+    id: 'dusk',
+    core: [0.1, 0.09, 0.07],
+    caustic: [0.94, 0.87, 0.75],
+    sheen: [0.76, 0.6, 0.44],
+    lightMode: 0,
+    causticStrength: 0.46,
+  },
+};

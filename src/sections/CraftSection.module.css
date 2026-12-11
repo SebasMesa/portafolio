@@ -1,0 +1,118 @@
+.craft {
+  position: relative;
+  padding: clamp(6rem, 14vh, 10rem) var(--gutter) clamp(5rem, 12vh, 8.5rem);
+  color: var(--ink-primary);
+}
+
+.inner {
+  width: 100%;
+  max-width: var(--max-measure);
+  margin-inline: auto;
+  display: flex;
+  flex-direction: column;
+  gap: clamp(3rem, 7vh, 5.25rem);
+}
+
+.headerGrid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.1fr) minmax(0, 0.9fr);
+  gap: 1.5rem 3rem;
+  align-items: end;
+}
+
+.heading {
+  font-family: var(--font-display);
+  font-size: var(--text-display);
+  font-weight: 400;
+  line-height: 0.95;
+  letter-spacing: -0.03em;
+}
+
+.headingItalic {
+  font-style: italic;
+}
+
+.intro {
+  font-family: var(--font-body);
+  font-size: var(--text-lead);
+  line-height: 1.5;
+  color: var(--ink-secondary);
+  max-inline-size: 40ch;
+}
+
+.ledger {
+  display: flex;
+  flex-direction: column;
+  border-top: 1px solid var(--surface-hairline);
+}
+
+.bandRow {
+  display: grid;
+  grid-template-columns: 3.5rem minmax(0, 0.9fr) minmax(0, 1.25fr);
+  gap: 1rem 2.25rem;
+  padding: clamp(1.65rem, 3.6vh, 2.5rem) 0;
+  border-bottom: 1px solid var(--surface-hairline);
+  align-items: start;
+  transition: background-color 220ms var(--ease-out);
+}
+
+.bandIndex {
+  font-family: var(--font-mono);
+  font-size: var(--text-mono);
+  font-variant-numeric: tabular-nums;
+  color: var(--ink-accent);
+  padding-top: 0.35rem;
+}
+
+.bandTitle {
+  font-family: var(--font-display);
+  font-size: var(--text-heading);
+  font-weight: 400;
+  line-height: 1.05;
+  letter-spacing: -0.02em;
+}
+
+.bandBody {
+  display: flex;
+  flex-direction: column;
+  gap: 1.1rem;
+}
+
+.bandDesc {
+  font-family: var(--font-body);
+  font-size: var(--text-body);
+  line-height: 1.62;
+  color: var(--ink-secondary);
+  max-inline-size: var(--read-measure);
+}
+
+.techRow {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.45rem 0.65rem;
+  font-family: var(--font-mono);
+  font-size: 0.78rem;
+  color: var(--ink-primary);
+}
+
+.techItem {
+  position: relative;
+}
+
+.techItem:not(:first-child)::before {
+  content: '·';
+  margin-right: 0.65rem;
+  opacity: 0.4;
+}
+
+@media (max-width: 900px) {
+  .headerGrid,
+  .bandRow {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .bandIndex {
+    padding-top: 0;
+  }
+}
