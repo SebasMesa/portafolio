@@ -1,5 +1,6 @@
 import { useI18n } from '../../i18n/useI18n.ts';
 import { scrollToSection } from '../../motion/scrollRuntime.ts';
+import { MagneticButton } from './MagneticButton.tsx';
 import styles from './SiteHeader.module.css';
 
 interface SiteHeaderProps {
@@ -51,16 +52,17 @@ export function SiteHeader({ reducedMotion }: SiteHeaderProps) {
           </button>
         </div>
 
-        <a
+        <MagneticButton
           href="#contact"
           className={styles.contactLink}
+          strength={0.28}
           onClick={(event) => {
             event.preventDefault();
             scrollToSection('contact', reducedMotion);
           }}
         >
           {dict.header.contactAction}
-        </a>
+        </MagneticButton>
       </div>
     </header>
   );

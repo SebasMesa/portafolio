@@ -41,6 +41,10 @@ export function AboutSection({ sectionId, reducedMotion }: SectionComponentProps
     >
       <div className={styles.inner}>
         <div className={styles.stickyCol}>
+          <span aria-hidden="true" className={styles.ghostIndex}>
+            04
+          </span>
+
           <div id="about-heading">
             <KineticHeadline
               as="h2"
@@ -52,7 +56,7 @@ export function AboutSection({ sectionId, reducedMotion }: SectionComponentProps
                   content: (
                     <>
                       {dict.about.titleRegular}{' '}
-                      <em className={styles.headingItalic}>{dict.about.titleItalic}</em>
+                      <span className={styles.headingLight}>{dict.about.titleLight}</span>
                     </>
                   ),
                 },
@@ -67,6 +71,10 @@ export function AboutSection({ sectionId, reducedMotion }: SectionComponentProps
                 <dd className={styles.factValue}>{fact.value[locale]}</dd>
               </div>
             ))}
+            <div className={styles.factRow}>
+              <dt className={styles.factLabel}>{dict.about.coordinatesLabel}</dt>
+              <dd className={styles.factValue}>{dict.hero.coordinates}</dd>
+            </div>
           </dl>
         </div>
 

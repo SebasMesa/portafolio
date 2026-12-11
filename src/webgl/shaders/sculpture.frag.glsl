@@ -1,0 +1,273 @@
+#version 300 es
+precision highp float;
+
+in vec2 vUv;
+out vec4 fragColor;
+
+uniform vec2 uResolution;
+uniform float uTime;
+uniform vec2 uPointer;
+uniform float uScrollProgress;
+uniform float uMaxSteps;
+uniform float uEnableAO;
+uniform float uEnableIridescence;
+
+uniform vec3 uCoreColor;
+uniform vec3 uCausticColor;
+uniform vec3 uSheenColor;
+uniform float uLightMode;
+uniform float uIridescenceAmt;
+uniform float uMorphShape;
+uniform vec2 uSculptureOffset;
+
+#define MAX_DIST 16.0
+#define SURF_DIST 0.0022
+
+mat2 rot2(float a) {
+  float s = sin(a);
+  float c = cos(a);
+  return mat2(c, -s, s, c);
+}
+
+float sMin(float a, float b, float k) {
+  float h = clamp(0.5 + 0.5 * (b - a) / k, 0.0, 1.0);
+  return mix(b, a, h) - k * h * (1.0 - h);
+}
+
+float sdSphere(vec3 p, float r) {
+  return length(p) - r;
+}
+
+float sdTorus(vec3 p, vec2 t) {
+  vec2 q = vec2(length(p.xz) - t.x, p.y);
+  return length(q) - t.y;
+}
+
+float sdRoundBox(vec3 p, vec3 b, float r) {
+  vec3 q = abs(p) - b;
+  return length(max(q, 0.0)) + min(max(q.x, max(q.y, q.z)), 0.0) - r;
+}
+
+vec3 twistY(vec3 p, float amt) {
+  float c = cos(amt * p.y);
+  float s = sin(amt * p.y);
+  mat2 m = mat2(c, -s, s, c);
+  return vec3(m * p.xz, p.y).xzy;
+}
+
+float intersectBoundingSphere(vec3 ro, vec3 rd, float r) {
+  float b = dot(ro, rd);
+  float c = dot(ro, ro) - r * r;
+  float h = b * b - c;
+  if (h < 0.0) return -1.0;
+  return -b - sqrt(h);
+}
+
+float map(vec3 worldPos) {
+  vec3 center = vec3(uSculptureOffset.x, 0.0, uSculptureOffset.y);
+  vec3 p = worldPos - center;
+
+  p.xz *= rot2(uTime * 0.22 + uPointer.x * 0.6);
+  p.yz *= rot2(0.26 + sin(uTime * 0.17) * 0.12 - uPointer.y * 0.42);
+
+  float w0 = clamp(1.0 - abs(uMorphShape - 0.0), 0.0, 1.0);
+  float w1 = clamp(1.0 - abs(uMorphShape - 1.0), 0.0, 1.0);
+  float w2 = clamp(1.0 - abs(uMorphShape - 2.0), 0.0, 1.0);
+  float w3 = clamp(1.0 - abs(uMorphShape - 3.0), 0.0, 1.0);
+
+  // Estado 0 (Hero): Torus retorcido + gotas de mercurio atraidas al cursor
+  float d0 = 10.0;
+  if (w0 > 0.001) {
+    vec3 tp = twistY(p, 1.25 + sin(uTime * 0.4) * 0.28);
+    float torus = sdTorus(tp, vec2(1.12, 0.29));
+    vec3 dropA = p - vec3(sin(uTime * 0.7) * 1.15, cos(uTime * 0.56) * 0.72, sin(uTime * 0.42) * 0.55);
+    vec3 dropB = p - vec3(cos(uTime * 0.6) * 0.92, sin(uTime * 0.8) * 0.94, cos(uTime * 0.5) * 0.68);
+    vec3 cursorDrop = p - vec3(uPointer.x * 1.1, uPointer.y * 0.82, 0.42);
+    float blobs = sMin(sdSphere(dropA, 0.44), sdSphere(dropB, 0.36), 0.56);
+    blobs = sMin(blobs, sdSphere(cursorDrop, 0.31), 0.54);
+    d0 = sMin(torus, blobs, 0.48);
+  }
+
+  // Estado 1 (Works): Anillo arquitectonico + monolito biselado suave
+  float d1 = 10.0;
+  if (w1 > 0.001) {
+    vec3 rp = p;
+    rp.xy *= rot2(0.52 + uTime * 0.14);
+    float ring = sdTorus(rp, vec2(1.22, 0.20));
+    vec3 bp = p;
+    bp.xz *= rot2(-uTime * 0.25);
+    float prism = sdRoundBox(bp, vec3(0.46, 0.46, 0.46), 0.18);
+    d1 = sMin(ring, prism, 0.36);
+  }
+
+  // Estado 2 (Craft / About Stone): Orbe arquitectonico tallado por giroides
+  float d2 = 10.0;
+  if (w2 > 0.001) {
+    float baseSphere = sdSphere(p, 1.22);
+    float gyroid = abs(dot(sin(p * 2.75), cos(p.yzx * 2.75))) * 0.17;
+    d2 = baseSphere + gyroid - 0.085;
+  }
+
+  // Estado 3 (Contact Dusk): Orbe platino central con halo orbital inclinado
+  float d3 = 10.0;
+  if (w3 > 0.001) {
+    float orb = sdSphere(p, 0.78);
+    vec3 hp = p;
+    hp.xy *= rot2(0.42);
+    hp.yz *= rot2(0.32 + sin(uTime * 0.35) * 0.11);
+    float halo = sdTorus(hp, vec2(1.36, 0.095));
+    vec3 sat = p - vec3(cos(uTime * 0.88) * 1.32, sin(uTime * 0.88) * 0.32, sin(uTime * 0.88) * 0.94);
+    d3 = sMin(min(orb, halo), sdSphere(sat, 0.18), 0.24);
+  }
+
+  float weightSum = max(w0 + w1 + w2 + w3, 0.001);
+  return (d0 * w0 + d1 * w1 + d2 * w2 + d3 * w3) / weightSum;
+}
+
+vec3 calcNormal(vec3 p) {
+  const vec2 e = vec2(0.002, -0.002);
+  return normalize(
+    e.xyy * map(p + e.xyy) +
+    e.yyx * map(p + e.yyx) +
+    e.yxy * map(p + e.yxy) +
+    e.xxx * map(p + e.xxx)
+  );
+}
+
+float calcAO(vec3 p, vec3 n) {
+  if (uEnableAO < 0.5) return 1.0;
+  float occ = 0.0;
+  float sca = 1.0;
+  for (int i = 0; i < 3; i++) {
+    float h = 0.05 + 0.14 * float(i);
+    float d = map(p + h * n);
+    occ += (h - d) * sca;
+    sca *= 0.62;
+  }
+  return clamp(1.0 - 2.1 * occ, 0.22, 1.0);
+}
+
+vec3 studioEnvMap(vec3 ref) {
+  // Iluminacion fotografica continua de softbox (sin bandas duras tipo cebra)
+  float horizon = smoothstep(-0.35, 0.75, ref.y);
+  vec3 darkStudio = mix(vec3(0.002, 0.0025, 0.0035), vec3(0.032, 0.038, 0.048), horizon);
+
+  float overhead = pow(clamp(dot(ref, normalize(vec3(0.35, 0.86, 0.36))), 0.0, 1.0), 8.0);
+  float sidePanel = pow(clamp(dot(ref, normalize(vec3(-0.78, 0.35, 0.52))), 0.0, 1.0), 10.0);
+  vec3 softbox = uSheenColor * (overhead * 0.78 + sidePanel * 0.42);
+
+  return mix(darkStudio + softbox, vec3(0.76, 0.75, 0.72) + softbox * 0.38, uLightMode);
+}
+
+vec3 acesFilmic(vec3 x) {
+  const float a = 2.51;
+  const float b = 0.03;
+  const float c = 2.43;
+  const float d = 0.59;
+  const float e = 0.14;
+  return clamp((x * (a * x + b)) / (x * (c * x + d) + e), 0.0, 1.0);
+}
+
+float hash12(vec2 p) {
+  vec3 p3 = fract(vec3(p.xyx) * 0.1031);
+  p3 += dot(p3, p3.yzx + 33.33);
+  return fract((p3.x + p3.y) * p3.z);
+}
+
+void main() {
+  float minDim = max(min(uResolution.x, uResolution.y), 1.0);
+  vec2 uv = (gl_FragCoord.xy - 0.5 * uResolution) / minDim;
+
+  // Fondos calibrados en espacio lineal para igualar #07080A y #ECEAE4 tras gamma 2.2
+  vec3 darkBg = mix(vec3(0.0026, 0.0032, 0.0044), vec3(0.0009, 0.0011, 0.0016), smoothstep(0.0, 1.15, length(uv)));
+  darkBg += uCausticColor * exp(-length(uv - uPointer * 0.35) * 2.8) * 0.008;
+  vec3 stoneBg = mix(vec3(0.845, 0.832, 0.792), vec3(0.805, 0.792, 0.752), smoothstep(0.0, 1.25, length(uv)));
+  vec3 bgColor = mix(darkBg, stoneBg, uLightMode);
+
+  vec3 ro = vec3(uPointer.x * 0.34, uPointer.y * 0.22 - uScrollProgress * 0.15, 4.45);
+  vec3 ta = vec3(uSculptureOffset.x * 0.25, 0.0, 0.0);
+  vec3 ww = normalize(ta - ro);
+  vec3 uu = normalize(cross(ww, vec3(0.0, 1.0, 0.0)));
+  vec3 vv = normalize(cross(uu, ww));
+  vec3 rd = normalize(uv.x * uu + uv.y * vv + 1.65 * ww);
+
+  vec3 col = bgColor;
+
+  vec3 sphereCenter = vec3(uSculptureOffset.x, 0.0, uSculptureOffset.y);
+  float tBound = intersectBoundingSphere(ro - sphereCenter, rd, 2.95);
+
+  if (tBound > -0.5) {
+    float t = max(tBound - 0.02, 0.0);
+    int stepsLimit = int(uMaxSteps + 0.5);
+    bool hit = false;
+
+    for (int i = 0; i < 64; i++) {
+      if (i >= stepsLimit) break;
+      vec3 pos = ro + rd * t;
+      float d = map(pos);
+      if (abs(d) < SURF_DIST) {
+        hit = true;
+        break;
+      }
+      // Paso conservador 0.72 para evitar artefactos en SDF retorcido
+      t += d * 0.72;
+      if (t > MAX_DIST) break;
+    }
+
+    if (hit) {
+      vec3 pos = ro + rd * t;
+      vec3 n = calcNormal(pos);
+      vec3 ref = reflect(rd, n);
+      float ao = calcAO(pos, n);
+
+      vec3 lKey = normalize(vec3(3.4, 4.2, 3.2) - pos);
+      vec3 lRim = normalize(vec3(-4.2, 1.4, -2.5) - pos);
+      vec3 lFill = normalize(vec3(0.4, -3.5, 2.2) - pos);
+
+      float diffKey = max(dot(n, lKey), 0.0);
+      float diffFill = max(dot(n, lFill), 0.0);
+      float specKey = pow(max(dot(ref, lKey), 0.0), 46.0);
+      float specRim = pow(max(dot(ref, lRim), 0.0), 22.0);
+      float fresnel = pow(1.0 - max(dot(n, -rd), 0.0), 3.6);
+
+      vec3 env = studioEnvMap(ref);
+
+      vec3 thinFilm = vec3(
+        0.5 + 0.5 * cos(fresnel * 4.8 + uTime * 0.35 + 0.0),
+        0.5 + 0.5 * cos(fresnel * 4.8 + uTime * 0.35 + 1.8),
+        0.5 + 0.5 * cos(fresnel * 4.8 + uTime * 0.35 + 3.6)
+      );
+      vec3 iridTint = mix(vec3(1.0), mix(uCausticColor, thinFilm, 0.36), uEnableIridescence * uIridescenceAmt);
+
+      vec3 metalDark = mix(uCoreColor * 0.25, env, 0.85) * iridTint * ao;
+      metalDark += diffKey * uSheenColor * 0.06;
+      metalDark += diffFill * uCoreColor * 0.14;
+      metalDark += specKey * uSheenColor * 0.88;
+      metalDark += specRim * uCausticColor * 0.52;
+      metalDark = mix(metalDark, uCausticColor * 0.55 + uSheenColor * 0.28, fresnel * 0.58);
+
+      // Atenuacion elegante detras de Works / Contact para contraste >12:1 en textos
+      float backdropAtten = clamp(uMorphShape * 0.17, 0.0, 0.48);
+      metalDark = mix(metalDark, bgColor, backdropAtten);
+
+      vec3 metalLight = mix(vec3(0.68, 0.67, 0.64), env, 0.64) * ao;
+      metalLight += specKey * vec3(1.0) * 0.42;
+      metalLight = mix(metalLight, uCausticColor * 0.28 + vec3(0.88), fresnel * 0.34);
+
+      vec3 surfaceCol = mix(metalDark, metalLight, uLightMode);
+      surfaceCol = mix(surfaceCol, bgColor, uLightMode * 0.56);
+
+      float edgeFade = smoothstep(0.0, 0.16, max(dot(n, -rd), 0.0));
+      col = mix(bgColor, surfaceCol, mix(0.92, 1.0, edgeFade));
+    }
+  }
+
+  col = acesFilmic(col);
+  col = pow(col, vec3(1.0 / 2.2));
+
+  float grainAmp = mix(0.012, 0.005, uLightMode);
+  float grain = (hash12(gl_FragCoord.xy + fract(uTime) * 120.0) - 0.5) * grainAmp;
+  col = clamp(col + grain, 0.0, 1.0);
+
+  fragColor = vec4(col, 1.0);
+}

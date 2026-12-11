@@ -36,7 +36,7 @@ export function DebugHud({ quality }: DebugHudProps) {
         </span>
       </div>
       <div className={styles.row}>
-        <span className={styles.key}>WebGL2 FBO</span>
+        <span className={styles.key}>WebGL2 3D</span>
         <span>{telemetry.fboFormat}</span>
       </div>
       <div className={styles.row}>

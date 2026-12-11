@@ -1,0 +1,46 @@
+.rail {
+  position: fixed;
+  right: var(--gutter);
+  bottom: clamp(1.15rem, 2.6vh, 1.8rem);
+  z-index: 360;
+  display: flex;
+  align-items: center;
+  gap: 0.55rem;
+  padding: 0.38rem 0.65rem;
+  border-radius: 999px;
+  border: 1px solid var(--dock-border);
+  background-color: var(--dock-bg);
+  pointer-events: none;
+  color: var(--ink-secondary);
+}
+
+.track {
+  position: relative;
+  width: 36px;
+  height: 2px;
+  border-radius: 999px;
+  background-color: var(--surface-hairline);
+  overflow: hidden;
+}
+
+.fill {
+  position: absolute;
+  inset: 0;
+  background-color: var(--ink-accent);
+  transform-origin: left center;
+  transform: scaleX(0);
+  will-change: transform;
+}
+
+.pct {
+  font-family: var(--font-mono);
+  font-size: 0.65rem;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0.04em;
+}
+
+@media (max-width: 960px) {
+  .rail {
+    display: none;
+  }
+}

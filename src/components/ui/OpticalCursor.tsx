@@ -112,18 +112,14 @@ export function OpticalCursor({ disabled }: OpticalCursorProps) {
 
   useEffect(() => {
     if (disabled || !finePointer) return;
-    let timerId = 0;
+    lastPosRef.current.active = false;
     const rafId = window.requestAnimationFrame(() => {
       setCursorKind(null);
-      timerId = window.setTimeout(() => {
-        syncFromLastPos();
-      }, 140);
     });
     return () => {
       window.cancelAnimationFrame(rafId);
-      if (timerId !== 0) window.clearTimeout(timerId);
     };
-  }, [activeWorkSlug, disabled, finePointer, syncFromLastPos]);
+  }, [activeWorkSlug, disabled, finePointer]);
 
   if (disabled || !finePointer) return null;
 

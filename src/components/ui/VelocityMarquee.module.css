@@ -1,0 +1,63 @@
+.marqueeWrap {
+  position: relative;
+  width: 100vw;
+  margin-left: calc(50% - 50vw);
+  overflow: hidden;
+  padding: clamp(1rem, 2.2vh, 1.45rem) 0;
+  border-top: 1px solid var(--surface-hairline);
+  border-bottom: 1px solid var(--surface-hairline);
+}
+
+.track {
+  display: flex;
+  width: max-content;
+  will-change: transform;
+}
+
+.group {
+  display: inline-flex;
+  align-items: center;
+  gap: clamp(1.4rem, 3vw, 2.6rem);
+  padding-right: clamp(1.4rem, 3vw, 2.6rem);
+}
+
+.item {
+  display: inline-flex;
+  align-items: center;
+  gap: clamp(1.4rem, 3vw, 2.6rem);
+  font-family: var(--font-display);
+  font-size: clamp(1.35rem, 2.8vw, 2.6rem);
+  font-weight: 500;
+  letter-spacing: -0.02em;
+  text-transform: uppercase;
+  white-space: nowrap;
+  color: var(--ink-primary);
+}
+
+.sep {
+  width: 7px;
+  height: 7px;
+  border-radius: 999px;
+  background-color: var(--ink-accent);
+  flex-shrink: 0;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .track {
+    flex-wrap: wrap;
+    width: 100%;
+    padding-inline: var(--gutter);
+    justify-content: center;
+    gap: 0.75rem 1.25rem;
+  }
+
+  .group[aria-hidden='true'] {
+    display: none;
+  }
+
+  .group {
+    flex-wrap: wrap;
+    padding-right: 0;
+    justify-content: center;
+  }
+}

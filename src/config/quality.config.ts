@@ -1,14 +1,14 @@
 export type QualityTier = 'high' | 'medium' | 'low';
 
-export type FboFormat = 'RGBA16F' | 'RGBA8' | 'css-fallback';
+export type FboFormat = 'RAYMARCH-3D' | 'css-fallback';
 
 export interface TierSpec {
   readonly tier: QualityTier;
   readonly maxDpr: number;
   readonly enableWebGL: boolean;
-  readonly fboSize: number;
-  readonly fbmOctaves: number;
-  readonly enableDispersion: boolean;
+  readonly maxSteps: number;
+  readonly enableAO: boolean;
+  readonly enableIridescence: boolean;
 }
 
 export interface QualitySnapshot {
@@ -42,27 +42,27 @@ interface UrlQualityFlags {
 const TIER_SPECS: Readonly<Record<QualityTier, TierSpec>> = {
   high: {
     tier: 'high',
-    maxDpr: 1.5,
+    maxDpr: 1.25,
     enableWebGL: true,
-    fboSize: 160,
-    fbmOctaves: 4,
-    enableDispersion: true,
+    maxSteps: 64,
+    enableAO: true,
+    enableIridescence: true,
   },
   medium: {
     tier: 'medium',
     maxDpr: 1.0,
     enableWebGL: true,
-    fboSize: 96,
-    fbmOctaves: 3,
-    enableDispersion: false,
+    maxSteps: 44,
+    enableAO: false,
+    enableIridescence: true,
   },
   low: {
     tier: 'low',
     maxDpr: 1.0,
     enableWebGL: false,
-    fboSize: 0,
-    fbmOctaves: 0,
-    enableDispersion: false,
+    maxSteps: 0,
+    enableAO: false,
+    enableIridescence: false,
   },
 };
 
@@ -240,7 +240,6 @@ let lastHudPublishAtMs = 0;
 
 /**
  * Monitor adaptativo de frametime sin asignaciones por frame.
- * Omite los primeros frames de arranque y degrada tier solo ante caídas sostenidas de FPS.
  */
 export function recordRenderStats(
   deltaSeconds: number,

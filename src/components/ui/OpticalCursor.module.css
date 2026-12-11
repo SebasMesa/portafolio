@@ -37,6 +37,7 @@
   border-color: transparent;
   background-color: var(--ink-primary);
   color: var(--surface-bg);
+  transform: translate(18px, 18px);
 }
 
 .label {

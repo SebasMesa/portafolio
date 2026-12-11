@@ -1,7 +1,7 @@
 :root {
-  /* Tipografía de autor autoalojada */
-  --font-display: 'Mazius Display', 'Mazius Fallback', Georgia, serif;
-  --font-body: 'Plus Jakarta Sans', 'Jakarta Fallback', system-ui, -apple-system, sans-serif;
+  /* Tipografía contemporánea autoalojada (Fontshare Variable + JetBrains Mono) */
+  --font-display: 'Clash Display', 'Clash Fallback', system-ui, sans-serif;
+  --font-body: 'Satoshi', 'Satoshi Fallback', system-ui, -apple-system, sans-serif;
   --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, monospace;
 
   /* Curvas y duraciones calibradas (Emil Kowalski / Apple Craft) */
@@ -14,95 +14,95 @@
   --dur-polar: 460ms;
   --dur-sheet: 420ms;
 
-  /* Escala tipográfica fluida con tamaño óptico */
-  --text-hero: clamp(3.85rem, 11.4vw, 10.75rem);
-  --text-display: clamp(2.25rem, 5vw, 5.15rem);
-  --text-heading: clamp(1.55rem, 2.5vw, 2.65rem);
+  /* Escala tipográfica monumental con tracking óptico inverso */
+  --text-hero: clamp(3.4rem, 11.4vw, 11.5rem);
+  --text-display: clamp(2.2rem, 5.2vw, 5.3rem);
+  --text-heading: clamp(1.5rem, 2.5vw, 2.65rem);
   --text-lead: clamp(1.0625rem, 0.7vw + 0.92rem, 1.4rem);
   --text-body: clamp(0.95rem, 0.24vw + 0.88rem, 1.0625rem);
   --text-mono: clamp(0.74rem, 0.14vw + 0.69rem, 0.8125rem);
 
   /* Espaciado arquitectónico */
   --gutter: clamp(1.25rem, 4.4vw, 4.75rem);
-  --max-measure: 1380px;
+  --max-measure: 1420px;
   --read-measure: 62ch;
 }
 
-/* Polaridad por defecto: Obsidiana mineral */
+/* Polaridad de estudio oscuro: Carbón (#07080A) */
 :root,
 [data-polarity='obsidian'] {
-  --surface-bg: #0A0D0C;
-  --surface-card: #131816;
-  --surface-elevated: #1A211E;
-  --surface-hairline: #26302C;
-  --ink-primary: #F3EFE8;
-  --ink-secondary: #A7B2AC;
-  --ink-accent: #63D9B4;
-  --focus-ring: #7BE8C6;
-  --dock-bg: rgba(19, 24, 22, 0.72);
-  --dock-border: rgba(243, 239, 232, 0.14);
-  --dock-active-bg: #F3EFE8;
-  --dock-active-ink: #0A0D0C;
-  --selection-bg: #63D9B4;
-  --selection-ink: #0A0D0C;
+  --surface-bg: #07080A;
+  --surface-card: #101216;
+  --surface-elevated: #171A20;
+  --surface-hairline: rgba(244, 244, 240, 0.13);
+  --ink-primary: #F4F4F0;
+  --ink-secondary: #989DA8;
+  --ink-accent: #4FFFB0;
+  --focus-ring: #4FFFB0;
+  --dock-bg: rgba(16, 18, 22, 0.76);
+  --dock-border: rgba(244, 244, 240, 0.14);
+  --dock-active-bg: #F4F4F0;
+  --dock-active-ink: #07080A;
+  --selection-bg: #4FFFB0;
+  --selection-ink: #07080A;
 }
 
 @supports (color: oklch(0.5 0.1 180)) {
   :root,
   [data-polarity='obsidian'] {
-    --surface-bg: oklch(0.135 0.008 165);
+    --surface-bg: oklch(0.115 0.006 250);
   }
 }
 
-/* Polaridad editorial diurna: Piedra cálida / Marfil */
+/* Polaridad de galería luminosa: Alabastro cálido (#ECEAE4) */
 [data-polarity='stone'] {
-  --surface-bg: #F3EFE8;
-  --surface-card: #FAF8F4;
+  --surface-bg: #ECEAE4;
+  --surface-card: #F6F5F0;
   --surface-elevated: #FFFFFF;
-  --surface-hairline: #D4CEC2;
-  --ink-primary: #0E1412;
-  --ink-secondary: #46534E;
-  --ink-accent: #0E5B47;
-  --focus-ring: #0A4A3C;
-  --dock-bg: rgba(250, 248, 244, 0.78);
-  --dock-border: rgba(14, 20, 18, 0.13);
-  --dock-active-bg: #0E1412;
-  --dock-active-ink: #F3EFE8;
-  --selection-bg: #0E5B47;
-  --selection-ink: #FAF8F4;
+  --surface-hairline: rgba(10, 11, 14, 0.14);
+  --ink-primary: #0A0B0E;
+  --ink-secondary: #484C56;
+  --ink-accent: #065F46;
+  --focus-ring: #065F46;
+  --dock-bg: rgba(246, 245, 240, 0.82);
+  --dock-border: rgba(10, 11, 14, 0.14);
+  --dock-active-bg: #0A0B0E;
+  --dock-active-ink: #F4F4F0;
+  --selection-bg: #065F46;
+  --selection-ink: #F6F5F0;
 }
 
 @supports (color: oklch(0.5 0.1 180)) {
   [data-polarity='stone'] {
-    --surface-bg: oklch(0.955 0.009 85);
+    --surface-bg: oklch(0.935 0.008 85);
   }
 }
 
 @media (prefers-reduced-transparency: reduce) {
   :root,
   [data-polarity='obsidian'] {
-    --dock-bg: #151B18;
-    --dock-border: #384640;
+    --dock-bg: #12141A;
+    --dock-border: #3B404C;
   }
 
   [data-polarity='stone'] {
-    --dock-bg: #FAF8F4;
-    --dock-border: #B8B0A0;
+    --dock-bg: #F6F5F0;
+    --dock-border: #A8A59C;
   }
 }
 
 @media (prefers-contrast: more) {
   [data-polarity='obsidian'] {
-    --surface-bg: #070908;
+    --surface-bg: #050608;
     --ink-primary: #FFFFFF;
-    --ink-secondary: #D4DDD8;
-    --surface-hairline: #495952;
+    --ink-secondary: #D4D7DF;
+    --surface-hairline: rgba(255, 255, 255, 0.34);
   }
 
   [data-polarity='stone'] {
-    --surface-bg: #FBF9F5;
+    --surface-bg: #F6F5F0;
     --ink-primary: #000000;
-    --ink-secondary: #222B27;
-    --surface-hairline: #7B7468;
+    --ink-secondary: #1E2128;
+    --surface-hairline: rgba(0, 0, 0, 0.36);
   }
 }

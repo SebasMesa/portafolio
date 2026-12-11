@@ -24,90 +24,108 @@ export interface OpticalMoodSpec {
   readonly caustic: readonly [number, number, number];
   readonly sheen: readonly [number, number, number];
   readonly lightMode: 0 | 1;
-  readonly causticStrength: number;
+  readonly iridescenceAmt: number;
+  readonly morphShape: number;
+  readonly offsetX: number;
+  readonly offsetZ: number;
 }
 
 /**
- * Paleta editorial dual calibrada en OKLCH con respaldos hex sRGB verificados WCAG 2.2 AA:
- * - obsidian: penumbra mineral profunda (#0A0D0C, nunca #000 plano) con tinta marfil (#F3EFE8, ~16.8:1)
- * - stone: piedra/marfil cálido editorial (#F3EFE8) con tinta obsidiana (#0E1412, ~16.1:1)
+ * Paleta de estudio brutalista-arquitectónica calibrada en OKLCH:
+ * - obsidian: Carbón de estudio (#07080A) con tinta alabastro (#F4F4F0, >17:1) y acento volt-mint (#4FFFB0)
+ * - stone: Alabastro de galería (#ECEAE4) con tinta carbón (#0A0B0E, >15:1) y acento esmeralda (#065F46)
  */
 export const THEME_TOKENS: Readonly<Record<Polarity, PolaritySurfaceSpec>> = {
   obsidian: {
-    bg: '#0A0D0C',
-    bgOklch: 'oklch(0.135 0.008 165)',
-    surface: '#131816',
-    surfaceElevated: '#1A211E',
-    hairline: '#26302C',
-    ink: '#F3EFE8',
-    inkMuted: '#A7B2AC',
-    accent: '#63D9B4',
-    focus: '#7BE8C6',
-    dockBg: 'rgba(19, 24, 22, 0.72)',
-    dockBorder: 'rgba(243, 239, 232, 0.14)',
-    dockActiveBg: '#F3EFE8',
-    dockActiveInk: '#0A0D0C',
+    bg: '#07080A',
+    bgOklch: 'oklch(0.115 0.006 250)',
+    surface: '#101216',
+    surfaceElevated: '#171A20',
+    hairline: 'rgba(244, 244, 240, 0.13)',
+    ink: '#F4F4F0',
+    inkMuted: '#989DA8',
+    accent: '#4FFFB0',
+    focus: '#4FFFB0',
+    dockBg: 'rgba(16, 18, 22, 0.76)',
+    dockBorder: 'rgba(244, 244, 240, 0.14)',
+    dockActiveBg: '#F4F4F0',
+    dockActiveInk: '#07080A',
   },
   stone: {
-    bg: '#F3EFE8',
-    bgOklch: 'oklch(0.955 0.009 85)',
-    surface: '#FAF8F4',
+    bg: '#ECEAE4',
+    bgOklch: 'oklch(0.935 0.008 85)',
+    surface: '#F6F5F0',
     surfaceElevated: '#FFFFFF',
-    hairline: '#D4CEC2',
-    ink: '#0E1412',
-    inkMuted: '#46534E',
-    accent: '#0E5B47',
-    focus: '#0A4A3C',
-    dockBg: 'rgba(250, 248, 244, 0.78)',
-    dockBorder: 'rgba(14, 20, 18, 0.13)',
-    dockActiveBg: '#0E1412',
-    dockActiveInk: '#F3EFE8',
+    hairline: 'rgba(10, 11, 14, 0.14)',
+    ink: '#0A0B0E',
+    inkMuted: '#484C56',
+    accent: '#065F46',
+    focus: '#065F46',
+    dockBg: 'rgba(246, 245, 240, 0.82)',
+    dockBorder: 'rgba(10, 11, 14, 0.14)',
+    dockActiveBg: '#0A0B0E',
+    dockActiveInk: '#F4F4F0',
   },
 };
 
 /**
- * Perfiles ópticos del shader WebGL2:
- * Tonalidades minerales y seda-vidrio desaturadas (cero plasma neón).
+ * Estados 3D de iluminación de estudio (3 softboxes + Fresnel + iridiscencia controlada)
+ * y morphing continuo del SDF raymarched entre capítulos.
  */
 export const OPTICAL_MOODS: Readonly<Record<OpticalMoodId, OpticalMoodSpec>> = {
   mineral: {
     id: 'mineral',
-    core: [0.04, 0.14, 0.11],
-    caustic: [0.84, 0.9, 0.86],
-    sheen: [0.42, 0.68, 0.6],
+    core: [0.055, 0.062, 0.078],
+    caustic: [0.31, 0.96, 0.69],
+    sheen: [0.85, 0.91, 0.98],
     lightMode: 0,
-    causticStrength: 0.44,
+    iridescenceAmt: 0.34,
+    morphShape: 0.0,
+    offsetX: 0.0,
+    offsetZ: 0.0,
   },
   campus: {
     id: 'campus',
-    core: [0.05, 0.11, 0.18],
-    caustic: [0.82, 0.9, 0.96],
-    sheen: [0.45, 0.66, 0.84],
+    core: [0.04, 0.07, 0.12],
+    caustic: [0.42, 0.78, 1.0],
+    sheen: [0.84, 0.92, 0.98],
     lightMode: 0,
-    causticStrength: 0.48,
+    iridescenceAmt: 0.26,
+    morphShape: 1.0,
+    offsetX: -1.35,
+    offsetZ: 1.85,
   },
   bonco: {
     id: 'bonco',
-    core: [0.18, 0.07, 0.05],
-    caustic: [0.95, 0.86, 0.78],
-    sheen: [0.8, 0.5, 0.4],
+    core: [0.11, 0.05, 0.04],
+    caustic: [0.96, 0.62, 0.44],
+    sheen: [0.95, 0.85, 0.80],
     lightMode: 0,
-    causticStrength: 0.46,
+    iridescenceAmt: 0.26,
+    morphShape: 1.35,
+    offsetX: -1.35,
+    offsetZ: 1.8,
   },
   stone: {
     id: 'stone',
-    core: [0.95, 0.93, 0.9],
-    caustic: [0.99, 0.98, 0.95],
-    sheen: [0.88, 0.84, 0.78],
+    core: [0.78, 0.77, 0.74],
+    caustic: [0.22, 0.56, 0.46],
+    sheen: [0.98, 0.98, 0.96],
     lightMode: 1,
-    causticStrength: 0.22,
+    iridescenceAmt: 0.16,
+    morphShape: 2.0,
+    offsetX: 1.15,
+    offsetZ: 1.1,
   },
   dusk: {
     id: 'dusk',
-    core: [0.1, 0.09, 0.07],
-    caustic: [0.94, 0.87, 0.75],
-    sheen: [0.76, 0.6, 0.44],
+    core: [0.07, 0.06, 0.05],
+    caustic: [0.95, 0.78, 0.52],
+    sheen: [0.94, 0.89, 0.80],
     lightMode: 0,
-    causticStrength: 0.46,
+    iridescenceAmt: 0.32,
+    morphShape: 3.0,
+    offsetX: 1.48,
+    offsetZ: 0.9,
   },
 };

@@ -3,6 +3,7 @@ import { useGSAP } from '@gsap/react';
 import { gsap } from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { KineticHeadline } from '../components/ui/KineticHeadline.tsx';
+import { MagneticButton } from '../components/ui/MagneticButton.tsx';
 import { AUTHOR_PROFILE } from '../content/about.ts';
 import { useI18n } from '../i18n/useI18n.ts';
 import { scrollToSection } from '../motion/scrollRuntime.ts';
@@ -45,7 +46,7 @@ export function ContactSection({ sectionId, reducedMotion }: SectionComponentPro
         setCopyStatus('idle');
         setBlurring(false);
       }, 110);
-    }, 2300);
+    }, 2400);
 
     return () => {
       window.clearTimeout(resetTimer);
@@ -81,24 +82,48 @@ export function ContactSection({ sectionId, reducedMotion }: SectionComponentPro
       aria-labelledby="contact-heading"
       className={styles.contact}
     >
+      <div aria-hidden="true" className={styles.archDivider}>
+        <svg viewBox="0 0 1200 44" preserveAspectRatio="none" className={styles.archSvg}>
+          <path d="M0,2 Q600,44 1200,2" className={styles.archPath} />
+        </svg>
+      </div>
+
       <div className={styles.inner}>
-        <div id="contact-heading">
-          <KineticHeadline
-            as="h2"
-            visible={headingVisible}
-            className={styles.heading}
-            lines={[
-              {
-                key: 'contact-title',
-                content: (
-                  <>
-                    {dict.contact.titleRegular}{' '}
-                    <em className={styles.headingItalic}>{dict.contact.titleItalic}</em>
-                  </>
-                ),
-              },
-            ]}
-          />
+        <div className={styles.topCluster}>
+          <div id="contact-heading">
+            <KineticHeadline
+              as="h2"
+              visible={headingVisible}
+              className={styles.heading}
+              lines={[
+                {
+                  key: 'contact-title',
+                  content: (
+                    <>
+                      {dict.contact.titleRegular}{' '}
+                      <span className={styles.headingLight}>{dict.contact.titleLight}</span>
+                    </>
+                  ),
+                },
+              ]}
+            />
+          </div>
+
+          <MagneticButton
+            className={styles.copyOrb}
+            strength={0.38}
+            ariaLabel={dict.contact.orbCopy}
+            onClick={() => {
+              void handleCopyEmail();
+            }}
+          >
+            <span
+              className={styles.orbLabel}
+              data-blur={blurring ? 'true' : 'false'}
+            >
+              {copyStatus === 'copied' ? dict.contact.orbCopied : dict.contact.orbCopy}
+            </span>
+          </MagneticButton>
         </div>
 
         <div className={styles.emailWrap}>
@@ -147,15 +172,15 @@ export function ContactSection({ sectionId, reducedMotion }: SectionComponentPro
           </a>
         </div>
 
-        <button
-          type="button"
+        <MagneticButton
           className={styles.topButton}
+          strength={0.26}
           onClick={() => {
             scrollToSection('hero', reducedMotion);
           }}
         >
           {dict.contact.backToTop} ↑
-        </button>
+        </MagneticButton>
       </footer>
     </section>
   );

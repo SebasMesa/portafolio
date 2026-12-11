@@ -23,52 +23,85 @@ export const EN_DICTIONARY: Dictionary = {
     copy: 'Copy', // COPY-GEN
   },
   hero: {
-    firstName: 'Sebastian',
-    lastName: 'Mesa',
-    statement: 'Full Stack engineering, web systems, and interfaces built with structural rigor.', // COPY-GEN
-    exploreCta: 'Explore selected works', // COPY-GEN
+    firstName: 'SEBASTIAN',
+    lastName: 'MESA',
+    statement: 'Full Stack · Web Systems · Interactive Interfaces', // COPY-GEN
+    exploreCta: 'Explore works', // COPY-GEN
     locationLabel: 'Medellín, Colombia',
+    coordinates: '6.2442° N · 75.5812° W',
     timeZoneLabel: 'Local time', // COPY-GEN
     availabilityLabel: 'Freelance / Full-time',
   },
   works: {
     titleRegular: 'Selected', // COPY-GEN
-    titleItalic: 'works', // COPY-GEN
-    openCaseStudy: 'Open case study', // COPY-GEN
+    titleLight: 'works', // COPY-GEN
+    openCaseStudy: 'Open full case study', // COPY-GEN
     visitLive: 'Visit live site', // COPY-GEN
     featuredTag: 'Flagship engineering', // COPY-GEN
-    campusArtifact: {
+    projectSwitcherLabel: 'Exhibited project selector', // COPY-GEN
+    campusWorkbench: {
       themeLight: 'Cámara clara',
       themeDark: 'Tinta fría',
-      statusLabel: 'Live OKLCH system', // COPY-GEN
-      packagesHeading: 'Monorepo packages', // COPY-GEN
-      verificationLabel: 'In-browser verification · Grades 10 & 11', // COPY-GEN
-      verificationCheck: 'HTML / CSS / JS · Lesson assertions passing', // COPY-GEN
+      statusLabel: 'Live OKLCH', // COPY-GEN
+      modeTopology: 'Topology', // COPY-GEN
+      modeLiveEditor: 'Live Editor', // COPY-GEN
+      packagesHeading: 'pnpm Monorepo', // COPY-GEN
+      topologyHint: 'Select any package node to inspect its boundaries.', // COPY-GEN
+      livePreviewLabel: 'Interactive lesson · Grades 10 & 11', // COPY-GEN
+      livePassBadge: 'Assertions passing', // COPY-GEN
+      toggleLayoutLabel: 'Toggle Grid / Column', // COPY-GEN
+      lessons: [
+        {
+          id: 'semantic',
+          label: '01 <main>',
+          prompt: 'Accessible semantic landmark structure with header, title, and main region.', // COPY-GEN
+          assertion: 'assertHtml("<main>") · PASS',
+        },
+        {
+          id: 'grid',
+          label: '02 CSS Grid',
+          prompt: 'Responsive browser grid verified against computed layout styles.', // COPY-GEN
+          assertion: 'assertCss("display: grid") · PASS',
+        },
+        {
+          id: 'oklch',
+          label: '03 OKLCH',
+          prompt: 'Perceptual contrast calibrated across Cámara clara and Tinta fría.', // COPY-GEN
+          assertion: 'assertContrast(>= 4.5:1) · PASS',
+        },
+      ],
     },
   },
   craft: {
     titleRegular: 'Technical', // COPY-GEN
-    titleItalic: 'craft', // COPY-GEN
-    intro: 'Full Stack engineering from relational schema design down to the final rendered frame.', // COPY-GEN
+    titleLight: 'craft', // COPY-GEN
+    manifesto:
+      'Full Stack engineering from relational schema design down to the final rendered frame.', // COPY-GEN
+    expandLabel: 'Inspect', // COPY-GEN
+    collapseLabel: 'Collapse', // COPY-GEN
   },
   about: {
     titleRegular: 'About', // COPY-GEN
-    titleItalic: 'me', // COPY-GEN
-    extensionNote: 'Editorial space structured for future notes, story, and visual archive entries.', // COPY-GEN
+    titleLight: 'me', // COPY-GEN
+    coordinatesLabel: 'Coordinates', // COPY-GEN
+    extensionNote:
+      'Modular architecture primed for future chapters covering my story, notes, and experiments.', // COPY-GEN
   },
   contact: {
     titleRegular: 'Direct', // COPY-GEN
-    titleItalic: 'conversation', // COPY-GEN
-    copyPrompt: 'Click to copy', // COPY-GEN
-    copiedFeedback: 'Copied to clipboard', // COPY-GEN
-    copyErrorFeedback: 'Select address to copy', // COPY-GEN
+    titleLight: 'conversation', // COPY-GEN
+    orbCopy: 'Copy email', // COPY-GEN
+    orbCopied: 'Copied!', // COPY-GEN
+    copyPrompt: 'Press the orb or email address to copy', // COPY-GEN
+    copiedFeedback: 'sebasmesadev@gmail.com copied to clipboard', // COPY-GEN
+    copyErrorFeedback: 'Select address to copy manually', // COPY-GEN
     githubLabel: 'GitHub',
     instagramLabel: 'Instagram',
     backToTop: 'Back to top', // COPY-GEN
   },
   caseStudy: {
     closeLabel: 'Close', // COPY-GEN
-    dragHint: 'Drag down or press ESC', // COPY-GEN
+    escHint: 'Press ESC to return', // COPY-GEN
     yearLabel: 'Year', // COPY-GEN
     roleLabel: 'Role', // COPY-GEN
     summaryLabel: 'Overview', // COPY-GEN
@@ -80,6 +113,7 @@ export const EN_DICTIONARY: Dictionary = {
     linksLabel: 'Links', // COPY-GEN
     liveLinkLabel: 'Visit live site', // COPY-GEN
     repositoryLinkLabel: 'View repository', // COPY-GEN
+    nextWorkLabel: 'Next work', // COPY-GEN
     notFoundTitle: 'Uncatalogued work', // COPY-GEN
     notFoundBody: 'No published project matches this identifier.', // COPY-GEN
   },

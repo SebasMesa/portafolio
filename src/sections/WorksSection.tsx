@@ -1,9 +1,13 @@
 import { useRef, useState } from 'react';
+import { AnimatePresence, motion } from 'motion/react';
 import { useGSAP } from '@gsap/react';
 import { gsap } from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { KineticHeadline } from '../components/ui/KineticHeadline.tsx';
-import { CampusInteractiveArtifact } from '../components/works/CampusInteractiveArtifact.tsx';
+import { MagneticButton } from '../components/ui/MagneticButton.tsx';
+import { SpecularTiltStage } from '../components/works/SpecularTiltStage.tsx';
+import { CampusWorkbench } from '../components/works/CampusWorkbench.tsx';
+import { BoncoInteractiveStage } from '../components/works/BoncoInteractiveStage.tsx';
 import { PROJECTS } from '../content/projects.ts';
 import { useI18n } from '../i18n/useI18n.ts';
 import { setHoverMoodOverride } from '../motion/atmosphereStore.ts';
@@ -12,27 +16,22 @@ import styles from './WorksSection.module.css';
 
 gsap.registerPlugin(ScrollTrigger);
 
-interface WorksSectionProps extends SectionComponentProps {
-  readonly onOpenWork: (slug: string) => void;
-}
-
 export function WorksSection({
   sectionId,
   reducedMotion,
   onOpenWork,
-}: WorksSectionProps) {
+}: SectionComponentProps) {
   const { locale, dict } = useI18n();
   const rootRef = useRef<HTMLElement | null>(null);
   const [headingVisible, setHeadingVisible] = useState<boolean>(reducedMotion);
+  const [activeIndex, setActiveIndex] = useState<number>(0);
+
+  const activeProject = PROJECTS[activeIndex] ?? PROJECTS[0];
 
   useGSAP(
     () => {
       const root = rootRef.current;
-      if (root === null) return;
-
-      if (reducedMotion) {
-        return;
-      }
+      if (root === null || reducedMotion) return;
 
       ScrollTrigger.create({
         trigger: root,
@@ -42,48 +41,21 @@ export function WorksSection({
           setHeadingVisible(true);
         },
       });
-
-      const plates = gsap.utils.toArray<HTMLElement>('[data-work-reveal]');
-      for (const plate of plates) {
-        gsap.fromTo(
-          plate,
-          { clipPath: 'inset(0 0 100% 0)' },
-          {
-            clipPath: 'inset(0 0 0% 0)',
-            duration: 0.65,
-            ease: 'power3.inOut',
-            scrollTrigger: {
-              trigger: plate,
-              start: 'top 92%',
-              once: true,
-            },
-          },
-        );
-      }
-
-      const parallaxTargets = gsap.utils.toArray<HTMLElement>('[data-work-parallax]');
-      for (const target of parallaxTargets) {
-        gsap.fromTo(
-          target,
-          { yPercent: -3.5 },
-          {
-            yPercent: 3.5,
-            ease: 'none',
-            scrollTrigger: {
-              trigger: target,
-              start: 'top bottom',
-              end: 'bottom top',
-              scrub: true,
-            },
-          },
-        );
-      }
     },
     { scope: rootRef, dependencies: [reducedMotion] },
   );
 
-  const featuredProject = PROJECTS.find((p) => p.featured);
-  const modularProjects = PROJECTS.filter((p) => !p.featured);
+  if (activeProject === undefined) return null;
+
+  const selectProject = (index: number) => {
+    const next = PROJECTS[index];
+    if (next === undefined) return;
+    setActiveIndex(index);
+    setHoverMoodOverride(next.opticalMood);
+  };
+
+  const heroMedia = activeProject.gallery[0];
+  const formattedIndex = String(activeIndex + 1).padStart(2, '0');
 
   return (
     <section
@@ -91,170 +63,148 @@ export function WorksSection({
       id={sectionId}
       aria-labelledby="works-heading"
       className={styles.works}
+      onPointerEnter={() => {
+        setHoverMoodOverride(activeProject.opticalMood);
+      }}
+      onPointerLeave={() => {
+        setHoverMoodOverride(null);
+      }}
     >
       <div className={styles.inner}>
-        <div id="works-heading">
-          <KineticHeadline
-            as="h2"
-            visible={headingVisible}
-            className={styles.heading}
-            lines={[
-              {
-                key: 'works-title',
-                content: (
-                  <>
-                    {dict.works.titleRegular}{' '}
-                    <em className={styles.headingItalic}>{dict.works.titleItalic}</em>
-                  </>
-                ),
-              },
-            ]}
-          />
+        <div className={styles.topHeader}>
+          <div id="works-heading">
+            <KineticHeadline
+              as="h2"
+              visible={headingVisible}
+              className={styles.heading}
+              lines={[
+                {
+                  key: 'works-title',
+                  content: (
+                    <>
+                      {dict.works.titleRegular}{' '}
+                      <span className={styles.headingLight}>{dict.works.titleLight}</span>
+                    </>
+                  ),
+                },
+              ]}
+            />
+          </div>
+
+          <div
+            role="tablist"
+            aria-label={dict.works.projectSwitcherLabel}
+            className={styles.switcher}
+          >
+            {PROJECTS.map((project, idx) => {
+              const isSelected = idx === activeIndex;
+              return (
+                <button
+                  key={project.slug}
+                  type="button"
+                  role="tab"
+                  aria-selected={isSelected}
+                  className={styles.switchTab}
+                  data-active={isSelected ? 'true' : 'false'}
+                  onClick={() => {
+                    selectProject(idx);
+                  }}
+                >
+                  <span className={styles.switchIndex}>
+                    {String(idx + 1).padStart(2, '0')}
+                  </span>
+                  <span>{project.title}</span>
+                </button>
+              );
+            })}
+          </div>
         </div>
 
-        {featuredProject !== undefined ? (
-          <article
-            className={styles.featuredStage}
-            onPointerEnter={() => {
-              setHoverMoodOverride(featuredProject.opticalMood);
-            }}
-            onPointerLeave={() => {
-              setHoverMoodOverride(null);
-            }}
-            onFocusCapture={() => {
-              setHoverMoodOverride(featuredProject.opticalMood);
-            }}
-            onBlurCapture={() => {
-              setHoverMoodOverride(null);
-            }}
+        <AnimatePresence mode="wait" initial={false}>
+          <motion.article
+            key={activeProject.slug}
+            role="tabpanel"
+            initial={
+              reducedMotion
+                ? { opacity: 0 }
+                : { opacity: 0, y: 12 }
+            }
+            animate={
+              reducedMotion
+                ? { opacity: 1 }
+                : { opacity: 1, y: 0 }
+            }
+            exit={reducedMotion ? { opacity: 0 } : { opacity: 0, y: -10 }}
+            transition={{ duration: 0.24, ease: [0.23, 1, 0.32, 1] }}
+            className={styles.cinemaStage}
           >
-            <div>
-              {featuredProject.visualKind === 'interactive-campus' &&
-              featuredProject.architecture !== undefined ? (
-                <CampusInteractiveArtifact modules={featuredProject.architecture.modules} />
+            <SpecularTiltStage reducedMotion={reducedMotion}>
+              {activeProject.visualKind === 'interactive-campus' &&
+              activeProject.architecture !== undefined ? (
+                <CampusWorkbench modules={activeProject.architecture.modules} />
+              ) : heroMedia !== undefined ? (
+                <BoncoInteractiveStage
+                  media={heroMedia}
+                  locale={locale}
+                  title={activeProject.title}
+                  openLabel={dict.works.openCaseStudy}
+                  onOpen={() => {
+                    onOpenWork(activeProject.slug);
+                  }}
+                />
               ) : null}
-            </div>
+            </SpecularTiltStage>
 
-            <div className={styles.thesis}>
-              <div className={styles.projectTitleRow}>
-                <h3 className={styles.projectTitle}>{featuredProject.title}</h3>
+            <div className={styles.thesisCol}>
+              <span aria-hidden="true" className={styles.indexWatermark}>
+                {formattedIndex}
+              </span>
+
+              <div className={styles.titleGroup}>
+                <h3 className={styles.projectTitle}>{activeProject.title}</h3>
                 <span className={styles.projectMeta}>
-                  {dict.works.featuredTag} · {featuredProject.category[locale]}
+                  {activeProject.featured
+                    ? `${dict.works.featuredTag} · ${activeProject.category[locale]}`
+                    : activeProject.category[locale]}
                 </span>
               </div>
 
-              <p className={styles.projectSummary}>{featuredProject.summary[locale]}</p>
+              <p className={styles.summary}>{activeProject.summary[locale]}</p>
 
               <ul className={styles.stackList}>
-                {featuredProject.stack.map((tech) => (
+                {activeProject.stack.map((tech) => (
                   <li key={tech}>{tech}</li>
                 ))}
               </ul>
 
-              <div className={styles.actions}>
-                <button
-                  type="button"
-                  className={styles.primaryAction}
-                  data-cursor="open"
+              <div className={styles.actionsRow}>
+                <MagneticButton
+                  className={styles.portalBtn}
+                  strength={0.28}
+                  cursorKind="open"
                   onClick={() => {
-                    onOpenWork(featuredProject.slug);
+                    onOpenWork(activeProject.slug);
                   }}
                 >
                   <span>{dict.works.openCaseStudy}</span>
                   <span aria-hidden="true">→</span>
-                </button>
+                </MagneticButton>
+
+                {activeProject.links?.live !== undefined ? (
+                  <a
+                    href={activeProject.links.live}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className={styles.liveLink}
+                    data-cursor="visit"
+                  >
+                    {dict.works.visitLive} ↗
+                  </a>
+                ) : null}
               </div>
             </div>
-          </article>
-        ) : null}
-
-        {modularProjects.map((project) => {
-          const heroMedia = project.gallery[0];
-          return (
-            <article
-              key={project.slug}
-              className={styles.modularStage}
-              onPointerEnter={() => {
-                setHoverMoodOverride(project.opticalMood);
-              }}
-              onPointerLeave={() => {
-                setHoverMoodOverride(null);
-              }}
-              onFocusCapture={() => {
-                setHoverMoodOverride(project.opticalMood);
-              }}
-              onBlurCapture={() => {
-                setHoverMoodOverride(null);
-              }}
-            >
-              <div className={styles.thesis}>
-                <div className={styles.projectTitleRow}>
-                  <h3 className={styles.projectTitle}>{project.title}</h3>
-                  <span className={styles.projectMeta}>{project.category[locale]}</span>
-                </div>
-
-                <p className={styles.projectSummary}>{project.summary[locale]}</p>
-
-                <ul className={styles.stackList}>
-                  {project.stack.map((tech) => (
-                    <li key={tech}>{tech}</li>
-                  ))}
-                </ul>
-
-                <div className={styles.actions}>
-                  <button
-                    type="button"
-                    className={styles.primaryAction}
-                    data-cursor="open"
-                    onClick={() => {
-                      onOpenWork(project.slug);
-                    }}
-                  >
-                    <span>{dict.works.openCaseStudy}</span>
-                    <span aria-hidden="true">→</span>
-                  </button>
-
-                  {project.links?.live !== undefined ? (
-                    <a
-                      href={project.links.live}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className={styles.secondaryLink}
-                      data-cursor="visit"
-                    >
-                      {dict.works.visitLive} ↗
-                    </a>
-                  ) : null}
-                </div>
-              </div>
-
-              {heroMedia !== undefined ? (
-                <button
-                  type="button"
-                  className={styles.mediaFrame}
-                  data-work-reveal
-                  data-cursor="open"
-                  aria-label={`${dict.works.openCaseStudy}: ${project.title}`}
-                  onClick={() => {
-                    onOpenWork(project.slug);
-                  }}
-                >
-                  <div className={styles.mediaParallax} data-work-parallax>
-                    <img
-                      src={heroMedia.src}
-                      alt={heroMedia.alt[locale]}
-                      width={heroMedia.width}
-                      height={heroMedia.height}
-                      loading="lazy"
-                      decoding="async"
-                      className={styles.mediaImage}
-                    />
-                  </div>
-                </button>
-              ) : null}
-            </article>
-          );
-        })}
+          </motion.article>
+        </AnimatePresence>
       </div>
     </section>
   );

@@ -1,6 +1,6 @@
-# portfolio-art — Sebastian Mesa (`v3.0`)
+# portfolio-art — Sebastian Mesa (`v4.0`)
 
-Portafolio editorial cinematográfico construido con **React 19**, **TypeScript estricto**, **motor WebGL2 (`GLSL 300 ES`) propio** de refracción óptica, **Motion**, **GSAP (`ScrollTrigger`)**, **Lenis** y **CSS Modules** sobre tokens OKLCH.
+Portafolio interactivo construido con **React 19**, **TypeScript estricto**, **escultura 3D Raymarched SDF en WebGL2 (`GLSL 300 ES`)**, **Motion**, **GSAP (`ScrollTrigger`)**, **Lenis** y **CSS Modules** sobre tokens OKLCH con tipografía variable autoalojada (**Clash Display** + **Satoshi** + **JetBrains Mono**).
 
 ---
 
@@ -16,10 +16,10 @@ Portafolio editorial cinematográfico construido con **React 19**, **TypeScript 
 | `npm run preview` | Sirve el build de producción en `http://127.0.0.1:4173`. |
 
 ### Parámetros de diagnóstico por URL
-- `?debug=1`: muestra `DebugHud` con FPS, frame time, `tier`, `DPR`, formato del FBO (`RGBA16F` / `RGBA8` / `css-fallback`), polaridad y mood activo.
+- `?debug=1`: muestra `DebugHud` con FPS, frame time, `tier`, `DPR`, estado WebGL2 (`RAYMARCH-3D` / `css-fallback`), polaridad y mood activo.
 - `?tier=low|medium|high`: fuerza el perfil gráfico por encima de la autodetección.
 - `?lang=es|en`: fuerza el idioma inicial (`es` por defecto).
-- `?no-intro=1`: omite la cortina inicial de apertura.
+- `?no-intro=1`: omite el preloader curvo SVG inicial.
 
 ---
 
@@ -27,15 +27,15 @@ Portafolio editorial cinematográfico construido con **React 19**, **TypeScript 
 
 ```text
 public/
-  fonts/          WOFF2 autoalojadas (Mazius Display, Plus Jakarta Sans, JetBrains Mono)
+  fonts/          WOFF2 autoalojadas (ClashDisplay-Variable, Satoshi-Variable, JetBrainsMono-Latin)
   media/works/    Activos visuales optimizados de proyectos (.webp)
 src/
-  webgl/          Motor WebGL2 propio de 2 pases (FBO ping-pong + shader óptico seda-vidrio)
-  motion/         Reloj único gsap.ticker (Lenis + ScrollTrigger + WebGL2), física Apple y store atmosférico
+  webgl/          Motor WebGL2 Raymarched SDF 3D de 4 estados (sculpture.frag.glsl + OpticalFieldEngine.ts)
+  motion/         Reloj único gsap.ticker (Lenis + ScrollTrigger + WebGL2 + Marquee), física Apple y store atmosférico
   sections/       Registro tipado de capítulos (sectionsMeta.ts + registry.tsx) y los 5 capítulos
   components/
-    ui/           OpeningCurtain, KineticHeadline, OpticalCursor, SiteHeader, ChapterDock, DebugHud
-    works/        CampusInteractiveArtifact y CaseStudySheet (#obra/<slug> arrastrable)
+    ui/           CurvedPreloader, MagneticButton, ScrollScrubText, VelocityMarquee, ArchitecturalFrameHud, OpticalCursor, SiteHeader, ChapterDock, DebugHud
+    works/        SpecularTiltStage, CampusWorkbench, BoncoInteractiveStage y CaseStudyPortal (#obra/<slug>)
   content/        Esquemas Zod y datos verificados (projects.ts, craft.ts, about.ts)
   i18n/           Soporte bilingüe ES / EN con carga diferida del diccionario inglés
   config/         Paletas OKLCH (theme.config.ts) y calidad adaptativa (quality.config.ts)
@@ -50,7 +50,7 @@ src/
 1. Crea tu componente en `src/sections/MiSeccion.tsx` recibiendo `SectionComponentProps`.
 2. Agrega su metadata (`id`, `index`, `polarity: 'obsidian' | 'stone'`, `mood`, `enabled`, `navLabel`) en `src/sections/sectionsMeta.ts`.
 3. Registra el componente en `SECTION_COMPONENTS` dentro de `src/sections/registry.tsx`.
-El `ChapterDock`, el scroll suave y las transiciones de atmósfera oscura/clara se actualizan automáticamente.
+El `ChapterDock`, el scroll suave y las transiciones de la escultura 3D se actualizan automáticamente.
 
 ### Añadir un nuevo bloque dentro de *Sobre mí*
 Agrega un objeto validado por Zod en `RAW_ABOUT_BLOCKS` dentro de `src/content/about.ts`.

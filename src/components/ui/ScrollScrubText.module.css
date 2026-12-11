@@ -1,0 +1,20 @@
+.scrubText {
+  display: block;
+}
+
+.word {
+  display: inline-block;
+  margin-right: 0.27em;
+  opacity: 0.16;
+  will-change: opacity;
+}
+
+.word:last-child {
+  margin-right: 0;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .word {
+    opacity: 1;
+  }
+}

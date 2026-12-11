@@ -13,7 +13,7 @@ const RAW_SECTIONS_META: readonly SectionMeta[] = [
     id: 'works',
     index: '02',
     polarity: 'obsidian',
-    mood: 'mineral',
+    mood: 'campus',
     enabled: true,
     navLabel: { es: 'Obra', en: 'Works' }, // COPY-GEN
   },

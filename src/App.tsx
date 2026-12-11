@@ -14,12 +14,13 @@ import {
 } from './motion/atmosphereStore.ts';
 import { refreshScrollTriggers, startScrollRuntime } from './motion/scrollRuntime.ts';
 import { OpticalCanvas } from './webgl/OpticalCanvas.tsx';
-import { OpeningCurtain } from './components/ui/OpeningCurtain.tsx';
+import { CurvedPreloader } from './components/ui/CurvedPreloader.tsx';
+import { ArchitecturalFrameHud } from './components/ui/ArchitecturalFrameHud.tsx';
 import { OpticalCursor } from './components/ui/OpticalCursor.tsx';
 import { SiteHeader } from './components/ui/SiteHeader.tsx';
 import { ChapterDock } from './components/ui/ChapterDock.tsx';
 import { DebugHud } from './components/ui/DebugHud.tsx';
-import { CaseStudySheet } from './components/works/CaseStudySheet.tsx';
+import { CaseStudyPortal } from './components/works/CaseStudyPortal.tsx';
 import { getRegisteredSections } from './sections/registry.tsx';
 import styles from './App.module.css';
 
@@ -111,9 +112,10 @@ function PortfolioShell() {
       </a>
 
       <OpticalCanvas quality={quality} />
-      <OpeningCurtain skip={quality.reducedMotion || quality.noIntro} />
+      <CurvedPreloader skip={quality.reducedMotion || quality.noIntro} />
       <OpticalCursor disabled={quality.reducedMotion} />
       <SiteHeader reducedMotion={quality.reducedMotion} />
+      <ArchitecturalFrameHud reducedMotion={quality.reducedMotion} />
 
       <main ref={mainRef} id="main-content" className={styles.main}>
         {sections.map((section) => {
@@ -131,10 +133,11 @@ function PortfolioShell() {
       </main>
 
       <ChapterDock sections={sections} reducedMotion={quality.reducedMotion} />
-      <CaseStudySheet
+      <CaseStudyPortal
         slug={activeWorkSlug}
         reducedMotion={quality.reducedMotion}
         onClose={handleCloseWork}
+        onOpenWork={handleOpenWork}
       />
       <DebugHud quality={quality} />
     </div>
