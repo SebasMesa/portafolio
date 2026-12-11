@@ -1,6 +1,6 @@
-# portfolio-art — Sebastian Mesa (`v4.0`)
+# portfolio-art — Sebastian Mesa (`v4.5`)
 
-Portafolio interactivo construido con **React 19**, **TypeScript estricto**, **escultura 3D Raymarched SDF en WebGL2 (`GLSL 300 ES`)**, **Motion**, **GSAP (`ScrollTrigger`)**, **Lenis** y **CSS Modules** sobre tokens OKLCH con tipografía variable autoalojada (**Clash Display** + **Satoshi** + **JetBrains Mono**).
+Portafolio interactivo construido con **React 19**, **TypeScript estricto**, **escultura 3D Raymarched SDF en WebGL2 (`GLSL 300 ES`)**, **Motion**, **GSAP (`ScrollTrigger`)**, **Lenis** y **CSS Modules** sobre tokens OKLCH con tipografía variable autoalojada (**Cabinet Grotesk** + **Satoshi** + **JetBrains Mono**).
 
 ---
 
@@ -27,15 +27,16 @@ Portafolio interactivo construido con **React 19**, **TypeScript estricto**, **e
 
 ```text
 public/
-  fonts/          WOFF2 autoalojadas (ClashDisplay-Variable, Satoshi-Variable, JetBrainsMono-Latin)
-  media/works/    Activos visuales optimizados de proyectos (.webp)
+  fonts/          WOFF2 autoalojadas (CabinetGrotesk-Variable, Satoshi-Variable, JetBrainsMono-Latin)
+  media/works/    Capturas de proyectos exhibidas únicamente dentro del modal de detalles (.webp)
 src/
   webgl/          Motor WebGL2 Raymarched SDF 3D de 4 estados (sculpture.frag.glsl + OpticalFieldEngine.ts)
-  motion/         Reloj único gsap.ticker (Lenis + ScrollTrigger + WebGL2 + Marquee), física Apple y store atmosférico
-  sections/       Registro tipado de capítulos (sectionsMeta.ts + registry.tsx) y los 5 capítulos
+  motion/         Reloj único gsap.ticker (Lenis + ScrollTrigger + WebGL2), física Apple y store atmosférico
+  sections/       Registro tipado de secciones (sectionsMeta.ts + registry.tsx) y los 5 bloques principales
   components/
-    ui/           CurvedPreloader, MagneticButton, ScrollScrubText, VelocityMarquee, ArchitecturalFrameHud, OpticalCursor, SiteHeader, ChapterDock, DebugHud
-    works/        SpecularTiltStage, CampusWorkbench, BoncoInteractiveStage y CaseStudyPortal (#obra/<slug>)
+    ui/           CurvedPreloader, MagneticButton, ScrollScrubText, ArchitecturalFrameHud, OpticalCursor, SiteHeader, ChapterDock, DebugHud
+    works/        SpecularTiltStage, CampusWorkbench, BoncoBlueprintStage y CaseStudyPortal (#proyecto/<slug>)
+  easterEggs/     Interacciones y efectos ocultos sincronizados con el shader 3D (sin pistas visibles en UI)
   content/        Esquemas Zod y datos verificados (projects.ts, craft.ts, about.ts)
   i18n/           Soporte bilingüe ES / EN con carga diferida del diccionario inglés
   config/         Paletas OKLCH (theme.config.ts) y calidad adaptativa (quality.config.ts)
@@ -56,6 +57,6 @@ El `ChapterDock`, el scroll suave y las transiciones de la escultura 3D se actua
 Agrega un objeto validado por Zod en `RAW_ABOUT_BLOCKS` dentro de `src/content/about.ts`.
 
 ### Añadir un nuevo proyecto
-1. Coloca su imagen optimizada `.webp` en `public/media/works/`.
+1. Opcionalmente, coloca sus capturas optimizadas `.webp` en `public/media/works/` (se muestran dentro del modal de detalles, manteniendo la vista principal libre de capturas).
 2. Agrega el proyecto en `RAW_PROJECTS` dentro de `src/content/projects.ts` (validado con `ProjectSchema` en `src/content/projects.schema.ts`).
 3. Ejecuta `npm test && npm run typecheck && npm run lint && npm run build`.

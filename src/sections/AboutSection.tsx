@@ -71,10 +71,6 @@ export function AboutSection({ sectionId, reducedMotion }: SectionComponentProps
                 <dd className={styles.factValue}>{fact.value[locale]}</dd>
               </div>
             ))}
-            <div className={styles.factRow}>
-              <dt className={styles.factLabel}>{dict.about.coordinatesLabel}</dt>
-              <dd className={styles.factValue}>{dict.hero.coordinates}</dd>
-            </div>
           </dl>
         </div>
 

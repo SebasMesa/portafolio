@@ -1,6 +1,6 @@
 :root {
-  /* Tipografía contemporánea autoalojada (Fontshare Variable + JetBrains Mono) */
-  --font-display: 'Clash Display', 'Clash Fallback', system-ui, sans-serif;
+  /* Tipografía contemporánea autoalojada (Cabinet Grotesk Variable + Satoshi Variable + JetBrains Mono) */
+  --font-display: 'Cabinet Grotesk', 'Cabinet Fallback', system-ui, sans-serif;
   --font-body: 'Satoshi', 'Satoshi Fallback', system-ui, -apple-system, sans-serif;
   --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, monospace;
 

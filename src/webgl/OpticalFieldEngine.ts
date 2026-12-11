@@ -12,6 +12,9 @@ export interface OpticalFrameInput {
   readonly pointerVx: number;
   readonly pointerVy: number;
   readonly pointerActive: boolean;
+  readonly easterOverdrive: number;
+  readonly easterWireframe: number;
+  readonly easterPulse: number;
 }
 
 interface ProgramLocations {
@@ -109,6 +112,8 @@ export class OpticalFieldEngine {
   private curOffsetZ: number = OPTICAL_MOODS.mineral.offsetZ;
   private curPointerX = 0;
   private curPointerY = 0;
+  private curOverdrive = 0;
+  private curWireframe = 0;
 
   private readonly onContextLostBound: (e: Event) => void;
   private readonly onContextRestoredBound: () => void;
@@ -178,6 +183,9 @@ export class OpticalFieldEngine {
       'uIridescenceAmt',
       'uMorphShape',
       'uSculptureOffset',
+      'uEasterOverdrive',
+      'uEasterWireframe',
+      'uEasterPulse',
     ]);
 
     if (sculptureProg === null) {
@@ -254,6 +262,8 @@ export class OpticalFieldEngine {
     this.curMorphShape = expDecay(this.curMorphShape, mood.morphShape, shapeLambda, safeDt);
     this.curOffsetX = expDecay(this.curOffsetX, mood.offsetX, shapeLambda, safeDt);
     this.curOffsetZ = expDecay(this.curOffsetZ, mood.offsetZ, shapeLambda, safeDt);
+    this.curOverdrive = expDecay(this.curOverdrive, input.easterOverdrive, 3.6, safeDt);
+    this.curWireframe = expDecay(this.curWireframe, input.easterWireframe, 4.2, safeDt);
 
     const targetPtrX = input.pointerActive ? (input.pointerX - 0.5) * 2.0 : 0.0;
     const targetPtrY = input.pointerActive ? (0.5 - input.pointerY) * 2.0 : 0.0;
@@ -288,6 +298,9 @@ export class OpticalFieldEngine {
     gl.uniform1f(u['uIridescenceAmt'] ?? null, this.curIridescenceAmt);
     gl.uniform1f(u['uMorphShape'] ?? null, this.curMorphShape);
     gl.uniform2f(u['uSculptureOffset'] ?? null, this.curOffsetX, this.curOffsetZ);
+    gl.uniform1f(u['uEasterOverdrive'] ?? null, this.curOverdrive);
+    gl.uniform1f(u['uEasterWireframe'] ?? null, this.curWireframe);
+    gl.uniform1f(u['uEasterPulse'] ?? null, input.easterPulse);
 
     gl.drawArrays(gl.TRIANGLES, 0, 3);
     gl.bindVertexArray(null);

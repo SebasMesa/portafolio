@@ -21,20 +21,29 @@ import { SiteHeader } from './components/ui/SiteHeader.tsx';
 import { ChapterDock } from './components/ui/ChapterDock.tsx';
 import { DebugHud } from './components/ui/DebugHud.tsx';
 import { CaseStudyPortal } from './components/works/CaseStudyPortal.tsx';
+import { SecretTerminal } from './easterEggs/SecretTerminal.tsx';
+import { SecretToast } from './easterEggs/SecretToast.tsx';
+import { useEasterEggs } from './easterEggs/useEasterEggs.ts';
 import { getRegisteredSections } from './sections/registry.tsx';
 import styles from './App.module.css';
 
 gsap.registerPlugin(ScrollTrigger);
 
-const WORK_HASH_PREFIX = '#obra/';
+const WORK_HASH_PREFIX = '#proyecto/';
+const LEGACY_WORK_HASH_PREFIX = '#obra/';
 
 function readWorkSlugFromHash(hash: string): string | null {
-  if (!hash.startsWith(WORK_HASH_PREFIX)) return null;
-  const raw = hash.slice(WORK_HASH_PREFIX.length).trim();
-  return raw.length > 0 ? decodeURIComponent(raw) : null;
+  for (const prefix of [WORK_HASH_PREFIX, LEGACY_WORK_HASH_PREFIX]) {
+    if (hash.startsWith(prefix)) {
+      const raw = hash.slice(prefix.length).trim();
+      return raw.length > 0 ? decodeURIComponent(raw) : null;
+    }
+  }
+  return null;
 }
 
 function PortfolioShell() {
+  useEasterEggs();
   const quality = useSyncExternalStore(
     subscribeQuality,
     getQualitySnapshot,
@@ -99,7 +108,10 @@ function PortfolioShell() {
   }, []);
 
   const handleCloseWork = useCallback(() => {
-    if (window.location.hash.startsWith(WORK_HASH_PREFIX)) {
+    if (
+      window.location.hash.startsWith(WORK_HASH_PREFIX) ||
+      window.location.hash.startsWith(LEGACY_WORK_HASH_PREFIX)
+    ) {
       window.history.replaceState(null, '', window.location.pathname + window.location.search);
     }
     setActiveWorkSlug(null);
@@ -137,6 +149,11 @@ function PortfolioShell() {
         slug={activeWorkSlug}
         reducedMotion={quality.reducedMotion}
         onClose={handleCloseWork}
+        onOpenWork={handleOpenWork}
+      />
+      <SecretToast reducedMotion={quality.reducedMotion} />
+      <SecretTerminal
+        reducedMotion={quality.reducedMotion}
         onOpenWork={handleOpenWork}
       />
       <DebugHud quality={quality} />

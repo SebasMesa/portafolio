@@ -1,7 +1,7 @@
 # Estándares de Calidad Técnica y Rendimiento — `portfolio-art` v4.0
 
 ## 1. Presupuestos de rendimiento (60 FPS reales)
-- **Reloj único `rAF`:** Un único callback en `gsap.ticker` (`lagSmoothing(0)`) coordina **Lenis (`autoRaf: false`)**, `ScrollTrigger.update()`, `VelocityMarquee` y el `<canvas>` único WebGL2 (`OpticalFieldEngine`). Prohibido montar múltiples bucles `requestAnimationFrame` competidores.
+- **Reloj único `rAF`:** Un único callback en `gsap.ticker` (`lagSmoothing(0)`) coordina **Lenis (`autoRaf: false`)**, `ScrollTrigger.update()` y el `<canvas>` único WebGL2 (`OpticalFieldEngine`). Prohibido montar múltiples bucles `requestAnimationFrame` competidores.
 - **Aislamiento GSAP vs. Motion:** GSAP (`@gsap/react` `useGSAP`) gobierna transiciones ligadas al scroll; Motion (`motion/react`) gobierna resortes interrumpibles, gestos y micro-interacciones magnéticas. Prohibido animar el mismo nodo DOM con ambos.
 - **LCP < 1.8 s / CLS < 0.02 / INP < 120 ms:** Fondo crítico en HTML/CSS antes de hidratar React/WebGL2; cero allocations en el render loop ni `setState` dentro de `rAF`, `scroll` o `pointermove`.
 - **Tiers adaptativos (`tier: 'high' | 'medium' | 'low'`):**
@@ -10,7 +10,7 @@
 
 ## 2. Tipografía, Motion y Sistema de Diseño
 - Fuentes autoalojadas en `public/fonts/` en formato WOFF2 con `font-display: swap` y ajuste métrico de respaldo:
-  - **Display:** *Clash Display Variable* (`200–700`, Fontshare ITF FFL).
+  - **Display:** *Cabinet Grotesk Variable* (`100–900`, Fontshare ITF FFL).
   - **Cuerpo:** *Satoshi Variable* (`300–900`, Fontshare ITF FFL).
   - **Técnica/Mono:** *JetBrains Mono* (`font-variant-numeric: tabular-nums`).
 - Escala tipográfica fluida con `clamp()`, tracking óptico inverso al tamaño y `max-inline-size: 62ch` en lectura.

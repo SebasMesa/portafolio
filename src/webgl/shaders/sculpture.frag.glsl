@@ -19,6 +19,9 @@ uniform float uLightMode;
 uniform float uIridescenceAmt;
 uniform float uMorphShape;
 uniform vec2 uSculptureOffset;
+uniform float uEasterOverdrive;
+uniform float uEasterWireframe;
+uniform float uEasterPulse;
 
 #define MAX_DIST 16.0
 #define SURF_DIST 0.0022
@@ -67,7 +70,7 @@ float map(vec3 worldPos) {
   vec3 center = vec3(uSculptureOffset.x, 0.0, uSculptureOffset.y);
   vec3 p = worldPos - center;
 
-  p.xz *= rot2(uTime * 0.22 + uPointer.x * 0.6);
+  p.xz *= rot2(uTime * (0.22 + uEasterOverdrive * 0.45) + uPointer.x * 0.6);
   p.yz *= rot2(0.26 + sin(uTime * 0.17) * 0.12 - uPointer.y * 0.42);
 
   float w0 = clamp(1.0 - abs(uMorphShape - 0.0), 0.0, 1.0);
@@ -121,7 +124,11 @@ float map(vec3 worldPos) {
   }
 
   float weightSum = max(w0 + w1 + w2 + w3, 0.001);
-  return (d0 * w0 + d1 * w1 + d2 * w2 + d3 * w3) / weightSum;
+  float resultD = (d0 * w0 + d1 * w1 + d2 * w2 + d3 * w3) / weightSum;
+  if (uEasterPulse > 0.001) {
+    resultD += sin(length(p) * 9.5 - uTime * 15.0) * uEasterPulse * 0.11;
+  }
+  return resultD;
 }
 
 vec3 calcNormal(vec3 p) {
@@ -181,6 +188,9 @@ void main() {
   // Fondos calibrados en espacio lineal para igualar #07080A y #ECEAE4 tras gamma 2.2
   vec3 darkBg = mix(vec3(0.0026, 0.0032, 0.0044), vec3(0.0009, 0.0011, 0.0016), smoothstep(0.0, 1.15, length(uv)));
   darkBg += uCausticColor * exp(-length(uv - uPointer * 0.35) * 2.8) * 0.008;
+  if (uEasterPulse > 0.001) {
+    darkBg += uCausticColor * exp(-abs(length(uv) - (1.0 - uEasterPulse) * 1.15) * 9.0) * uEasterPulse * 0.045;
+  }
   vec3 stoneBg = mix(vec3(0.845, 0.832, 0.792), vec3(0.805, 0.792, 0.752), smoothstep(0.0, 1.25, length(uv)));
   vec3 bgColor = mix(darkBg, stoneBg, uLightMode);
 
@@ -237,7 +247,8 @@ void main() {
         0.5 + 0.5 * cos(fresnel * 4.8 + uTime * 0.35 + 1.8),
         0.5 + 0.5 * cos(fresnel * 4.8 + uTime * 0.35 + 3.6)
       );
-      vec3 iridTint = mix(vec3(1.0), mix(uCausticColor, thinFilm, 0.36), uEnableIridescence * uIridescenceAmt);
+      float effectiveIrid = clamp(uEnableIridescence * uIridescenceAmt + uEasterOverdrive * 0.85, 0.0, 1.0);
+      vec3 iridTint = mix(vec3(1.0), mix(uCausticColor, thinFilm, 0.36 + uEasterOverdrive * 0.54), effectiveIrid);
 
       vec3 metalDark = mix(uCoreColor * 0.25, env, 0.85) * iridTint * ao;
       metalDark += diffKey * uSheenColor * 0.06;
@@ -245,6 +256,11 @@ void main() {
       metalDark += specKey * uSheenColor * 0.88;
       metalDark += specRim * uCausticColor * 0.52;
       metalDark = mix(metalDark, uCausticColor * 0.55 + uSheenColor * 0.28, fresnel * 0.58);
+
+      if (uEasterOverdrive > 0.001) {
+        vec3 prismCol = 0.5 + 0.5 * cos(vec3(0.0, 2.094, 4.188) + fresnel * 6.5 + dot(n, vec3(1.0, 0.7, 0.5)) * 2.2 + uTime * 1.15);
+        metalDark = mix(metalDark, prismCol * (0.42 + 0.85 * fresnel) * ao + specKey * vec3(1.0) * 0.95, uEasterOverdrive * 0.78);
+      }
 
       // Atenuacion elegante detras de Works / Contact para contraste >12:1 en textos
       float backdropAtten = clamp(uMorphShape * 0.17, 0.0, 0.48);
@@ -256,6 +272,14 @@ void main() {
 
       vec3 surfaceCol = mix(metalDark, metalLight, uLightMode);
       surfaceCol = mix(surfaceCol, bgColor, uLightMode * 0.56);
+
+      if (uEasterWireframe > 0.001) {
+        vec3 grid = abs(fract(pos * 4.5) - 0.5);
+        float lineDist = min(min(grid.x, grid.y), grid.z);
+        float wire = 1.0 - smoothstep(0.012, 0.055, lineDist);
+        vec3 wireCol = mix(vec3(0.31, 1.0, 0.69), vec3(0.02, 0.37, 0.27), uLightMode);
+        surfaceCol = mix(surfaceCol, mix(surfaceCol * 0.42, wireCol * 1.35, wire), uEasterWireframe);
+      }
 
       float edgeFade = smoothstep(0.0, 0.16, max(dot(n, -rd), 0.0));
       col = mix(bgColor, surfaceCol, mix(0.92, 1.0, edgeFade));

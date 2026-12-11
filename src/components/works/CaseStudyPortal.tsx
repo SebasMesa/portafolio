@@ -179,24 +179,27 @@ export function CaseStudyPortal({
                   ) : null}
 
                   {flags.hasGallery ? (
-                    <div>
-                      {project.gallery.map((item) => (
-                        <figure key={item.src} className={styles.galleryFigure}>
-                          <img
-                            src={item.src}
-                            alt={item.alt[locale]}
-                            width={item.width}
-                            height={item.height}
-                            className={styles.galleryImg}
-                          />
-                          {item.caption !== undefined ? (
-                            <figcaption className={styles.galleryCaption}>
-                              {item.caption[locale]}
-                            </figcaption>
-                          ) : null}
-                        </figure>
-                      ))}
-                    </div>
+                    <section className={styles.splitGrid}>
+                      <h3 className={styles.sectionHeading}>{dict.caseStudy.galleryLabel}</h3>
+                      <div>
+                        {project.gallery.map((item) => (
+                          <figure key={item.src} className={styles.galleryFigure}>
+                            <img
+                              src={item.src}
+                              alt={item.alt[locale]}
+                              width={item.width}
+                              height={item.height}
+                              className={styles.galleryImg}
+                            />
+                            {item.caption !== undefined ? (
+                              <figcaption className={styles.galleryCaption}>
+                                {item.caption[locale]}
+                              </figcaption>
+                            ) : null}
+                          </figure>
+                        ))}
+                      </div>
+                    </section>
                   ) : null}
 
                   {flags.hasScope && project.scope !== undefined ? (

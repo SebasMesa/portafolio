@@ -138,16 +138,17 @@
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 0.4rem 0.65rem;
+  gap: 0.45rem 0.55rem;
   font-family: var(--font-mono);
   font-size: 0.78rem;
   color: var(--ink-primary);
 }
 
-.techRow li:not(:first-child)::before {
-  content: '·';
-  margin-right: 0.65rem;
-  opacity: 0.4;
+.techRow li {
+  padding: 0.3rem 0.75rem;
+  border-radius: 999px;
+  border: 1px solid var(--surface-hairline);
+  background-color: rgba(10, 11, 14, 0.035);
 }
 
 @media (hover: hover) and (pointer: fine) {

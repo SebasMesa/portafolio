@@ -33,12 +33,12 @@ export const AUTHOR_PROFILE = {
 const RAW_ABOUT_FACTS: readonly AboutFact[] = [
   {
     key: 'practice',
-    label: { es: 'Práctica', en: 'Practice' }, // COPY-GEN
+    label: { es: 'Rol', en: 'Role' }, // COPY-GEN
     value: { es: 'Desarrollador Full Stack', en: 'Full Stack Developer' },
   },
   {
     key: 'location',
-    label: { es: 'Base', en: 'Base' }, // COPY-GEN
+    label: { es: 'Ubicación', en: 'Location' }, // COPY-GEN
     value: { es: 'Medellín, Colombia', en: 'Medellín, Colombia' },
   },
   {
@@ -58,24 +58,24 @@ const RAW_ABOUT_BLOCKS: readonly AboutBlock[] = [
     id: 'craft-ethos',
     kind: 'essay',
     heading: {
-      es: 'Entre la ingeniería de sistemas y la precisión visual.',
-      en: 'Between systems engineering and visual precision.',
+      es: 'Arquitectura sólida por dentro, detalle visual por fuera.',
+      en: 'Solid architecture underneath, visual care on top.',
     }, // COPY-GEN
     body: {
-      es: 'Trabajo entre la arquitectura de datos y el detalle perceptible de la interfaz: tipografía calibrada, movimiento con sentido físico y código estricto que responde bien incluso bajo hardware modesto.',
-      en: 'I work across data architecture and the tactile edge of an interface: calibrated typography, motion grounded in physics, and strict code that stays responsive even on modest hardware.',
+      es: 'Me gusta construir aplicaciones completas donde tanto el modelo de datos como la interfaz respondan bien: código limpio en el backend, buena tipografía, animaciones con propósito y rendimiento real en cualquier dispositivo.',
+      en: 'I enjoy building end-to-end applications where both the data layer and the interface feel right: clean backend architecture, sharp typography, purposeful motion, and real performance across devices.',
     }, // COPY-GEN
   },
   {
     id: 'execution-standard',
     kind: 'principles',
     heading: {
-      es: 'Código legible, medidas reales y cero artificio.',
-      en: 'Readable code, measured budgets, zero artifice.',
+      es: 'Código claro, medidas reales y enfoque práctico.',
+      en: 'Clear code, real measurements, practical mindset.',
     }, // COPY-GEN
     body: {
-      es: 'Cada decisión técnica —desde el modelado de esquemas hasta el último shader o transición— busca durabilidad, contraste accesible y claridad para quien usa el producto y para quien mantendrá el código.',
-      en: 'Every engineering choice—from schema modeling down to the final shader or transition—aims for longevity, accessible contrast, and clarity for both end users and future maintainers.',
+      es: 'Cada decisión —desde una política RLS en PostgreSQL hasta un shader o una transición CSS— busca que el producto sea rápido, accesible y fácil de mantener para quien venga después.',
+      en: 'Every engineering choice—from a PostgreSQL RLS policy to a shader or CSS transition—aims to keep the product fast, accessible, and easy for any engineer to maintain.',
     }, // COPY-GEN
   },
 ];

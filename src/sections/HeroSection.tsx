@@ -4,6 +4,7 @@ import { gsap } from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { KineticHeadline } from '../components/ui/KineticHeadline.tsx';
 import { MagneticButton } from '../components/ui/MagneticButton.tsx';
+import { toggleOverdrive, triggerGravityPulse } from '../easterEggs/easterEggStore.ts';
 import { useI18n } from '../i18n/useI18n.ts';
 import { useAtmosphere } from '../motion/atmosphereStore.ts';
 import { scrollToSection } from '../motion/scrollRuntime.ts';
@@ -27,9 +28,11 @@ function formatBogotaTime(): string {
 }
 
 export function HeroSection({ sectionId, reducedMotion }: SectionComponentProps) {
-  const { dict } = useI18n();
+  const { locale, dict } = useI18n();
   const { introComplete } = useAtmosphere();
   const sectionRef = useRef<HTMLElement | null>(null);
+  const nameTapRef = useRef<{ count: number; lastAt: number }>({ count: 0, lastAt: 0 });
+  const holdTimerRef = useRef<number>(0);
   const [localTime, setLocalTime] = useState<string>(() => formatBogotaTime());
 
   useEffect(() => {
@@ -75,15 +78,60 @@ export function HeroSection({ sectionId, reducedMotion }: SectionComponentProps)
 
   const revealReady = introComplete || reducedMotion;
 
+  const handleNameClick = (event: React.MouseEvent<HTMLDivElement>) => {
+    event.stopPropagation();
+    const now = performance.now();
+    const tap = nameTapRef.current;
+    const nextCount = now - tap.lastAt <= 2400 ? tap.count + 1 : 1;
+    nameTapRef.current = { count: nextCount, lastAt: now };
+    if (nextCount >= 5) {
+      nameTapRef.current = { count: 0, lastAt: 0 };
+      toggleOverdrive(locale);
+    }
+  };
+
+  const clearHoldTimer = () => {
+    if (holdTimerRef.current !== 0) {
+      window.clearTimeout(holdTimerRef.current);
+      holdTimerRef.current = 0;
+    }
+  };
+
+  const isIgnoredTarget = (target: EventTarget | null): boolean => {
+    if (!(target instanceof Element)) return false;
+    return target.closest('button, a, [data-hero-name]') !== null;
+  };
+
   return (
     <section
       ref={sectionRef}
       id={sectionId}
       aria-labelledby="hero-display-heading"
       className={styles.hero}
+      onDoubleClick={(event) => {
+        if (!isIgnoredTarget(event.target)) {
+          triggerGravityPulse(locale);
+        }
+      }}
+      onPointerDown={(event) => {
+        if (event.button !== 0 || isIgnoredTarget(event.target)) return;
+        clearHoldTimer();
+        holdTimerRef.current = window.setTimeout(() => {
+          holdTimerRef.current = 0;
+          triggerGravityPulse(locale);
+        }, 1100);
+      }}
+      onPointerUp={clearHoldTimer}
+      onPointerCancel={clearHoldTimer}
+      onPointerLeave={clearHoldTimer}
     >
       <div className={styles.stage}>
-        <div id="hero-display-heading" className={styles.nameTrack}>
+        <div
+          id="hero-display-heading"
+          data-hero-name="true"
+          className={styles.nameTrack}
+          onClick={handleNameClick}
+        >
           <div data-hero-first className={styles.firstLineWrap}>
             <KineticHeadline
               as="h1"
@@ -109,7 +157,6 @@ export function HeroSection({ sectionId, reducedMotion }: SectionComponentProps)
           <p className={styles.statement}>{dict.hero.statement}</p>
           <div className={styles.telemetryLine}>
             <span>{dict.hero.locationLabel}</span>
-            <span>{dict.hero.coordinates}</span>
             <span>
               {dict.hero.timeZoneLabel} {localTime} COT
             </span>

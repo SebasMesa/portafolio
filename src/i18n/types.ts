@@ -7,6 +7,14 @@ export interface CampusLessonSpec {
   readonly assertion: string;
 }
 
+export interface BoncoLayerSpec {
+  readonly id: string;
+  readonly label: string;
+  readonly tech: string;
+  readonly description: string;
+  readonly snippet: string;
+}
+
 export interface Dictionary {
   readonly localeCode: Locale;
   readonly htmlTitle: string;
@@ -32,7 +40,6 @@ export interface Dictionary {
     readonly statement: string;
     readonly exploreCta: string;
     readonly locationLabel: string;
-    readonly coordinates: string;
     readonly timeZoneLabel: string;
     readonly availabilityLabel: string;
   };
@@ -56,6 +63,12 @@ export interface Dictionary {
       readonly toggleLayoutLabel: string;
       readonly lessons: readonly CampusLessonSpec[];
     };
+    readonly boncoBlueprint: {
+      readonly statusLabel: string;
+      readonly layersHeading: string;
+      readonly detailsHint: string;
+      readonly layers: readonly BoncoLayerSpec[];
+    };
   };
   readonly craft: {
     readonly titleRegular: string;
@@ -67,7 +80,6 @@ export interface Dictionary {
   readonly about: {
     readonly titleRegular: string;
     readonly titleLight: string;
-    readonly coordinatesLabel: string;
     readonly extensionNote: string;
   };
   readonly contact: {
@@ -75,6 +87,8 @@ export interface Dictionary {
     readonly titleLight: string;
     readonly orbCopy: string;
     readonly orbCopied: string;
+    readonly orbCopiedAgain: string;
+    readonly orbCopiedThird: string;
     readonly copyPrompt: string;
     readonly copiedFeedback: string;
     readonly copyErrorFeedback: string;

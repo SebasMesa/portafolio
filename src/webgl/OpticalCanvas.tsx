@@ -25,6 +25,7 @@ interface OpticalCanvasProps {
 export function OpticalCanvas({ quality }: OpticalCanvasProps) {
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
   const engineRef = useRef<OpticalFieldEngine | null>(null);
+  const specRef = useRef(quality.spec);
   const [glFailed, setGlFailed] = useState<boolean>(false);
   const atmosphere = useAtmosphere();
 
@@ -41,7 +42,7 @@ export function OpticalCanvas({ quality }: OpticalCanvasProps) {
     const canvas = canvasRef.current;
     if (canvas === null) return;
 
-    const engine = new OpticalFieldEngine(canvas, quality.spec);
+    const engine = new OpticalFieldEngine(canvas, specRef.current);
     const result = engine.init();
 
     if (!result.ok || result.gl === null) {
@@ -77,9 +78,10 @@ export function OpticalCanvas({ quality }: OpticalCanvasProps) {
       engine.dispose();
       engineRef.current = null;
     };
-  }, [shouldUseWebGL, quality.spec]);
+  }, [shouldUseWebGL]);
 
   useEffect(() => {
+    specRef.current = quality.spec;
     engineRef.current?.updateTier(quality.spec);
     if (engineRef.current !== null) {
       engineRef.current.resize(window.innerWidth, window.innerHeight, window.devicePixelRatio);

@@ -28,6 +28,7 @@ function onTicker(timeSec: number): void {
   FRAME_INPUT.pointerVx *= damping;
   FRAME_INPUT.pointerVy *= damping;
   FRAME_INPUT.scrollVelocity *= Math.exp(-dtSec * 6.0);
+  FRAME_INPUT.easterPulse *= Math.exp(-dtSec * 2.2);
 
   if (renderCallback !== null) {
     renderCallback(timeSec, dtSec);

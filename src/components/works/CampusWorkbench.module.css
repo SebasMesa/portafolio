@@ -3,6 +3,7 @@
   border-radius: 14px;
   border: 1px solid var(--wb-border);
   background-color: var(--wb-bg);
+  backdrop-filter: blur(12px);
   color: var(--wb-ink);
   overflow: hidden;
   transition:
@@ -22,8 +23,8 @@
 }
 
 .workbench[data-campus-theme='dark'] {
-  --wb-bg: #090B0F;
-  --wb-surface: #11151D;
+  --wb-bg: rgba(9, 11, 15, 0.88);
+  --wb-surface: rgba(17, 21, 29, 0.9);
   --wb-panel: #151A24;
   --wb-ink: #F6F7F4;
   --wb-muted: #98A2B3;

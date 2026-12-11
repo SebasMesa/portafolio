@@ -7,7 +7,7 @@ const RAW_SECTIONS_META: readonly SectionMeta[] = [
     polarity: 'obsidian',
     mood: 'mineral',
     enabled: true,
-    navLabel: { es: 'Inicio', en: 'Index' }, // COPY-GEN
+    navLabel: { es: 'Inicio', en: 'Home' }, // COPY-GEN
   },
   {
     id: 'works',
@@ -15,7 +15,7 @@ const RAW_SECTIONS_META: readonly SectionMeta[] = [
     polarity: 'obsidian',
     mood: 'campus',
     enabled: true,
-    navLabel: { es: 'Obra', en: 'Works' }, // COPY-GEN
+    navLabel: { es: 'Proyectos', en: 'Projects' }, // COPY-GEN
   },
   {
     id: 'craft',
@@ -23,7 +23,7 @@ const RAW_SECTIONS_META: readonly SectionMeta[] = [
     polarity: 'stone',
     mood: 'stone',
     enabled: true,
-    navLabel: { es: 'Oficio', en: 'Craft' }, // COPY-GEN
+    navLabel: { es: 'Stack', en: 'Stack' }, // COPY-GEN
   },
   {
     id: 'about',

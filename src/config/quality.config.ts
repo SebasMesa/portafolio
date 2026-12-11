@@ -227,9 +227,10 @@ export function setFallbackTelemetry(): void {
   emitTelemetry();
 }
 
-const DOWNGRADE_WINDOW_MS = 2400;
-const LOW_FPS_THRESHOLD = 42;
-const COOLDOWN_MS = 3000;
+const DOWNGRADE_WINDOW_MS = 3200;
+const MEDIUM_DOWNGRADE_FPS = 26;
+const LOW_DOWNGRADE_FPS = 14;
+const COOLDOWN_MS = 6000;
 const WARMUP_FRAMES = 4;
 
 let warmupFrames = 0;
@@ -247,6 +248,8 @@ export function recordRenderStats(
   fboFormat: FboFormat,
   webglActive: boolean,
 ): void {
+  if (typeof document !== 'undefined' && document.hidden) return;
+
   if (warmupFrames < WARMUP_FRAMES) {
     warmupFrames += 1;
     return;
@@ -286,13 +289,23 @@ export function recordRenderStats(
     return;
   }
 
-  if (avgFps < LOW_FPS_THRESHOLD) {
-    const steppedTier: QualityTier = currentSnapshot.tier === 'high' ? 'medium' : 'low';
+  if (currentSnapshot.tier === 'high' && avgFps < MEDIUM_DOWNGRADE_FPS) {
     lastDowngradeAtMs = nowMs;
     currentSnapshot = {
       ...currentSnapshot,
-      tier: steppedTier,
-      spec: TIER_SPECS[steppedTier],
+      tier: 'medium',
+      spec: TIER_SPECS.medium,
+    };
+    emitQuality();
+    return;
+  }
+
+  if (currentSnapshot.tier === 'medium' && avgFps < LOW_DOWNGRADE_FPS) {
+    lastDowngradeAtMs = nowMs;
+    currentSnapshot = {
+      ...currentSnapshot,
+      tier: 'low',
+      spec: TIER_SPECS.low,
     };
     emitQuality();
   }

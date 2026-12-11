@@ -88,8 +88,8 @@ export function CurvedPreloader({ skip }: CurvedPreloaderProps) {
       </svg>
 
       <div className={styles.topMeta}>
-        <span>SEBASTIAN MESA</span>
-        <span>MEDELLÍN · COLOMBIA</span>
+        <span>Sebastian Mesa</span>
+        <span>Medellín, Colombia</span>
       </div>
 
       <div className={styles.bottomRow}>

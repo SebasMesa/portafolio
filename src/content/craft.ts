@@ -18,12 +18,12 @@ const RAW_CRAFT_BANDS: readonly CraftBand[] = [
     id: 'interfaces-motion',
     index: '01',
     title: {
-      es: 'Interfaces, Tipografía & Motion',
-      en: 'Interfaces, Typography & Motion',
+      es: 'Frontend & Interfaces',
+      en: 'Frontend & Interfaces',
     },
     description: {
-      es: 'Sistemas de diseño propios, física de resortes interrumpible, accesibilidad real y gráficos WebGL2 sin peso innecesario.',
-      en: 'Custom design systems, interruptible spring physics, real accessibility, and lean WebGL2 graphics.',
+      es: 'Componentes accesibles, animaciones fluidas sin bloquear el hilo principal y gráficos WebGL2 optimizados.',
+      en: 'Accessible UI components, smooth non-blocking animations, and lean WebGL2 graphics.',
     }, // COPY-GEN
     technologies: [
       'React 19',
@@ -40,12 +40,12 @@ const RAW_CRAFT_BANDS: readonly CraftBand[] = [
     id: 'systems-backend',
     index: '02',
     title: {
-      es: 'Sistemas, Datos & Backend',
-      en: 'Systems, Data & Backend',
+      es: 'Backend & Bases de datos',
+      en: 'Backend & Databases',
     },
     description: {
-      es: 'Modelado relacional, seguridad a nivel de fila y APIs claras pensadas para sostener productos en producción.',
-      en: 'Relational modeling, row-level security, and clean APIs built to sustain products in production.',
+      es: 'Modelado relacional, seguridad por filas (RLS) y APIs pensadas para responder bien en producción.',
+      en: 'Relational modeling, row-level security (RLS), and reliable production APIs.',
     }, // COPY-GEN
     technologies: [
       'Node.js',
@@ -61,12 +61,12 @@ const RAW_CRAFT_BANDS: readonly CraftBand[] = [
     id: 'quality-architecture',
     index: '03',
     title: {
-      es: 'Calidad, Seguridad & Arquitectura',
-      en: 'Quality, Security & Architecture',
+      es: 'Arquitectura & Calidad',
+      en: 'Architecture & Quality',
     },
     description: {
-      es: 'Monorepos mantenibles, políticas CSP estrictas, pruebas automatizadas y presupuestos medidos de rendimiento.',
-      en: 'Maintainable monorepos, strict CSP headers, automated testing, and measured performance budgets.',
+      es: 'Monorepos ordenados, cabeceras de seguridad CSP, tests automatizados y control real de rendimiento.',
+      en: 'Clean monorepos, strict CSP security headers, automated tests, and performance budgets.',
     }, // COPY-GEN
     technologies: [
       'pnpm Workspaces',

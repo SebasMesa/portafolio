@@ -7,7 +7,7 @@ import { KineticHeadline } from '../components/ui/KineticHeadline.tsx';
 import { MagneticButton } from '../components/ui/MagneticButton.tsx';
 import { SpecularTiltStage } from '../components/works/SpecularTiltStage.tsx';
 import { CampusWorkbench } from '../components/works/CampusWorkbench.tsx';
-import { BoncoInteractiveStage } from '../components/works/BoncoInteractiveStage.tsx';
+import { BoncoBlueprintStage } from '../components/works/BoncoBlueprintStage.tsx';
 import { PROJECTS } from '../content/projects.ts';
 import { useI18n } from '../i18n/useI18n.ts';
 import { setHoverMoodOverride } from '../motion/atmosphereStore.ts';
@@ -54,7 +54,6 @@ export function WorksSection({
     setHoverMoodOverride(next.opticalMood);
   };
 
-  const heroMedia = activeProject.gallery[0];
   const formattedIndex = String(activeIndex + 1).padStart(2, '0');
 
   return (
@@ -142,17 +141,14 @@ export function WorksSection({
               {activeProject.visualKind === 'interactive-campus' &&
               activeProject.architecture !== undefined ? (
                 <CampusWorkbench modules={activeProject.architecture.modules} />
-              ) : heroMedia !== undefined ? (
-                <BoncoInteractiveStage
-                  media={heroMedia}
-                  locale={locale}
-                  title={activeProject.title}
+              ) : (
+                <BoncoBlueprintStage
                   openLabel={dict.works.openCaseStudy}
-                  onOpen={() => {
+                  onOpenDetails={() => {
                     onOpenWork(activeProject.slug);
                   }}
                 />
-              ) : null}
+              )}
             </SpecularTiltStage>
 
             <div className={styles.thesisCol}>

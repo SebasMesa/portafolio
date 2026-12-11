@@ -32,10 +32,13 @@ describe('i18n dictionaries ES / EN parity', () => {
     }
   });
 
-  it('contains zero legacy pavilion/pool metaphors or eyebrows', () => {
+  it('contains zero legacy pavilion/pool metaphors, coordinates, or pretentious copy', () => {
     const serialized = JSON.stringify({ ES_DICTIONARY, EN_DICTIONARY }).toLowerCase();
     expect(serialized).not.toContain('estancia');
     expect(serialized).not.toContain('pabellón');
     expect(serialized).not.toContain('eyebrow');
+    expect(serialized).not.toContain('6.2442');
+    expect(serialized).not.toContain('obra seleccionada');
+    expect(serialized).not.toContain('oficio técnico');
   });
 });

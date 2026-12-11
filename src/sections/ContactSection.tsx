@@ -5,6 +5,7 @@ import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { KineticHeadline } from '../components/ui/KineticHeadline.tsx';
 import { MagneticButton } from '../components/ui/MagneticButton.tsx';
 import { AUTHOR_PROFILE } from '../content/about.ts';
+import { recordCopyStreak } from '../easterEggs/easterEggStore.ts';
 import { useI18n } from '../i18n/useI18n.ts';
 import { scrollToSection } from '../motion/scrollRuntime.ts';
 import type { SectionComponentProps } from './sectionTypes.ts';
@@ -15,10 +16,12 @@ gsap.registerPlugin(ScrollTrigger);
 type CopyStatus = 'idle' | 'copied' | 'error';
 
 export function ContactSection({ sectionId, reducedMotion }: SectionComponentProps) {
-  const { dict } = useI18n();
+  const { locale, dict } = useI18n();
   const rootRef = useRef<HTMLElement | null>(null);
+  const streakRef = useRef<{ count: number; lastAt: number }>({ count: 0, lastAt: 0 });
   const [headingVisible, setHeadingVisible] = useState<boolean>(reducedMotion);
   const [copyStatus, setCopyStatus] = useState<CopyStatus>('idle');
+  const [copyStreak, setCopyStreak] = useState<number>(0);
   const [blurring, setBlurring] = useState<boolean>(false);
 
   useGSAP(
@@ -62,11 +65,27 @@ export function ContactSection({ sectionId, reducedMotion }: SectionComponentPro
       nextStatus = 'error';
     }
 
+    const now = performance.now();
+    const s = streakRef.current;
+    const nextStreak = now - s.lastAt <= 5000 ? s.count + 1 : 1;
+    streakRef.current = { count: nextStreak, lastAt: now };
+    if (nextStreak === 3) {
+      recordCopyStreak(locale);
+    }
+
     window.setTimeout(() => {
       setCopyStatus(nextStatus);
+      setCopyStreak(nextStreak);
       setBlurring(false);
     }, 90);
   };
+
+  const orbCopiedText =
+    copyStreak >= 3
+      ? dict.contact.orbCopiedThird
+      : copyStreak === 2
+        ? dict.contact.orbCopiedAgain
+        : dict.contact.orbCopied;
 
   const feedbackText =
     copyStatus === 'copied'
@@ -121,7 +140,7 @@ export function ContactSection({ sectionId, reducedMotion }: SectionComponentPro
               className={styles.orbLabel}
               data-blur={blurring ? 'true' : 'false'}
             >
-              {copyStatus === 'copied' ? dict.contact.orbCopied : dict.contact.orbCopy}
+              {copyStatus === 'copied' ? orbCopiedText : dict.contact.orbCopy}
             </span>
           </MagneticButton>
         </div>

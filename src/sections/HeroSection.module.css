@@ -41,9 +41,9 @@
 
 .displayFirst {
   font-family: var(--font-display);
-  font-size: var(--text-hero);
-  font-weight: 600;
-  line-height: 0.86;
+  font-size: clamp(3.6rem, 11.8vw, 12.2rem);
+  font-weight: 800;
+  line-height: 0.88;
   letter-spacing: -0.045em;
   color: #f4f4f0;
   mix-blend-mode: difference;
@@ -51,12 +51,11 @@
 
 .displayLast {
   font-family: var(--font-display);
-  font-size: var(--text-hero);
-  font-weight: 300;
-  line-height: 0.86;
-  letter-spacing: -0.035em;
-  color: transparent;
-  -webkit-text-stroke: 1.5px rgba(244, 244, 240, 0.9);
+  font-size: clamp(3.6rem, 11.8vw, 12.2rem);
+  font-weight: 200;
+  line-height: 0.88;
+  letter-spacing: -0.03em;
+  color: rgba(244, 244, 240, 0.86);
   mix-blend-mode: difference;
 }
 
@@ -112,6 +111,25 @@
   background-color: var(--ink-accent);
 }
 
+@media (prefers-reduced-motion: no-preference) {
+  .pulse {
+    animation: heroStatusPulse 2.8s var(--ease-in-out) infinite;
+  }
+}
+
+@keyframes heroStatusPulse {
+  0%,
+  100% {
+    opacity: 1;
+    transform: scale(1);
+  }
+
+  50% {
+    opacity: 0.45;
+    transform: scale(0.84);
+  }
+}
+
 .exploreOrb {
   width: clamp(5.4rem, 8.5vw, 6.8rem);
   height: clamp(5.4rem, 8.5vw, 6.8rem);
@@ -153,10 +171,6 @@
 }
 
 @media (max-width: 720px) {
-  .displayLast {
-    -webkit-text-stroke: 1.2px rgba(244, 244, 240, 0.92);
-  }
-
   .bottomBar {
     grid-template-columns: minmax(0, 1fr);
     align-items: start;

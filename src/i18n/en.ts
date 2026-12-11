@@ -5,7 +5,7 @@ import type { Dictionary } from './types.ts';
  */
 export const EN_DICTIONARY: Dictionary = {
   localeCode: 'en',
-  htmlTitle: 'Sebastian Mesa — Full Stack & Interfaces', // COPY-GEN
+  htmlTitle: 'Sebastian Mesa — Full Stack Developer', // COPY-GEN
   skipToContent: 'Skip to main content', // COPY-GEN
   header: {
     brandName: 'Sebastian Mesa',
@@ -14,107 +14,138 @@ export const EN_DICTIONARY: Dictionary = {
     contactAction: 'Contact', // COPY-GEN
   },
   dock: {
-    navAriaLabel: 'Portfolio chapters', // COPY-GEN
+    navAriaLabel: 'Portfolio sections', // COPY-GEN
   },
   cursor: {
-    open: 'Open', // COPY-GEN
+    open: 'View', // COPY-GEN
     interact: 'Explore', // COPY-GEN
     visit: 'Visit', // COPY-GEN
     copy: 'Copy', // COPY-GEN
   },
   hero: {
-    firstName: 'SEBASTIAN',
-    lastName: 'MESA',
-    statement: 'Full Stack · Web Systems · Interactive Interfaces', // COPY-GEN
-    exploreCta: 'Explore works', // COPY-GEN
+    firstName: 'Sebastian',
+    lastName: 'Mesa',
+    statement: 'Full Stack Developer · Web apps, architecture, and interactive interfaces', // COPY-GEN
+    exploreCta: 'View projects', // COPY-GEN
     locationLabel: 'Medellín, Colombia',
-    coordinates: '6.2442° N · 75.5812° W',
     timeZoneLabel: 'Local time', // COPY-GEN
     availabilityLabel: 'Freelance / Full-time',
   },
   works: {
-    titleRegular: 'Selected', // COPY-GEN
-    titleLight: 'works', // COPY-GEN
-    openCaseStudy: 'Open full case study', // COPY-GEN
-    visitLive: 'Visit live site', // COPY-GEN
-    featuredTag: 'Flagship engineering', // COPY-GEN
-    projectSwitcherLabel: 'Exhibited project selector', // COPY-GEN
+    titleRegular: 'Featured', // COPY-GEN
+    titleLight: 'projects', // COPY-GEN
+    openCaseStudy: 'View details', // COPY-GEN
+    visitLive: 'Live site', // COPY-GEN
+    featuredTag: 'Main project', // COPY-GEN
+    projectSwitcherLabel: 'Project selector', // COPY-GEN
     campusWorkbench: {
       themeLight: 'Cámara clara',
       themeDark: 'Tinta fría',
       statusLabel: 'Live OKLCH', // COPY-GEN
-      modeTopology: 'Topology', // COPY-GEN
-      modeLiveEditor: 'Live Editor', // COPY-GEN
+      modeTopology: 'Modules', // COPY-GEN
+      modeLiveEditor: 'Editor', // COPY-GEN
       packagesHeading: 'pnpm Monorepo', // COPY-GEN
-      topologyHint: 'Select any package node to inspect its boundaries.', // COPY-GEN
+      topologyHint: 'Select any package to see its responsibility.', // COPY-GEN
       livePreviewLabel: 'Interactive lesson · Grades 10 & 11', // COPY-GEN
-      livePassBadge: 'Assertions passing', // COPY-GEN
+      livePassBadge: 'Checks passing', // COPY-GEN
       toggleLayoutLabel: 'Toggle Grid / Column', // COPY-GEN
       lessons: [
         {
           id: 'semantic',
           label: '01 <main>',
-          prompt: 'Accessible semantic landmark structure with header, title, and main region.', // COPY-GEN
+          prompt: 'Semantic HTML layout with header, headline, and main content region.', // COPY-GEN
           assertion: 'assertHtml("<main>") · PASS',
         },
         {
           id: 'grid',
           label: '02 CSS Grid',
-          prompt: 'Responsive browser grid verified against computed layout styles.', // COPY-GEN
+          prompt: 'Responsive browser grid checked against computed layout styles.', // COPY-GEN
           assertion: 'assertCss("display: grid") · PASS',
         },
         {
           id: 'oklch',
           label: '03 OKLCH',
-          prompt: 'Perceptual contrast calibrated across Cámara clara and Tinta fría.', // COPY-GEN
+          prompt: 'Calibrated perceptual contrast between Cámara clara and Tinta fría.', // COPY-GEN
           assertion: 'assertContrast(>= 4.5:1) · PASS',
+        },
+      ],
+    },
+    boncoBlueprint: {
+      statusLabel: 'Production · bonco.com.co', // COPY-GEN
+      layersHeading: 'Web architecture', // COPY-GEN
+      detailsHint: 'Site screenshot opens in project details', // COPY-GEN
+      layers: [
+        {
+          id: 'frontend',
+          label: '01 Frontend',
+          tech: 'TailwindCSS',
+          description:
+            'Responsive catalog UI crafted to browse intimate fashion textile collections smoothly.', // COPY-GEN
+          snippet: `<section class="catalog-grid">\n  <!-- Responsive textile collections -->\n  <article>Bonco S.A.S</article>\n</section>`,
+        },
+        {
+          id: 'backend',
+          label: '02 Server',
+          tech: 'PHP',
+          description:
+            'Server-side application rendering product catalog pages and collection structure.', // COPY-GEN
+          snippet: `<?php\n// Dynamic catalog view rendering\n$collections = $catalog->getActive();`,
+        },
+        {
+          id: 'database',
+          label: '03 Data',
+          tech: 'MySQL',
+          description:
+            'Relational storage backing Bonco S.A.S product entries, categories, and catalog items.', // COPY-GEN
+          snippet: `SELECT id, name, category\nFROM products\nWHERE published = 1;`,
         },
       ],
     },
   },
   craft: {
-    titleRegular: 'Technical', // COPY-GEN
-    titleLight: 'craft', // COPY-GEN
+    titleRegular: 'Tech', // COPY-GEN
+    titleLight: 'stack', // COPY-GEN
     manifesto:
-      'Full Stack engineering from relational schema design down to the final rendered frame.', // COPY-GEN
-    expandLabel: 'Inspect', // COPY-GEN
-    collapseLabel: 'Collapse', // COPY-GEN
+      'End-to-end Full Stack engineering: from relational databases to fast, well-crafted interfaces.', // COPY-GEN
+    expandLabel: 'Details', // COPY-GEN
+    collapseLabel: 'Hide', // COPY-GEN
   },
   about: {
     titleRegular: 'About', // COPY-GEN
     titleLight: 'me', // COPY-GEN
-    coordinatesLabel: 'Coordinates', // COPY-GEN
     extensionNote:
-      'Modular architecture primed for future chapters covering my story, notes, and experiments.', // COPY-GEN
+      'Modular codebase ready to add more projects, technical notes, and experiments.', // COPY-GEN
   },
   contact: {
-    titleRegular: 'Direct', // COPY-GEN
-    titleLight: 'conversation', // COPY-GEN
+    titleRegular: 'Let’s work', // COPY-GEN
+    titleLight: 'together', // COPY-GEN
     orbCopy: 'Copy email', // COPY-GEN
     orbCopied: 'Copied!', // COPY-GEN
-    copyPrompt: 'Press the orb or email address to copy', // COPY-GEN
+    orbCopiedAgain: 'Again!', // COPY-GEN
+    orbCopiedThird: 'Got it! :)', // COPY-GEN
+    copyPrompt: 'Click the button or email address to copy', // COPY-GEN
     copiedFeedback: 'sebasmesadev@gmail.com copied to clipboard', // COPY-GEN
-    copyErrorFeedback: 'Select address to copy manually', // COPY-GEN
+    copyErrorFeedback: 'Select the address to copy manually', // COPY-GEN
     githubLabel: 'GitHub',
     instagramLabel: 'Instagram',
     backToTop: 'Back to top', // COPY-GEN
   },
   caseStudy: {
     closeLabel: 'Close', // COPY-GEN
-    escHint: 'Press ESC to return', // COPY-GEN
+    escHint: 'ESC to return', // COPY-GEN
     yearLabel: 'Year', // COPY-GEN
     roleLabel: 'Role', // COPY-GEN
     summaryLabel: 'Overview', // COPY-GEN
     scopeLabel: 'Scope', // COPY-GEN
-    architectureLabel: 'Modular architecture', // COPY-GEN
-    decisionsLabel: 'Engineering decisions', // COPY-GEN
-    galleryLabel: 'Visual record', // COPY-GEN
-    stackLabel: 'Stack', // COPY-GEN
+    architectureLabel: 'Architecture', // COPY-GEN
+    decisionsLabel: 'Technical decisions', // COPY-GEN
+    galleryLabel: 'Site preview', // COPY-GEN
+    stackLabel: 'Tech stack', // COPY-GEN
     linksLabel: 'Links', // COPY-GEN
     liveLinkLabel: 'Visit live site', // COPY-GEN
     repositoryLinkLabel: 'View repository', // COPY-GEN
-    nextWorkLabel: 'Next work', // COPY-GEN
-    notFoundTitle: 'Uncatalogued work', // COPY-GEN
-    notFoundBody: 'No published project matches this identifier.', // COPY-GEN
+    nextWorkLabel: 'Next project', // COPY-GEN
+    notFoundTitle: 'Project not found', // COPY-GEN
+    notFoundBody: 'No project exists under this identifier.', // COPY-GEN
   },
 };

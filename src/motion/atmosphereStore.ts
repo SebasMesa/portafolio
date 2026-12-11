@@ -19,6 +19,9 @@ export interface MutableFrameInput {
   pointerVx: number;
   pointerVy: number;
   pointerActive: boolean;
+  easterOverdrive: number;
+  easterWireframe: number;
+  easterPulse: number;
 }
 
 /**
@@ -34,6 +37,9 @@ export const FRAME_INPUT: MutableFrameInput = {
   pointerVx: 0,
   pointerVy: 0,
   pointerActive: false,
+  easterOverdrive: 0,
+  easterWireframe: 0,
+  easterPulse: 0,
 };
 
 let state: AtmosphereState = {

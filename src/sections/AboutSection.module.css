@@ -25,11 +25,11 @@
 .ghostIndex {
   font-family: var(--font-display);
   font-size: clamp(3.2rem, 6.5vw, 5.5rem);
-  font-weight: 300;
+  font-weight: 200;
   line-height: 0.85;
   letter-spacing: -0.04em;
-  color: transparent;
-  -webkit-text-stroke: 1px var(--surface-hairline);
+  color: var(--ink-primary);
+  opacity: 0.14;
   user-select: none;
 }
 

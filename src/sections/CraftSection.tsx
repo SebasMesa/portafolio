@@ -5,30 +5,12 @@ import { gsap } from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { KineticHeadline } from '../components/ui/KineticHeadline.tsx';
 import { ScrollScrubText } from '../components/ui/ScrollScrubText.tsx';
-import { VelocityMarquee } from '../components/ui/VelocityMarquee.tsx';
 import { CRAFT_BANDS } from '../content/craft.ts';
 import { useI18n } from '../i18n/useI18n.ts';
 import type { SectionComponentProps } from './sectionTypes.ts';
 import styles from './CraftSection.module.css';
 
 gsap.registerPlugin(ScrollTrigger);
-
-const MARQUEE_STACK = [
-  'React 19',
-  'TypeScript',
-  'Next.js 16',
-  'Node.js',
-  'PostgreSQL',
-  'Supabase RLS',
-  'WebGL2',
-  'GLSL 300 ES',
-  'Python',
-  'PHP',
-  'MySQL',
-  'Tailwind CSS',
-  'Angular',
-  'Firebase',
-] as const;
 
 export function CraftSection({ sectionId, reducedMotion }: SectionComponentProps) {
   const { locale, dict } = useI18n();
@@ -93,8 +75,6 @@ export function CraftSection({ sectionId, reducedMotion }: SectionComponentProps
             className={styles.manifesto}
           />
         </div>
-
-        <VelocityMarquee items={MARQUEE_STACK} reducedMotion={reducedMotion} />
 
         <ol className={styles.ledger}>
           {CRAFT_BANDS.map((band) => {
