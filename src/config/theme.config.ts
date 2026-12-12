@@ -1,4 +1,4 @@
-export type Polarity = 'obsidian' | 'stone';
+export type Polarity = 'paper' | 'obsidian' | 'stone';
 
 export type OpticalMoodId = 'mineral' | 'campus' | 'bonco' | 'stone' | 'dusk';
 
@@ -31,11 +31,27 @@ export interface OpticalMoodSpec {
 }
 
 /**
- * Paleta de estudio brutalista-arquitectónica calibrada en OKLCH:
- * - obsidian: Carbón de estudio (#07080A) con tinta alabastro (#F4F4F0, >17:1) y acento volt-mint (#4FFFB0)
- * - stone: Alabastro de galería (#ECEAE4) con tinta carbón (#0A0B0E, >15:1) y acento esmeralda (#065F46)
+ * Paleta arquitectónica calibrada en OKLCH con recorrido lumínico entre secciones:
+ * - paper: Blanco puro de estudio (#FAFAF8) en la portada con tinta carbón (#0A0C10, >18:1) y esmeralda (#05694E)
+ * - obsidian: Carbón profundo (#07080A) en Proyectos y Contacto con tinta alabastro (#F4F4F0, >17:1) y volt-mint (#4FFFB0)
+ * - stone: Piedra cálida de galería (#EDEAE2) en Stack y Sobre mí con tinta carbón (#0A0B0E, >15:1) y verde bosque (#065F46)
  */
 export const THEME_TOKENS: Readonly<Record<Polarity, PolaritySurfaceSpec>> = {
+  paper: {
+    bg: '#FAFAF8',
+    bgOklch: 'oklch(0.986 0.002 95)',
+    surface: '#F2F2ED',
+    surfaceElevated: '#FFFFFF',
+    hairline: 'rgba(10, 12, 16, 0.12)',
+    ink: '#0A0C10',
+    inkMuted: '#525763',
+    accent: '#05694E',
+    focus: '#05694E',
+    dockBg: 'rgba(255, 255, 255, 0.86)',
+    dockBorder: 'rgba(10, 12, 16, 0.12)',
+    dockActiveBg: '#0A0C10',
+    dockActiveInk: '#FAFAF8',
+  },
   obsidian: {
     bg: '#07080A',
     bgOklch: 'oklch(0.115 0.006 250)',
@@ -75,14 +91,14 @@ export const THEME_TOKENS: Readonly<Record<Polarity, PolaritySurfaceSpec>> = {
 export const OPTICAL_MOODS: Readonly<Record<OpticalMoodId, OpticalMoodSpec>> = {
   mineral: {
     id: 'mineral',
-    core: [0.055, 0.062, 0.078],
-    caustic: [0.31, 0.96, 0.69],
-    sheen: [0.85, 0.91, 0.98],
-    lightMode: 0,
-    iridescenceAmt: 0.34,
+    core: [0.84, 0.87, 0.90],
+    caustic: [0.08, 0.62, 0.48],
+    sheen: [0.99, 0.99, 0.98],
+    lightMode: 1,
+    iridescenceAmt: 0.28,
     morphShape: 0.0,
-    offsetX: 0.0,
-    offsetZ: 0.0,
+    offsetX: 1.08,
+    offsetZ: -0.35,
   },
   campus: {
     id: 'campus',

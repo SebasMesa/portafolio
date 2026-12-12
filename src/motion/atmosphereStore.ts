@@ -44,7 +44,7 @@ export const FRAME_INPUT: MutableFrameInput = {
 
 let state: AtmosphereState = {
   activeSectionId: 'hero',
-  polarity: 'obsidian',
+  polarity: 'paper',
   baseMood: 'mineral',
   hoverMoodOverride: null,
   activeWorkSlug: null,

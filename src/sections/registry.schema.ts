@@ -1,7 +1,7 @@
 import { z } from 'zod';
 import { LocalizedTextSchema } from '../content/projects.schema.ts';
 
-export const SectionPolaritySchema = z.enum(['obsidian', 'stone']);
+export const SectionPolaritySchema = z.enum(['paper', 'obsidian', 'stone']);
 export const SectionMoodSchema = z.enum(['mineral', 'campus', 'bonco', 'stone', 'dusk']);
 
 export const SectionMetaSchema = z

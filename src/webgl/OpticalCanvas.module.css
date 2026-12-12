@@ -17,6 +17,12 @@
   transition: background-color var(--dur-polar) var(--ease-in-out);
 }
 
+.cssFallback[data-polarity='paper'] {
+  background-image:
+    radial-gradient(56% 48% at 76% 32%, rgba(5, 105, 78, 0.055), transparent 72%),
+    radial-gradient(48% 42% at 18% 82%, rgba(168, 178, 190, 0.14), transparent 74%);
+}
+
 .cssFallback[data-polarity='obsidian'] {
   background-image:
     radial-gradient(62% 54% at 72% 24%, rgba(99, 217, 180, 0.08), transparent 70%),

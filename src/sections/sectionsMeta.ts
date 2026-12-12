@@ -4,7 +4,7 @@ const RAW_SECTIONS_META: readonly SectionMeta[] = [
   {
     id: 'hero',
     index: '01',
-    polarity: 'obsidian',
+    polarity: 'paper',
     mood: 'mineral',
     enabled: true,
     navLabel: { es: 'Inicio', en: 'Home' }, // COPY-GEN

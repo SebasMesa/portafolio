@@ -133,7 +133,7 @@
   height: clamp(5.4rem, 8.5vw, 6.8rem);
   border-radius: 999px;
   border: 1px solid var(--surface-hairline);
-  background-color: rgba(16, 18, 22, 0.72);
+  background-color: var(--surface-elevated);
   color: var(--ink-primary);
   font-family: var(--font-mono);
   font-size: 0.6875rem;

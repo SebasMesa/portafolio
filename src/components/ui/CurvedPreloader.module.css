@@ -7,7 +7,7 @@
   flex-direction: column;
   justify-content: space-between;
   padding: clamp(1.5rem, 4vw, 3rem) var(--gutter);
-  color: #f4f4f0;
+  color: #0a0c10;
 }
 
 .svgCurtain {
@@ -21,7 +21,7 @@
 }
 
 .curtainPath {
-  fill: #07080a;
+  fill: #fafaf8;
 }
 
 .topMeta,
@@ -44,7 +44,7 @@
   font-family: var(--font-mono);
   font-size: var(--text-mono);
   letter-spacing: 0.04em;
-  color: #989da8;
+  color: #525763;
 }
 
 .bottomRow {
@@ -67,7 +67,7 @@
   width: 8px;
   height: 8px;
   border-radius: 999px;
-  background-color: #4fffb0;
+  background-color: #05694e;
 }
 
 @media (prefers-reduced-motion: reduce) {

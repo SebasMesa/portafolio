@@ -12,7 +12,8 @@ describe('sections registry Zod schema & extensibility', () => {
       'contact',
     ]);
     expect(getEnabledSectionsMeta()).toHaveLength(5);
-    expect(SECTIONS_META[0]?.polarity).toBe('obsidian');
+    expect(SECTIONS_META[0]?.polarity).toBe('paper');
+    expect(SECTIONS_META[1]?.polarity).toBe('obsidian');
     expect(SECTIONS_META[2]?.polarity).toBe('stone');
     expect(SECTIONS_META[4]?.polarity).toBe('obsidian');
   });

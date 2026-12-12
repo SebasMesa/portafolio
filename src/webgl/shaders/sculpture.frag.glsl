@@ -192,14 +192,17 @@ void main() {
   float minDim = max(min(uResolution.x, uResolution.y), 1.0);
   vec2 uv = (gl_FragCoord.xy - 0.5 * uResolution) / minDim;
 
-  // Fondos calibrados en espacio lineal para igualar #07080A y #ECEAE4 tras gamma 2.2
+  // Fondos calibrados en espacio lineal para #07080A (obsidian), #ECEAE4 (stone) y #FAFAF8 (paper)
+  float heroFactor = clamp(1.0 - abs(uMorphShape - 0.0), 0.0, 1.0);
   vec3 darkBg = mix(vec3(0.0026, 0.0032, 0.0044), vec3(0.0009, 0.0011, 0.0016), smoothstep(0.0, 1.15, length(uv)));
   darkBg += uCausticColor * exp(-length(uv - uPointer * 0.35) * 2.8) * 0.008;
   if (uEasterPulse > 0.001) {
     darkBg += uCausticColor * exp(-abs(length(uv) - (1.0 - uEasterPulse) * 1.15) * 9.0) * uEasterPulse * 0.045;
   }
   vec3 stoneBg = mix(vec3(0.845, 0.832, 0.792), vec3(0.805, 0.792, 0.752), smoothstep(0.0, 1.25, length(uv)));
-  vec3 bgColor = mix(darkBg, stoneBg, uLightMode);
+  vec3 paperBg = mix(vec3(0.964, 0.964, 0.954), vec3(0.916, 0.922, 0.916), smoothstep(0.0, 1.38, length(uv - vec2(0.18, 0.04))));
+  vec3 lightBg = mix(stoneBg, paperBg, heroFactor);
+  vec3 bgColor = mix(darkBg, lightBg, uLightMode);
 
   vec3 ro = vec3(uPointer.x * 0.34, uPointer.y * 0.22 - uScrollProgress * 0.15, 4.45);
   vec3 ta = vec3(uSculptureOffset.x * 0.25, 0.0, 0.0);
@@ -275,12 +278,16 @@ void main() {
       float backdropAtten = mix(clamp(0.14 + uMorphShape * 0.15, 0.14, 0.50), 0.66, worksWeight);
       metalDark = mix(metalDark, bgColor, backdropAtten);
 
-      vec3 metalLight = mix(vec3(0.68, 0.67, 0.64), env, 0.64) * ao;
-      metalLight += specKey * vec3(1.0) * 0.42;
-      metalLight = mix(metalLight, uCausticColor * 0.28 + vec3(0.88), fresnel * 0.34);
+      vec3 pearlBase = mix(vec3(0.68, 0.67, 0.64), vec3(0.76, 0.79, 0.83), heroWeight);
+      vec3 metalLight = mix(pearlBase, env, mix(0.64, 0.72, heroWeight)) * ao;
+      metalLight += diffKey * vec3(1.0) * (0.14 * heroWeight);
+      metalLight += specKey * vec3(1.0) * mix(0.42, 0.72, heroWeight);
+      metalLight += specRim * uCausticColor * (0.34 * heroWeight);
+      metalLight = mix(metalLight, uCausticColor * 0.36 + vec3(0.92), fresnel * mix(0.34, 0.50, heroWeight));
 
       vec3 surfaceCol = mix(metalDark, metalLight, uLightMode);
-      surfaceCol = mix(surfaceCol, bgColor, uLightMode * 0.56);
+      float lightAtten = mix(0.56, 0.34, heroWeight);
+      surfaceCol = mix(surfaceCol, bgColor, uLightMode * lightAtten);
 
       if (uEasterWireframe > 0.001) {
         vec3 grid = abs(fract(pos * 4.5) - 0.5);
