@@ -91,14 +91,14 @@ export const THEME_TOKENS: Readonly<Record<Polarity, PolaritySurfaceSpec>> = {
 export const OPTICAL_MOODS: Readonly<Record<OpticalMoodId, OpticalMoodSpec>> = {
   mineral: {
     id: 'mineral',
-    core: [0.84, 0.87, 0.90],
-    caustic: [0.08, 0.62, 0.48],
-    sheen: [0.99, 0.99, 0.98],
+    core: [0.14, 0.16, 0.20],
+    caustic: [0.06, 0.54, 0.42],
+    sheen: [0.96, 0.98, 1.0],
     lightMode: 1,
-    iridescenceAmt: 0.28,
+    iridescenceAmt: 0.22,
     morphShape: 0.0,
-    offsetX: 1.08,
-    offsetZ: -0.35,
+    offsetX: 0.96,
+    offsetZ: 0.26,
   },
   campus: {
     id: 'campus',

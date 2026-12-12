@@ -73,17 +73,17 @@ float map(vec3 worldPos) {
   float w2 = clamp(1.0 - abs(uMorphShape - 2.0), 0.0, 1.0);
   float w3 = clamp(1.0 - abs(uMorphShape - 3.0), 0.0, 1.0);
 
-  // Estado 0 (Hero): Torus retorcido + gotas de mercurio atraidas al cursor
+  // Estado 0 (Hero): Escultura fluida en cromo líquido / plata pulida con gotas reactivas al cursor
   float d0 = 10.0;
   if (w0 > 0.001) {
-    vec3 tp = twistY(p, 1.25 + sin(uTime * 0.4) * 0.28);
-    float torus = sdTorus(tp, vec2(1.12, 0.29));
-    vec3 dropA = p - vec3(sin(uTime * 0.7) * 1.15, cos(uTime * 0.56) * 0.72, sin(uTime * 0.42) * 0.55);
-    vec3 dropB = p - vec3(cos(uTime * 0.6) * 0.92, sin(uTime * 0.8) * 0.94, cos(uTime * 0.5) * 0.68);
-    vec3 cursorDrop = p - vec3(uPointer.x * 1.1, uPointer.y * 0.82, 0.42);
-    float blobs = sMin(sdSphere(dropA, 0.44), sdSphere(dropB, 0.36), 0.56);
-    blobs = sMin(blobs, sdSphere(cursorDrop, 0.31), 0.54);
-    d0 = sMin(torus, blobs, 0.48);
+    vec3 tp = twistY(p, 1.22 + sin(uTime * 0.38) * 0.24);
+    float torus = sdTorus(tp, vec2(1.16, 0.31));
+    vec3 dropA = p - vec3(sin(uTime * 0.68) * 1.18, cos(uTime * 0.54) * 0.74, sin(uTime * 0.42) * 0.56);
+    vec3 dropB = p - vec3(cos(uTime * 0.58) * 0.94, sin(uTime * 0.76) * 0.92, cos(uTime * 0.48) * 0.66);
+    vec3 cursorDrop = p - vec3(uPointer.x * 1.08, uPointer.y * 0.80, 0.44);
+    float blobs = sMin(sdSphere(dropA, 0.45), sdSphere(dropB, 0.37), 0.58);
+    blobs = sMin(blobs, sdSphere(cursorDrop, 0.32), 0.54);
+    d0 = sMin(torus, blobs, 0.46);
   }
 
   // Estado 1 (Works): Doble bucle escultórico continuo fundido con núcleo suspendido
@@ -173,6 +173,32 @@ vec3 studioEnvMap(vec3 ref) {
   return mix(darkStudio + softbox, vec3(0.76, 0.75, 0.72) + softbox * 0.38, uLightMode);
 }
 
+vec3 chromeStudioEnv(vec3 ref) {
+  // Estudio fotográfico de alto contraste para plata/cromo líquido sobre fondo blanco:
+  // banderas negras de negative-fill + horizonte metálico curvo + softboxes cenitales y laterales
+  float curve = 0.08 + 0.16 * sin(ref.x * 2.15 + ref.z * 0.85 + uTime * 0.14);
+  float upperMask = smoothstep(curve - 0.16, curve + 0.18, ref.y);
+  float deepFloor = smoothstep(-0.85, -0.05, ref.y);
+
+  vec3 darkFlag = mix(vec3(0.014, 0.017, 0.024), vec3(0.068, 0.078, 0.095), deepFloor);
+  vec3 brushedSilver = mix(vec3(0.34, 0.38, 0.44), vec3(0.86, 0.90, 0.95), smoothstep(0.05, 0.92, ref.y));
+  vec3 env = mix(darkFlag, brushedSilver, upperMask);
+
+  // Banda oscura escultórica de estudio que define el volumen cromado
+  float negBand = exp(-pow((ref.y - (curve - 0.18)) * 4.4, 2.0));
+  env *= mix(1.0, 0.24, negBand * 0.82);
+
+  // Softboxes fotográficos nítidos (reflejo espejo en plata líquida)
+  float keyBox = pow(clamp(dot(ref, normalize(vec3(0.28, 0.88, 0.38))), 0.0, 1.0), 11.0);
+  float stripBox = pow(clamp(dot(ref, normalize(vec3(-0.76, 0.34, 0.55))), 0.0, 1.0), 15.0);
+  float rimBounce = pow(clamp(dot(ref, normalize(vec3(0.74, -0.22, -0.62))), 0.0, 1.0), 7.0);
+
+  env += vec3(2.35, 2.42, 2.52) * keyBox;
+  env += vec3(1.55, 1.62, 1.72) * stripBox;
+  env += mix(vec3(0.74, 0.80, 0.88), uCausticColor, 0.22) * rimBounce * 0.72;
+  return env;
+}
+
 vec3 acesFilmic(vec3 x) {
   const float a = 2.51;
   const float b = 0.03;
@@ -200,7 +226,16 @@ void main() {
     darkBg += uCausticColor * exp(-abs(length(uv) - (1.0 - uEasterPulse) * 1.15) * 9.0) * uEasterPulse * 0.045;
   }
   vec3 stoneBg = mix(vec3(0.845, 0.832, 0.792), vec3(0.805, 0.792, 0.752), smoothstep(0.0, 1.25, length(uv)));
-  vec3 paperBg = mix(vec3(2.45, 2.45, 2.38), vec3(1.88, 1.92, 1.88), smoothstep(0.0, 1.45, length(uv - vec2(0.18, 0.04))));
+  vec3 paperBg = vec3(2.45, 2.45, 2.38);
+  vec2 heroHaloDelta = uv - vec2(uSculptureOffset.x * 0.24, -0.02);
+  paperBg = mix(paperBg, vec3(1.96, 1.99, 2.02), exp(-dot(heroHaloDelta, heroHaloDelta) * 2.8) * 0.24);
+  if (uEasterPulse > 0.001 && heroFactor > 0.05) {
+    paperBg = mix(
+      paperBg,
+      vec3(1.35, 1.95, 1.78),
+      exp(-abs(length(uv) - (1.0 - uEasterPulse) * 1.15) * 8.5) * uEasterPulse * 0.42
+    );
+  }
   vec3 lightBg = mix(stoneBg, paperBg, heroFactor);
   vec3 bgColor = mix(darkBg, lightBg, uLightMode);
 
@@ -278,16 +313,34 @@ void main() {
       float backdropAtten = mix(clamp(0.14 + uMorphShape * 0.15, 0.14, 0.50), 0.66, worksWeight);
       metalDark = mix(metalDark, bgColor, backdropAtten);
 
-      vec3 pearlBase = mix(vec3(0.68, 0.67, 0.64), vec3(0.54, 0.59, 0.64), heroWeight);
-      vec3 metalLight = mix(pearlBase, env, mix(0.64, 0.52, heroWeight)) * ao;
-      metalLight += diffKey * vec3(1.0) * (0.22 * heroWeight);
-      metalLight += specKey * vec3(1.0) * mix(0.42, 0.92, heroWeight);
-      metalLight += specRim * uCausticColor * (0.58 * heroWeight);
-      metalLight = mix(metalLight, uCausticColor * 0.45 + vec3(0.88), fresnel * mix(0.34, 0.56, heroWeight));
+      // Escultura clara: en Stack/About (stone) alabastro tallado; en Hero (paper) plata/cromo líquido de alto contraste
+      vec3 stoneAlabaster = mix(vec3(0.54, 0.53, 0.50), env, 0.62) * ao;
+      stoneAlabaster += specKey * vec3(1.0) * 0.45;
+      stoneAlabaster = mix(stoneAlabaster, uCausticColor * 0.35 + vec3(0.78), fresnel * 0.28);
+      stoneAlabaster = mix(stoneAlabaster, stoneBg, 0.34);
 
+      // Hero Liquid Silver Chrome: reflejo metálico nítido con contorno grafito oscuro que recorta sobre blanco puro
+      float ndv = max(dot(n, -rd), 0.0);
+      vec3 chromeEnv = chromeStudioEnv(ref);
+      float chromeFresnel = pow(1.0 - ndv, 3.2);
+      vec3 chromeBase = chromeEnv * mix(0.26, 1.0, ao);
+      chromeBase += diffKey * vec3(0.18, 0.20, 0.24) * ao;
+      chromeBase += specKey * vec3(2.2, 2.26, 2.35) * 0.88;
+      chromeBase += specRim * mix(vec3(0.82, 0.86, 0.92), uCausticColor, 0.22) * 0.52;
+
+      // Contorno negative-fill en ángulos rasantes para que el borde plateado destaque nítidamente contra #FAFAF8
+      float grazingVelvet = smoothstep(0.02, 0.34, ndv);
+      vec3 chromeEdge = mix(vec3(0.028, 0.035, 0.048), vec3(0.16, 0.19, 0.24), clamp(diffKey, 0.0, 1.0));
+      vec3 chromeHero = mix(chromeEdge, chromeBase, mix(0.28, 1.0, grazingVelvet));
+      chromeHero = mix(chromeHero, mix(vec3(0.92, 0.95, 0.99), uCausticColor * 0.85, 0.18), chromeFresnel * 0.22 * smoothstep(0.08, 0.45, ref.y + 0.3));
+
+      if (uEasterOverdrive > 0.001) {
+        vec3 prismChrome = 0.5 + 0.5 * cos(vec3(0.0, 2.094, 4.188) + chromeFresnel * 5.8 + dot(n, vec3(0.9, 0.7, 0.5)) * 2.4 + uTime * 1.2);
+        chromeHero = mix(chromeHero, prismChrome * (0.48 + 0.95 * chromeFresnel) * ao + specKey * vec3(1.8), uEasterOverdrive * 0.72);
+      }
+
+      vec3 metalLight = mix(stoneAlabaster, chromeHero, heroWeight);
       vec3 surfaceCol = mix(metalDark, metalLight, uLightMode);
-      float lightAtten = mix(0.56, 0.44, heroWeight);
-      surfaceCol = mix(surfaceCol, bgColor, uLightMode * lightAtten);
 
       if (uEasterWireframe > 0.001) {
         vec3 grid = abs(fract(pos * 4.5) - 0.5);
