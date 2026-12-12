@@ -4,6 +4,7 @@ import { gsap } from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { MagneticButton } from '../components/ui/MagneticButton.tsx';
 import { ParticleNameCanvas } from '../components/ui/ParticleNameCanvas.tsx';
+import { PROJECTS } from '../content/projects.ts';
 import { toggleOverdrive, triggerGravityPulse } from '../easterEggs/easterEggStore.ts';
 import { useI18n } from '../i18n/useI18n.ts';
 import { useAtmosphere } from '../motion/atmosphereStore.ts';
@@ -27,7 +28,7 @@ function formatBogotaTime(): string {
   }
 }
 
-export function HeroSection({ sectionId, reducedMotion }: SectionComponentProps) {
+export function HeroSection({ sectionId, reducedMotion, onOpenWork }: SectionComponentProps) {
   const { locale, dict } = useI18n();
   const { introComplete } = useAtmosphere();
   const sectionRef = useRef<HTMLElement | null>(null);
@@ -50,8 +51,8 @@ export function HeroSection({ sectionId, reducedMotion }: SectionComponentProps)
       if (root === null || reducedMotion) return;
 
       gsap.to('[data-hero-name]', {
-        yPercent: -8,
-        opacity: 0.25,
+        yPercent: -6,
+        opacity: 0.32,
         ease: 'none',
         scrollTrigger: {
           trigger: root,
@@ -113,7 +114,27 @@ export function HeroSection({ sectionId, reducedMotion }: SectionComponentProps)
       onPointerCancel={clearHoldTimer}
       onPointerLeave={clearHoldTimer}
     >
-      <div className={styles.stage}>
+      <div className={styles.inner}>
+        <div className={styles.topStatus} data-ready={revealReady ? 'true' : 'false'}>
+          <span className={styles.roleTag}>{dict.hero.roleBadge}</span>
+          <span className={styles.telemetryCluster}>
+            <span>{dict.hero.locationLabel}</span>
+            <span aria-hidden="true" className={styles.sep}>
+              ·
+            </span>
+            <span>
+              {dict.hero.timeZoneLabel} {localTime} COT
+            </span>
+            <span aria-hidden="true" className={styles.sep}>
+              ·
+            </span>
+            <span className={styles.statusCluster}>
+              <span aria-hidden="true" className={styles.pulse} />
+              <span>{dict.hero.availabilityLabel}</span>
+            </span>
+          </span>
+        </div>
+
         <div
           id="hero-display-heading"
           data-hero-name="true"
@@ -127,39 +148,76 @@ export function HeroSection({ sectionId, reducedMotion }: SectionComponentProps)
             revealReady={revealReady}
           />
         </div>
-      </div>
 
-      <div className={styles.bottomBar} data-ready={revealReady ? 'true' : 'false'}>
-        <div className={styles.metaCluster}>
-          <p className={styles.statement}>{dict.hero.statement}</p>
-          <div className={styles.telemetryLine}>
-            <span>{dict.hero.locationLabel}</span>
-            <span>
-              {dict.hero.timeZoneLabel} {localTime} COT
-            </span>
-            <span className={styles.statusCluster}>
-              <span aria-hidden="true" className={styles.pulse} />
-              <span>{dict.hero.availabilityLabel}</span>
-            </span>
+        <div className={styles.valueGrid} data-ready={revealReady ? 'true' : 'false'}>
+          <div className={styles.pitchCol}>
+            <h2 className={styles.headline}>{dict.hero.headline}</h2>
+            <p className={styles.statement}>{dict.hero.statement}</p>
+
+            <div className={styles.ctaRow}>
+              <MagneticButton
+                className={styles.primaryCta}
+                strength={0.28}
+                cursorKind="interact"
+                onClick={() => {
+                  scrollToSection('works', reducedMotion);
+                }}
+              >
+                <span>{dict.hero.exploreCta}</span>
+                <span aria-hidden="true" className={styles.ctaArrow}>
+                  ↓
+                </span>
+              </MagneticButton>
+
+              <MagneticButton
+                className={styles.secondaryCta}
+                strength={0.24}
+                cursorKind="interact"
+                onClick={() => {
+                  scrollToSection('contact', reducedMotion);
+                }}
+              >
+                <span>{dict.hero.contactCta}</span>
+                <span aria-hidden="true">→</span>
+              </MagneticButton>
+            </div>
+          </div>
+
+          <div className={styles.proofCol}>
+            <div className={styles.proofBlock}>
+              <span className={styles.proofLabel}>{dict.hero.specialtyLabel}</span>
+              <p className={styles.proofHeading}>{dict.hero.specialtyValue}</p>
+              <p className={styles.proofMeta}>{dict.hero.specialtyStack}</p>
+            </div>
+
+            <div className={styles.proofBlock}>
+              <span className={styles.proofLabel}>{dict.hero.projectsLabel}</span>
+              <ul className={styles.quickProjects}>
+                {PROJECTS.map((project, idx) => (
+                  <li key={project.slug}>
+                    <button
+                      type="button"
+                      className={styles.quickProjectBtn}
+                      data-cursor="open"
+                      onClick={() => {
+                        onOpenWork(project.slug);
+                      }}
+                    >
+                      <span className={styles.quickIndex}>
+                        {String(idx + 1).padStart(2, '0')}
+                      </span>
+                      <span className={styles.quickTitle}>{project.title}</span>
+                      <span className={styles.quickCategory}>{project.category[locale]}</span>
+                      <span aria-hidden="true" className={styles.quickArrow}>
+                        ↗
+                      </span>
+                    </button>
+                  </li>
+                ))}
+              </ul>
+            </div>
           </div>
         </div>
-
-        <MagneticButton
-          className={styles.exploreOrb}
-          strength={0.36}
-          cursorKind="interact"
-          ariaLabel={dict.hero.exploreCta}
-          onClick={() => {
-            scrollToSection('works', reducedMotion);
-          }}
-        >
-          <span className={styles.orbStack}>
-            <span>{dict.hero.exploreCta}</span>
-            <span aria-hidden="true" className={styles.orbArrow}>
-              ↓
-            </span>
-          </span>
-        </MagneticButton>
       </div>
     </section>
   );
