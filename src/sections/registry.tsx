@@ -2,6 +2,7 @@ import type { ComponentType } from 'react';
 import { HeroSection } from './HeroSection.tsx';
 import { WorksSection } from './WorksSection.tsx';
 import { CraftSection } from './CraftSection.tsx';
+import { EducationSection } from './EducationSection.tsx';
 import { AboutSection } from './AboutSection.tsx';
 import { ContactSection } from './ContactSection.tsx';
 import { getEnabledSectionsMeta } from './sectionsMeta.ts';
@@ -16,6 +17,7 @@ const SECTION_COMPONENTS: Readonly<Record<string, ComponentType<SectionComponent
   hero: HeroSection,
   works: WorksSection,
   craft: CraftSection,
+  education: EducationSection,
   about: AboutSection,
   contact: ContactSection,
 };

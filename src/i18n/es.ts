@@ -141,6 +141,10 @@ export const ES_DICTIONARY: Dictionary = {
     expandLabel: 'Ver más', // COPY-GEN
     collapseLabel: 'Ocultar', // COPY-GEN
   },
+  education: {
+    titleRegular: 'Formación', // COPY-GEN
+    titleLight: 'académica', // COPY-GEN
+  },
   about: {
     titleRegular: 'Sobre', // COPY-GEN
     titleLight: 'mí', // COPY-GEN

@@ -26,8 +26,16 @@ const RAW_SECTIONS_META: readonly SectionMeta[] = [
     navLabel: { es: 'Stack', en: 'Stack' }, // COPY-GEN
   },
   {
-    id: 'about',
+    id: 'education',
     index: '04',
+    polarity: 'obsidian',
+    mood: 'education',
+    enabled: true,
+    navLabel: { es: 'Formación', en: 'Education' }, // COPY-GEN
+  },
+  {
+    id: 'about',
+    index: '05',
     polarity: 'stone',
     mood: 'stone',
     enabled: true,
@@ -35,7 +43,7 @@ const RAW_SECTIONS_META: readonly SectionMeta[] = [
   },
   {
     id: 'contact',
-    index: '05',
+    index: '06',
     polarity: 'obsidian',
     mood: 'dusk',
     enabled: true,

@@ -84,6 +84,10 @@ export interface Dictionary {
     readonly expandLabel: string;
     readonly collapseLabel: string;
   };
+  readonly education: {
+    readonly titleRegular: string;
+    readonly titleLight: string;
+  };
   readonly about: {
     readonly titleRegular: string;
     readonly titleLight: string;

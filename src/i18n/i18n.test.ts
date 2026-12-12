@@ -3,6 +3,7 @@ import { ES_DICTIONARY } from './es.ts';
 import { EN_DICTIONARY } from './en.ts';
 import { PROJECTS } from '../content/projects.ts';
 import { CRAFT_BANDS } from '../content/craft.ts';
+import { EDUCATION_MILESTONES } from '../content/education.ts';
 import { ABOUT_BLOCKS, ABOUT_FACTS } from '../content/about.ts';
 
 function collectStringLeaves(node: unknown, prefix = ''): Record<string, string> {
@@ -41,6 +42,7 @@ describe('i18n dictionaries ES / EN parity', () => {
       EN_DICTIONARY,
       PROJECTS,
       CRAFT_BANDS,
+      EDUCATION_MILESTONES,
       ABOUT_BLOCKS,
       ABOUT_FACTS,
     }).toLowerCase();

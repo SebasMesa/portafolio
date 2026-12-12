@@ -1,0 +1,290 @@
+.education {
+  position: relative;
+  padding: clamp(5rem, 12vh, 8.5rem) var(--gutter) clamp(5.5rem, 12vh, 9rem);
+  color: var(--ink-primary);
+  overflow-x: clip;
+}
+
+.archDivider {
+  position: relative;
+  width: 100%;
+  max-width: var(--max-measure);
+  margin-inline: auto;
+  height: 44px;
+  margin-bottom: clamp(2.25rem, 5.2vh, 3.75rem);
+}
+
+.archSvg {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+.archPath {
+  fill: none;
+  stroke: var(--surface-hairline);
+  stroke-width: 1;
+}
+
+.inner {
+  width: 100%;
+  max-width: var(--max-measure);
+  margin-inline: auto;
+  display: grid;
+  grid-template-columns: minmax(0, 0.78fr) minmax(0, 1.22fr);
+  gap: clamp(2.5rem, 6vw, 5.5rem);
+  align-items: start;
+}
+
+.stickyStage {
+  position: sticky;
+  top: clamp(5.5rem, 13vh, 7.5rem);
+  display: flex;
+  flex-direction: column;
+  gap: clamp(1.75rem, 4vh, 3rem);
+  text-shadow: 0 2px 24px rgba(7, 8, 10, 0.72);
+}
+
+.heading {
+  font-family: var(--font-display);
+  font-size: var(--text-display);
+  font-weight: 600;
+  line-height: 0.94;
+  letter-spacing: -0.035em;
+}
+
+.headingLight {
+  font-weight: 300;
+  color: var(--ink-secondary);
+}
+
+.yearSpotlight {
+  display: flex;
+  flex-direction: column;
+  gap: 0.85rem;
+  padding-top: 1.35rem;
+  border-top: 1px solid var(--surface-hairline);
+}
+
+.yearMask {
+  overflow: hidden;
+  min-height: clamp(4.6rem, 9.2vw, 8.6rem);
+  display: flex;
+  align-items: flex-end;
+}
+
+.yearMonument {
+  display: inline-block;
+  font-family: var(--font-signature);
+  font-size: clamp(4.4rem, 8.8vw, 8.2rem);
+  font-weight: 700;
+  line-height: 0.9;
+  letter-spacing: -0.045em;
+  font-variant-numeric: tabular-nums;
+  color: var(--ink-primary);
+}
+
+.spotlightCaption {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+}
+
+.spotlightStage {
+  font-family: var(--font-body);
+  font-size: 0.95rem;
+  font-weight: 500;
+  color: var(--ink-primary);
+}
+
+.spotlightInst {
+  font-family: var(--font-mono);
+  font-size: var(--text-mono);
+  color: var(--ink-secondary);
+}
+
+.segmentRail {
+  display: flex;
+  align-items: center;
+  gap: 0.45rem;
+  padding-top: 0.4rem;
+}
+
+.segment {
+  height: 2px;
+  width: 2.25rem;
+  border-radius: 999px;
+  background-color: var(--surface-hairline);
+  transition:
+    background-color 240ms var(--ease-out),
+    transform 240ms var(--ease-out);
+  transform-origin: left center;
+}
+
+.segment[data-active='true'] {
+  background-color: var(--ink-accent);
+  transform: scaleX(1.32);
+}
+
+.ledger {
+  display: flex;
+  flex-direction: column;
+  border-top: 1px solid var(--surface-hairline);
+}
+
+.rowItem {
+  position: relative;
+  border-bottom: 1px solid var(--surface-hairline);
+  transition: opacity 280ms var(--ease-out);
+}
+
+.rowItem[data-dimmed='true'] {
+  opacity: 0.44;
+}
+
+.rowItem::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: -1px;
+  height: 1px;
+  background-color: var(--ink-accent);
+  transform-origin: left center;
+  transform: scaleX(0);
+  transition: transform 380ms var(--ease-out);
+  pointer-events: none;
+}
+
+.rowItem[data-active='true']::after {
+  transform: scaleX(1);
+}
+
+.rowButton {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.72rem;
+  padding: clamp(1.85rem, 4vh, 2.8rem) 0;
+  text-align: left;
+  color: inherit;
+  transition: transform var(--dur-press) var(--ease-out);
+}
+
+.rowButton:active {
+  transform: scale(0.994);
+}
+
+.metaRow {
+  width: 100%;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem 1rem;
+}
+
+.metaLeft {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.85rem;
+}
+
+.rowIndex {
+  font-family: var(--font-mono);
+  font-size: var(--text-mono);
+  font-variant-numeric: tabular-nums;
+  color: var(--ink-accent);
+}
+
+.period {
+  font-family: var(--font-mono);
+  font-size: var(--text-mono);
+  font-variant-numeric: tabular-nums;
+  color: var(--ink-secondary);
+}
+
+.statusBadge {
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  letter-spacing: 0.02em;
+  padding: 0.24rem 0.68rem;
+  border-radius: 999px;
+  border: 1px solid var(--surface-hairline);
+  color: var(--ink-secondary);
+}
+
+.statusBadge[data-status='in-progress'] {
+  border-color: color-mix(in srgb, var(--ink-accent) 45%, transparent);
+  color: var(--ink-accent);
+  background-color: color-mix(in srgb, var(--ink-accent) 9%, transparent);
+}
+
+.milestoneTitle {
+  font-family: var(--font-display);
+  font-size: clamp(1.65rem, 2.7vw, 2.5rem);
+  font-weight: 500;
+  line-height: 1.04;
+  letter-spacing: -0.028em;
+  color: var(--ink-primary);
+  transition: transform 280ms var(--ease-out);
+}
+
+.institution {
+  font-family: var(--font-body);
+  font-size: clamp(0.98rem, 1.08vw, 1.08rem);
+  font-weight: 500;
+  color: rgba(244, 244, 240, 0.88);
+}
+
+.summary {
+  font-family: var(--font-body);
+  font-size: var(--text-body);
+  line-height: 1.62;
+  color: rgba(244, 244, 240, 0.72);
+  max-inline-size: 52ch;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .rowItem[data-active='true'] .milestoneTitle,
+  .rowButton:hover .milestoneTitle {
+    transform: translate3d(6px, 0, 0);
+  }
+}
+
+@media (max-width: 920px) {
+  .inner {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 2.25rem;
+  }
+
+  .stickyStage {
+    position: static;
+    gap: 1.4rem;
+  }
+
+  .yearMask {
+    min-height: 4.4rem;
+  }
+
+  .yearMonument {
+    font-size: clamp(3.6rem, 16vw, 5.2rem);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .rowItem,
+  .rowItem::after,
+  .rowButton,
+  .milestoneTitle,
+  .segment {
+    transition: none;
+  }
+
+  .rowButton:active,
+  .rowItem[data-active='true'] .milestoneTitle,
+  .rowButton:hover .milestoneTitle {
+    transform: none;
+  }
+}
