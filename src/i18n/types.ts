@@ -2,17 +2,21 @@ export type Locale = 'es' | 'en';
 
 export interface CampusLessonSpec {
   readonly id: string;
+  readonly index: string;
   readonly label: string;
+  readonly title: string;
   readonly prompt: string;
-  readonly assertion: string;
+  readonly previewHeading: string;
+  readonly previewSubtitle: string;
+  readonly checkLabel: string;
 }
 
 export interface BoncoLayerSpec {
   readonly id: string;
+  readonly index: string;
   readonly label: string;
   readonly tech: string;
   readonly description: string;
-  readonly snippet: string;
 }
 
 export interface Dictionary {
@@ -50,22 +54,25 @@ export interface Dictionary {
     readonly visitLive: string;
     readonly featuredTag: string;
     readonly projectSwitcherLabel: string;
+    readonly stackNoteLabel: string;
     readonly campusWorkbench: {
-      readonly themeLight: string;
-      readonly themeDark: string;
       readonly statusLabel: string;
-      readonly modeTopology: string;
-      readonly modeLiveEditor: string;
-      readonly packagesHeading: string;
-      readonly topologyHint: string;
+      readonly modePractice: string;
+      readonly modeStructure: string;
+      readonly stepsHint: string;
       readonly livePreviewLabel: string;
       readonly livePassBadge: string;
       readonly toggleLayoutLabel: string;
+      readonly layoutColumnsLabel: string;
+      readonly layoutStackLabel: string;
+      readonly architectureIntro: string;
+      readonly moduleTitles: Readonly<Record<string, string>>;
       readonly lessons: readonly CampusLessonSpec[];
     };
     readonly boncoBlueprint: {
       readonly statusLabel: string;
       readonly layersHeading: string;
+      readonly flowHint: string;
       readonly detailsHint: string;
       readonly layers: readonly BoncoLayerSpec[];
     };

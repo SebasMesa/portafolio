@@ -9,16 +9,16 @@ const RAW_PROJECTS: readonly ProjectRecord[] = [
     opticalMood: 'campus',
     visualKind: 'interactive-campus',
     category: {
-      es: 'Plataforma Educativa & Arquitectura Web',
-      en: 'Educational Platform & Web Architecture',
+      es: 'Plataforma Educativa de Programación',
+      en: 'Interactive Learning Platform',
     },
     summary: {
-      es: 'Plataforma educativa práctica de programación web en español enfocada en educación media (grados 10° y 11°), donde el estudiante aprende escribiendo código real (HTML, CSS y JavaScript) directamente en el navegador con retroalimentación paso a paso y verificación automática.',
-      en: 'Hands-on Spanish-language web programming platform designed for secondary education (grades 10 and 11), where students learn by writing real HTML, CSS, and JavaScript code directly in the browser with step-by-step feedback and automated verification.',
+      es: 'Plataforma web en español pensada para estudiantes de grados 10° y 11°. Permite aprender a construir páginas reales (HTML, CSS y JavaScript) directamente desde el navegador, con guía paso a paso y corrección automática al instante.',
+      en: 'Spanish-language web learning platform built for grades 10 and 11. Students learn to build real websites (HTML, CSS, and JavaScript) directly in the browser, with step-by-step guidance and instant automatic feedback.',
     },
     scope: {
-      es: 'Currículo interactivo en navegador con editor real de código, guía paso a paso por lección, pruebas automáticas del resultado y base de datos preparada para persistencia y autenticación segura.',
-      en: 'Interactive in-browser curriculum featuring a live code editor, step-by-step lesson guidance, automated verification checks, and a database foundation ready for persistent student progress and secure authentication.',
+      es: 'Lecciones prácticas en el navegador sin necesidad de instalar programas: editor real de código, guía paso a paso, comprobación automática de cada ejercicio y base de datos lista para guardar el avance de cada estudiante.',
+      en: 'Hands-on browser lessons with zero setup required: live code editor, step-by-step instructions, automatic exercise verification, and a database ready to save student progress securely.',
     },
     architecture: {
       overview: {
@@ -36,8 +36,8 @@ const RAW_PROJECTS: readonly ProjectRecord[] = [
         {
           path: 'packages/ui',
           responsibility: {
-            es: 'Sistema de diseño propio: 15 componentes accesibles sobre @base-ui/react, tokens OKLCH y 5 primitivos de decoración adaptados al hardware.',
-            en: 'Custom design system: 15 accessible components built on @base-ui/react, OKLCH tokens, and 5 hardware-adaptive decorative primitives.',
+            es: 'Sistema visual propio: 15 componentes accesibles sobre @base-ui/react, paleta de color calibrada y 5 elementos gráficos adaptados a cada dispositivo.',
+            en: 'Custom visual system: 15 accessible components built on @base-ui/react, calibrated color palette, and 5 hardware-adaptive decorative primitives.',
           },
         },
         {
@@ -66,12 +66,12 @@ const RAW_PROJECTS: readonly ProjectRecord[] = [
     engineeringDecisions: [
       {
         title: {
-          es: 'Sistema de diseño propio sobre tokens OKLCH',
-          en: 'Custom design system built on OKLCH tokens',
+          es: 'Sistema visual accesible y adaptable',
+          en: 'Accessible & adaptive design system',
         },
         detail: {
-          es: 'Temas calibrados matemáticamente (Cámara clara #F6F7F4 y Tinta fría #090B0F), 15 componentes accesibles sobre @base-ui/react, 5 primitivos de decoración por capacidad de hardware y tipografía autoalojada.',
-          en: 'Mathematically calibrated perceptual themes (Cámara clara #F6F7F4 and Tinta fría #090B0F), 15 accessible components on @base-ui/react, 5 hardware-tiered decorative primitives, and self-hosted fonts.',
+          es: 'Contraste calibrado para lectura cómoda, 15 componentes accesibles sobre @base-ui/react, 5 primitivos visuales según la capacidad del dispositivo y tipografía autoalojada.',
+          en: 'Calibrated contrast for comfortable reading, 15 accessible components on @base-ui/react, 5 hardware-tiered decorative primitives, and self-hosted fonts.',
         },
       },
       {
@@ -119,8 +119,8 @@ const RAW_PROJECTS: readonly ProjectRecord[] = [
       en: 'Web Catalog & Digital Presence',
     },
     summary: {
-      es: 'Digitalización del catálogo de productos y presencia online profesional para visualizar colecciones de moda de manera fluida y estructurada.',
-      en: 'Digitalization of the product catalog and professional online presence to showcase fashion collections smoothly and cohesively.',
+      es: 'Sitio web comercial y catálogo digital para una empresa textil. Ordena sus colecciones y productos en una experiencia clara, rápida y fácil de recorrer desde cualquier dispositivo.',
+      en: 'Commercial website and digital catalog for a textile company. Organizes fashion collections and products into a clear, fast, easy-to-browse experience on any device.',
     },
     stack: ['PHP', 'TailwindCSS', 'MySQL'],
     gallery: [

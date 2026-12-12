@@ -38,66 +38,91 @@ export const EN_DICTIONARY: Dictionary = {
     visitLive: 'Live site', // COPY-GEN
     featuredTag: 'Main project', // COPY-GEN
     projectSwitcherLabel: 'Project selector', // COPY-GEN
+    stackNoteLabel: 'Technologies used', // COPY-GEN
     campusWorkbench: {
-      themeLight: 'Cámara clara',
-      themeDark: 'Tinta fría',
-      statusLabel: 'Live OKLCH', // COPY-GEN
-      modeTopology: 'Modules', // COPY-GEN
-      modeLiveEditor: 'Editor', // COPY-GEN
-      packagesHeading: 'pnpm Monorepo', // COPY-GEN
-      topologyHint: 'Select any package to see its responsibility.', // COPY-GEN
-      livePreviewLabel: 'Interactive lesson · Grades 10 & 11', // COPY-GEN
-      livePassBadge: 'Checks passing', // COPY-GEN
-      toggleLayoutLabel: 'Toggle Grid / Column', // COPY-GEN
+      statusLabel: 'Campus · Grades 10 & 11', // COPY-GEN
+      modePractice: 'How it works', // COPY-GEN
+      modeStructure: 'Under the hood', // COPY-GEN
+      stepsHint: 'Choose a learning stage to see it in action:', // COPY-GEN
+      livePreviewLabel: 'Live visual output', // COPY-GEN
+      livePassBadge: 'Automatic check ready', // COPY-GEN
+      toggleLayoutLabel: 'Switch layout (1 or 2 columns)', // COPY-GEN
+      layoutColumnsLabel: 'Two-column view', // COPY-GEN
+      layoutStackLabel: 'Single-column view', // COPY-GEN
+      architectureIntro:
+        'The platform is split into 5 clear modules so the interface, lesson content, and student progress stay clean and reliable:', // COPY-GEN
+      moduleTitles: {
+        'apps/web': 'Main web application', // COPY-GEN
+        'packages/ui': 'Accessible visual system', // COPY-GEN
+        'packages/config': 'Shared language & settings', // COPY-GEN
+        'packages/db': 'Database & security', // COPY-GEN
+        'packages/content': 'Guided lessons & exercises', // COPY-GEN
+      },
       lessons: [
         {
-          id: 'semantic',
-          label: '01 <main>',
-          prompt: 'Semantic HTML layout with header, headline, and main content region.', // COPY-GEN
-          assertion: 'assertHtml("<main>") · PASS',
+          id: 'structure',
+          index: '01',
+          label: 'Structure',
+          title: 'Students build real web pages right in the browser', // COPY-GEN
+          prompt:
+            'No software installation needed: write real content directly online and see it take shape immediately.', // COPY-GEN
+          previewHeading: 'My first web page', // COPY-GEN
+          previewSubtitle: 'Step-by-step guided HTML practice.', // COPY-GEN
+          checkLabel: '✓ Page structure validated', // COPY-GEN
         },
         {
-          id: 'grid',
-          label: '02 CSS Grid',
-          prompt: 'Responsive browser grid checked against computed layout styles.', // COPY-GEN
-          assertion: 'assertCss("display: grid") · PASS',
+          id: 'design',
+          index: '02',
+          label: 'Visual layout',
+          title: 'Experiment with columns and responsive layouts live', // COPY-GEN
+          prompt:
+            'Test how sections arrange on screen—from multi-column desktop grids to mobile stacks—in real time.', // COPY-GEN
+          previewHeading: 'Responsive design', // COPY-GEN
+          previewSubtitle: 'Content blocks adapt cleanly to any screen.', // COPY-GEN
+          checkLabel: '✓ Clean responsive layout', // COPY-GEN
         },
         {
-          id: 'oklch',
-          label: '03 OKLCH',
-          prompt: 'Calibrated perceptual contrast between Cámara clara and Tinta fría.', // COPY-GEN
-          assertion: 'assertContrast(>= 4.5:1) · PASS',
+          id: 'verify',
+          index: '03',
+          label: 'Instant check',
+          title: 'Every exercise gets checked automatically', // COPY-GEN
+          prompt:
+            'Once a step is completed, the platform verifies the actual result and guides the student if anything needs adjusting.', // COPY-GEN
+          previewHeading: 'Verified practice', // COPY-GEN
+          previewSubtitle: 'Ready to continue to the next lesson.', // COPY-GEN
+          checkLabel: '✓ Exercise checks passing', // COPY-GEN
         },
       ],
     },
     boncoBlueprint: {
-      statusLabel: 'Production · bonco.com.co', // COPY-GEN
-      layersHeading: 'Web architecture', // COPY-GEN
-      detailsHint: 'Site screenshot opens in project details', // COPY-GEN
+      statusLabel: 'Bonco S.A.S · Live website', // COPY-GEN
+      layersHeading: 'How the site works', // COPY-GEN
+      flowHint: 'Explore each part to see what powers bonco.com.co:', // COPY-GEN
+      detailsHint: 'Full site screenshot opens in project details', // COPY-GEN
       layers: [
         {
           id: 'frontend',
-          label: '01 Frontend',
+          index: '01',
+          label: 'Visual storefront',
           tech: 'TailwindCSS',
           description:
-            'Responsive catalog UI crafted to browse intimate fashion textile collections smoothly.', // COPY-GEN
-          snippet: `<section class="catalog-grid">\n  <!-- Responsive textile collections -->\n  <article>Bonco S.A.S</article>\n</section>`,
+            'Clean, mobile-friendly presentation crafted so visitors browse intimate fashion textile collections smoothly.', // COPY-GEN
         },
         {
           id: 'backend',
-          label: '02 Server',
+          index: '02',
+          label: 'Dynamic page rendering',
           tech: 'PHP',
           description:
-            'Server-side application rendering product catalog pages and collection structure.', // COPY-GEN
-          snippet: `<?php\n// Dynamic catalog view rendering\n$collections = $catalog->getActive();`,
+            'Server logic organizing and serving each product collection page cleanly and reliably.', // COPY-GEN
         },
         {
           id: 'database',
-          label: '03 Data',
+          index: '03',
+          label: 'Structured product catalog',
           tech: 'MySQL',
           description:
-            'Relational storage backing Bonco S.A.S product entries, categories, and catalog items.', // COPY-GEN
-          snippet: `SELECT id, name, category\nFROM products\nWHERE published = 1;`,
+            'Relational database storing Bonco S.A.S products, categories, and catalog entries cleanly.', // COPY-GEN
         },
       ],
     },

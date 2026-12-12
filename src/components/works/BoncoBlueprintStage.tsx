@@ -8,16 +8,10 @@ interface BoncoBlueprintStageProps {
   readonly onOpenDetails: () => void;
 }
 
-const LAYER_POSITIONS: ReadonlyArray<{ readonly x: number; readonly y: number }> = [
-  { x: 74, y: 74 },
-  { x: 210, y: 74 },
-  { x: 346, y: 74 },
-];
-
 /**
- * Representación arquitectónica sin capturas de Bonco S.A.S para la vista principal:
- * diagrama interactivo del flujo TailwindCSS -> PHP -> MySQL sobre cristal oscuro,
- * reservando la captura real del sitio únicamente para el modal de detalles.
+ * Escenario claro y sin capturas en portada de Bonco S.A.S, alineado con la
+ * estética de "Stack técnico" (filas numeradas con filetes finos y lenguaje directo).
+ * La captura real del sitio aparece únicamente al abrir los detalles.
  */
 export function BoncoBlueprintStage({ openLabel, onOpenDetails }: BoncoBlueprintStageProps) {
   const { dict } = useI18n();
@@ -26,10 +20,6 @@ export function BoncoBlueprintStage({ openLabel, onOpenDetails }: BoncoBlueprint
   const bp = dict.works.boncoBlueprint;
   const activeLayer = bp.layers[selectedIdx] ?? bp.layers[0];
   if (activeLayer === undefined) return null;
-
-  const firstNode = LAYER_POSITIONS[0] ?? { x: 74, y: 74 };
-  const middleNode = LAYER_POSITIONS[1] ?? { x: 210, y: 74 };
-  const lastNode = LAYER_POSITIONS[2] ?? { x: 346, y: 74 };
 
   return (
     <div className={styles.stage}>
@@ -42,120 +32,45 @@ export function BoncoBlueprintStage({ openLabel, onOpenDetails }: BoncoBlueprint
       </div>
 
       <div className={styles.body}>
-        <div className={styles.pipelineGrid}>
-          <div className={styles.graphCard}>
-            <div className={styles.graphMeta}>
-              <span>TailwindCSS → PHP → MySQL</span>
-              <span>3 capas</span>
-            </div>
+        <p className={styles.flowHint}>{bp.flowHint}</p>
 
-            <svg
-              viewBox="0 0 420 148"
-              role="img"
-              aria-label={bp.layersHeading}
-              className={styles.svgGraph}
-            >
-              <line
-                x1={firstNode.x}
-                y1={firstNode.y}
-                x2={middleNode.x}
-                y2={middleNode.y}
-                className={styles.edgeBase}
-              />
-              <line
-                x1={middleNode.x}
-                y1={middleNode.y}
-                x2={lastNode.x}
-                y2={lastNode.y}
-                className={styles.edgeBase}
-              />
+        <ol className={styles.ledger}>
+          {bp.layers.map((layer, idx) => {
+            const isOpen = idx === selectedIdx;
+            return (
+              <li key={layer.id} className={styles.layerItem}>
+                <button
+                  type="button"
+                  aria-expanded={isOpen}
+                  className={styles.layerTrigger}
+                  data-active={isOpen ? 'true' : 'false'}
+                  onClick={() => {
+                    setSelectedIdx(idx);
+                  }}
+                >
+                  <span className={styles.layerIndex}>{layer.index}</span>
+                  <span className={styles.layerTitle}>{layer.label}</span>
+                  <span className={styles.layerTechBadge}>{layer.tech}</span>
+                </button>
 
-              <line
-                x1={firstNode.x}
-                y1={firstNode.y}
-                x2={middleNode.x}
-                y2={middleNode.y}
-                className={styles.edgeSignal}
-              />
-              <line
-                x1={middleNode.x}
-                y1={middleNode.y}
-                x2={lastNode.x}
-                y2={lastNode.y}
-                className={styles.edgeSignal}
-              />
-
-              {bp.layers.map((layer, idx) => {
-                const pos = LAYER_POSITIONS[idx] ?? firstNode;
-                const isSelected = idx === selectedIdx;
-                return (
-                  <g key={layer.id}>
-                    <circle
-                      cx={pos.x}
-                      cy={pos.y}
-                      r={isSelected ? 15 : 10}
-                      fill={isSelected ? 'var(--bc-accent)' : 'var(--bc-panel)'}
-                      stroke={isSelected ? 'var(--bc-accent)' : 'var(--bc-border)'}
-                      strokeWidth="1.5"
-                    />
-                    <text
-                      x={pos.x}
-                      y={pos.y + 34}
-                      textAnchor="middle"
-                      fill={isSelected ? 'var(--bc-ink)' : 'var(--bc-muted)'}
-                      fontSize="11"
-                      fontFamily="var(--font-mono)"
+                <AnimatePresence initial={false}>
+                  {isOpen ? (
+                    <motion.div
+                      key={`${layer.id}-panel`}
+                      initial={{ opacity: 0, y: -4 }}
+                      animate={{ opacity: 1, y: 0 }}
+                      exit={{ opacity: 0, y: -4 }}
+                      transition={{ duration: 0.2, ease: [0.23, 1, 0.32, 1] }}
+                      className={styles.layerPanel}
                     >
-                      {layer.tech}
-                    </text>
-                  </g>
-                );
-              })}
-            </svg>
-
-            <div role="tablist" aria-label={bp.layersHeading} className={styles.layerTabs}>
-              {bp.layers.map((layer, idx) => {
-                const isSelected = idx === selectedIdx;
-                return (
-                  <button
-                    key={layer.id}
-                    type="button"
-                    role="tab"
-                    aria-selected={isSelected}
-                    className={styles.layerBtn}
-                    data-active={isSelected ? 'true' : 'false'}
-                    onClick={() => {
-                      setSelectedIdx(idx);
-                    }}
-                  >
-                    <span>{layer.label}</span>
-                    <span className={styles.layerTech}>{layer.tech}</span>
-                  </button>
-                );
-              })}
-            </div>
-          </div>
-
-          <AnimatePresence mode="wait">
-            <motion.div
-              key={activeLayer.id}
-              initial={{ opacity: 0, y: 6 }}
-              animate={{ opacity: 1, y: 0 }}
-              exit={{ opacity: 0, y: -6 }}
-              transition={{ duration: 0.2, ease: [0.23, 1, 0.32, 1] }}
-              className={styles.detailCard}
-            >
-              <div className={styles.detailHead}>
-                <code className={styles.detailTitle}>{activeLayer.tech}</code>
-                <span className={styles.detailIdx}>{activeLayer.label}</span>
-              </div>
-              <p className={styles.detailDesc}>{activeLayer.description}</p>
-              <pre className={styles.codeBlock}>
-                <code>{activeLayer.snippet}</code>
-              </pre>
-            </motion.div>
-          </AnimatePresence>
-        </div>
+                      <p className={styles.layerDesc}>{layer.description}</p>
+                    </motion.div>
+                  ) : null}
+                </AnimatePresence>
+              </li>
+            );
+          })}
+        </ol>
       </div>
 
       <div className={styles.bottomBar}>

@@ -39,66 +39,91 @@ export const ES_DICTIONARY: Dictionary = {
     visitLive: 'Ir al sitio', // COPY-GEN
     featuredTag: 'Proyecto principal', // COPY-GEN
     projectSwitcherLabel: 'Selector de proyectos', // COPY-GEN
+    stackNoteLabel: 'Tecnologías utilizadas', // COPY-GEN
     campusWorkbench: {
-      themeLight: 'Cámara clara',
-      themeDark: 'Tinta fría',
-      statusLabel: 'OKLCH en vivo', // COPY-GEN
-      modeTopology: 'Módulos', // COPY-GEN
-      modeLiveEditor: 'Editor', // COPY-GEN
-      packagesHeading: 'Monorepo pnpm', // COPY-GEN
-      topologyHint: 'Selecciona un paquete para ver qué resuelve.', // COPY-GEN
-      livePreviewLabel: 'Práctica interactiva · 10° y 11°', // COPY-GEN
-      livePassBadge: 'Pruebas OK', // COPY-GEN
-      toggleLayoutLabel: 'Alternar Grid / Columna', // COPY-GEN
+      statusLabel: 'Campus · Grados 10° y 11°', // COPY-GEN
+      modePractice: 'Cómo funciona', // COPY-GEN
+      modeStructure: 'Cómo está hecho', // COPY-GEN
+      stepsHint: 'Elige una etapa del aprendizaje para verla en acción:', // COPY-GEN
+      livePreviewLabel: 'Ejemplo visual del resultado', // COPY-GEN
+      livePassBadge: 'Comprobación automática lista', // COPY-GEN
+      toggleLayoutLabel: 'Cambiar vista (1 o 2 columnas)', // COPY-GEN
+      layoutColumnsLabel: 'Vista en dos columnas', // COPY-GEN
+      layoutStackLabel: 'Vista en una columna', // COPY-GEN
+      architectureIntro:
+        'El proyecto está organizado en 5 partes independientes para que el diseño, el contenido de cada clase y los datos de los estudiantes funcionen en orden:', // COPY-GEN
+      moduleTitles: {
+        'apps/web': 'Aplicación web principal', // COPY-GEN
+        'packages/ui': 'Diseño e interfaz accesible', // COPY-GEN
+        'packages/config': 'Ajustes e idioma compartidos', // COPY-GEN
+        'packages/db': 'Base de datos y seguridad', // COPY-GEN
+        'packages/content': 'Lecciones y ejercicios guiados', // COPY-GEN
+      },
       lessons: [
         {
-          id: 'semantic',
-          label: '01 <main>',
-          prompt: 'Estructura HTML semántica con cabecera, titular y contenido principal.', // COPY-GEN
-          assertion: 'assertHtml("<main>") · PASS',
+          id: 'structure',
+          index: '01',
+          label: 'Estructura',
+          title: 'El estudiante arma la página desde el navegador', // COPY-GEN
+          prompt:
+            'No necesita instalar nada: escribe el contenido principal directamente en la web y ve al momento cómo toma forma.', // COPY-GEN
+          previewHeading: 'Mi primera página web', // COPY-GEN
+          previewSubtitle: 'Práctica guiada en HTML real paso a paso.', // COPY-GEN
+          checkLabel: '✓ Estructura principal correcta', // COPY-GEN
         },
         {
-          id: 'grid',
-          label: '02 CSS Grid',
-          prompt: 'Retícula responsiva verificada directo sobre estilos computados.', // COPY-GEN
-          assertion: 'assertCss("display: grid") · PASS',
+          id: 'design',
+          index: '02',
+          label: 'Diseño visual',
+          title: 'Ajusta colores y distribución en tiempo real', // COPY-GEN
+          prompt:
+            'Prueba cómo organizar bloques en pantalla (en dos columnas o en una sola para celular) viendo el cambio de inmediato.', // COPY-GEN
+          previewHeading: 'Diseño adaptable', // COPY-GEN
+          previewSubtitle: 'Los bloques se reacomodan automáticamente.', // COPY-GEN
+          checkLabel: '✓ Diseño ordenado y legible', // COPY-GEN
         },
         {
-          id: 'oklch',
-          label: '03 OKLCH',
-          prompt: 'Contraste calibrado entre los temas Cámara clara y Tinta fría.', // COPY-GEN
-          assertion: 'assertContrast(>= 4.5:1) · PASS',
+          id: 'verify',
+          index: '03',
+          label: 'Revisión al instante',
+          title: 'Cada ejercicio se corrige automáticamente', // COPY-GEN
+          prompt:
+            'Al completar un paso, la plataforma comprueba el resultado real y guía al estudiante si hace falta ajustar algo.', // COPY-GEN
+          previewHeading: 'Práctica verificada', // COPY-GEN
+          previewSubtitle: 'Listo para avanzar a la siguiente lección.', // COPY-GEN
+          checkLabel: '✓ Pruebas del ejercicio superadas', // COPY-GEN
         },
       ],
     },
     boncoBlueprint: {
-      statusLabel: 'Producción · bonco.com.co', // COPY-GEN
-      layersHeading: 'Arquitectura web', // COPY-GEN
-      detailsHint: 'La captura del sitio se muestra al ver detalles', // COPY-GEN
+      statusLabel: 'Bonco S.A.S · Sitio web en vivo', // COPY-GEN
+      layersHeading: 'Cómo funciona el sitio', // COPY-GEN
+      flowHint: 'Recorre cada parte para ver qué resuelve en bonco.com.co:', // COPY-GEN
+      detailsHint: 'La captura real del sitio se abre al ver detalles', // COPY-GEN
       layers: [
         {
           id: 'frontend',
-          label: '01 Interfaz',
+          index: '01',
+          label: 'Imagen y catálogo visual',
           tech: 'TailwindCSS',
           description:
-            'Presentación responsiva del catálogo textil de moda íntima pensada para navegar colecciones de forma fluida.', // COPY-GEN
-          snippet: `<section class="catalog-grid">\n  <!-- Colecciones textiles responsivas -->\n  <article>Bonco S.A.S</article>\n</section>`,
+            'Diseño limpio y adaptable a cualquier pantalla para mostrar colecciones textiles de moda íntima de forma ordenada y atractiva.', // COPY-GEN
         },
         {
           id: 'backend',
-          label: '02 Servidor',
+          index: '02',
+          label: 'Construcción de cada página',
           tech: 'PHP',
           description:
-            'Lógica de servidor encargada de renderizar vistas del catálogo de productos y estructurar cada colección.', // COPY-GEN
-          snippet: `<?php\n// Renderizado dinámico del catálogo\n$collections = $catalog->getActive();`,
+            'Se encarga de armar dinámicamente las vistas de cada colección para que todo cargue con claridad y rapidez.', // COPY-GEN
         },
         {
           id: 'database',
-          label: '03 Datos',
+          index: '03',
+          label: 'Catálogo organizado',
           tech: 'MySQL',
           description:
-            'Almacenamiento relacional de productos, categorías y fichas del catálogo comercial de Bonco S.A.S.', // COPY-GEN
-          snippet: `SELECT id, name, category\nFROM products\nWHERE published = 1;`,
+            'Base de datos donde se guardan y estructuran los productos y categorías comerciales de Bonco S.A.S.', // COPY-GEN
         },
       ],
     },

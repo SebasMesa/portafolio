@@ -38,6 +38,8 @@ describe('i18n dictionaries ES / EN parity', () => {
     expect(serialized).not.toContain('pabellón');
     expect(serialized).not.toContain('eyebrow');
     expect(serialized).not.toContain('6.2442');
+    expect(serialized).not.toContain('cámara clara');
+    expect(serialized).not.toContain('tinta fría');
     expect(serialized).not.toContain('obra seleccionada');
     expect(serialized).not.toContain('oficio técnico');
   });

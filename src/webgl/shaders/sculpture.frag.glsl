@@ -46,16 +46,6 @@ float sdTorus(vec3 p, vec2 t) {
   return length(q) - t.y;
 }
 
-float sdRoundBox(vec3 p, vec3 b, float r) {
-  vec3 q = abs(p) - b;
-  return length(max(q, 0.0)) + min(max(q.x, max(q.y, q.z)), 0.0) - r;
-}
-
-float sdOctahedron(vec3 p, float s) {
-  p = abs(p);
-  return (p.x + p.y + p.z - s) * 0.57735027;
-}
-
 vec3 twistY(vec3 p, float amt) {
   float c = cos(amt * p.y);
   float s = sin(amt * p.y);
@@ -96,30 +86,28 @@ float map(vec3 worldPos) {
     d0 = sMin(torus, blobs, 0.48);
   }
 
-  // Estado 1 (Works): Cristal octaédrico biselado + doble giroscopio orbital mecánico
+  // Estado 1 (Works): Doble bucle escultórico continuo fundido con núcleo suspendido
   float d1 = 10.0;
   if (w1 > 0.001) {
-    vec3 cp = p;
-    cp.xz *= rot2(uTime * 0.26 + uCoreColor.r * 5.0);
-    cp.xy *= rot2(0.36);
-    float crystal = max(sdOctahedron(cp, 1.06), sdRoundBox(cp, vec3(0.58), 0.045));
+    float projectShift = uCoreColor.r * 2.2;
 
-    vec3 r1 = p;
-    r1.xy *= rot2(0.56 + uTime * 0.16 + uCoreColor.r * 4.5);
-    r1.yz *= rot2(0.34);
-    float outerRing = sdTorus(r1, vec2(1.28, 0.052));
+    vec3 q1 = p;
+    q1.xy *= rot2(0.44 + uTime * 0.14 + projectShift);
+    q1.yz *= rot2(0.30 + sin(uTime * 0.24) * 0.10);
+    q1.y += sin(atan(q1.z, q1.x) * 2.0 + uTime * 0.52) * 0.12;
+    float outerLoop = sdTorus(q1, vec2(1.16, 0.20));
 
-    vec3 r2 = p;
-    r2.yz *= rot2(-0.62 - uTime * 0.22);
-    r2.xz *= rot2(0.46 - uCoreColor.r * 3.5);
-    float innerRing = sdTorus(r2, vec2(1.02, 0.036));
+    vec3 q2 = p;
+    q2.xz *= rot2(-0.56 - uTime * 0.18 - projectShift * 0.65);
+    q2.xy *= rot2(-0.46 + cos(uTime * 0.20) * 0.08);
+    q2.y += cos(atan(q2.z, q2.x) * 2.0 - uTime * 0.42) * 0.09;
+    float innerLoop = sdTorus(q2, vec2(0.84, 0.13));
 
-    float nodes = min(
-      sdOctahedron(r1 - vec3(1.28, 0.0, 0.0), 0.135),
-      sdOctahedron(r1 + vec3(1.28, 0.0, 0.0), 0.135)
-    );
+    vec3 corePos = p - vec3(sin(uTime * 0.45) * 0.08, cos(uTime * 0.38) * 0.08, 0.0);
+    float coreOrb = sdSphere(corePos, 0.42);
 
-    d1 = min(crystal, min(min(outerRing, innerRing), nodes));
+    float intertwined = sMin(outerLoop, innerLoop, 0.30);
+    d1 = sMin(intertwined, coreOrb, 0.36) * 0.84;
   }
 
   // Estado 2 (Craft / About Stone): Orbe arquitectonico tallado por giroides
@@ -283,7 +271,7 @@ void main() {
       }
 
       // Atenuacion elegante detras de Works / Contact para contraste >12:1 en textos
-      float backdropAtten = mix(clamp(uMorphShape * 0.17, 0.0, 0.48), 0.14, worksWeight);
+      float backdropAtten = mix(clamp(uMorphShape * 0.17, 0.0, 0.48), 0.22, worksWeight);
       metalDark = mix(metalDark, bgColor, backdropAtten);
 
       vec3 metalLight = mix(vec3(0.68, 0.67, 0.64), env, 0.64) * ao;

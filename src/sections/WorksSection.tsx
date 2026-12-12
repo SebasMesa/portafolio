@@ -167,7 +167,14 @@ export function WorksSection({
 
               <p className={styles.summary}>{activeProject.summary[locale]}</p>
 
-              <ul className={styles.stackList}>
+              {activeProject.scope !== undefined ? (
+                <p className={styles.scopeNote}>{activeProject.scope[locale]}</p>
+              ) : null}
+
+              <ul
+                aria-label={dict.works.stackNoteLabel}
+                className={styles.stackList}
+              >
                 {activeProject.stack.map((tech) => (
                   <li key={tech}>{tech}</li>
                 ))}
