@@ -200,7 +200,7 @@ void main() {
     darkBg += uCausticColor * exp(-abs(length(uv) - (1.0 - uEasterPulse) * 1.15) * 9.0) * uEasterPulse * 0.045;
   }
   vec3 stoneBg = mix(vec3(0.845, 0.832, 0.792), vec3(0.805, 0.792, 0.752), smoothstep(0.0, 1.25, length(uv)));
-  vec3 paperBg = mix(vec3(0.964, 0.964, 0.954), vec3(0.916, 0.922, 0.916), smoothstep(0.0, 1.38, length(uv - vec2(0.18, 0.04))));
+  vec3 paperBg = mix(vec3(2.45, 2.45, 2.38), vec3(1.88, 1.92, 1.88), smoothstep(0.0, 1.45, length(uv - vec2(0.18, 0.04))));
   vec3 lightBg = mix(stoneBg, paperBg, heroFactor);
   vec3 bgColor = mix(darkBg, lightBg, uLightMode);
 
@@ -278,15 +278,15 @@ void main() {
       float backdropAtten = mix(clamp(0.14 + uMorphShape * 0.15, 0.14, 0.50), 0.66, worksWeight);
       metalDark = mix(metalDark, bgColor, backdropAtten);
 
-      vec3 pearlBase = mix(vec3(0.68, 0.67, 0.64), vec3(0.76, 0.79, 0.83), heroWeight);
-      vec3 metalLight = mix(pearlBase, env, mix(0.64, 0.72, heroWeight)) * ao;
-      metalLight += diffKey * vec3(1.0) * (0.14 * heroWeight);
-      metalLight += specKey * vec3(1.0) * mix(0.42, 0.72, heroWeight);
-      metalLight += specRim * uCausticColor * (0.34 * heroWeight);
-      metalLight = mix(metalLight, uCausticColor * 0.36 + vec3(0.92), fresnel * mix(0.34, 0.50, heroWeight));
+      vec3 pearlBase = mix(vec3(0.68, 0.67, 0.64), vec3(0.54, 0.59, 0.64), heroWeight);
+      vec3 metalLight = mix(pearlBase, env, mix(0.64, 0.52, heroWeight)) * ao;
+      metalLight += diffKey * vec3(1.0) * (0.22 * heroWeight);
+      metalLight += specKey * vec3(1.0) * mix(0.42, 0.92, heroWeight);
+      metalLight += specRim * uCausticColor * (0.58 * heroWeight);
+      metalLight = mix(metalLight, uCausticColor * 0.45 + vec3(0.88), fresnel * mix(0.34, 0.56, heroWeight));
 
       vec3 surfaceCol = mix(metalDark, metalLight, uLightMode);
-      float lightAtten = mix(0.56, 0.34, heroWeight);
+      float lightAtten = mix(0.56, 0.44, heroWeight);
       surfaceCol = mix(surfaceCol, bgColor, uLightMode * lightAtten);
 
       if (uEasterWireframe > 0.001) {

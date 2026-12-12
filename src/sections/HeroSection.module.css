@@ -343,6 +343,14 @@
     padding-bottom: 6.5rem;
   }
 
+  .sep {
+    display: none;
+  }
+
+  .telemetryCluster {
+    gap: 0.35rem 0.95rem;
+  }
+
   .quickProjectBtn {
     grid-template-columns: 1.65rem auto auto;
   }

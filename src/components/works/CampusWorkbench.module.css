@@ -66,7 +66,7 @@
 
 .segBtn[data-active='true'] {
   background-color: var(--wb-ink);
-  color: var(--surface-bg);
+  color: var(--wb-bg);
 }
 
 .segBtn:active {

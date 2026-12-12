@@ -175,10 +175,11 @@
 .liveLink {
   font-family: var(--font-mono);
   font-size: var(--text-mono);
-  color: var(--ink-secondary);
+  color: rgba(244, 244, 240, 0.88);
+  text-shadow: 0 2px 14px rgba(7, 8, 10, 0.92);
   text-decoration: underline;
   text-underline-offset: 0.34em;
-  text-decoration-color: var(--surface-hairline);
+  text-decoration-color: rgba(244, 244, 240, 0.32);
   white-space: nowrap;
   padding: 0.5rem 0.25rem;
   transition:
