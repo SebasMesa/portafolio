@@ -41,18 +41,9 @@ export interface Dictionary {
   readonly hero: {
     readonly firstName: string;
     readonly lastName: string;
-    readonly roleBadge: string;
-    readonly headline: string;
+    readonly roleLead: string;
     readonly statement: string;
     readonly exploreCta: string;
-    readonly contactCta: string;
-    readonly specialtyLabel: string;
-    readonly specialtyValue: string;
-    readonly specialtyStack: string;
-    readonly projectsLabel: string;
-    readonly locationLabel: string;
-    readonly timeZoneLabel: string;
-    readonly availabilityLabel: string;
   };
   readonly works: {
     readonly titleRegular: string;

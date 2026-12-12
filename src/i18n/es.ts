@@ -26,19 +26,10 @@ export const ES_DICTIONARY: Dictionary = {
   hero: {
     firstName: 'Sebastian',
     lastName: 'Mesa',
-    roleBadge: 'Desarrollador Full Stack', // COPY-GEN
-    headline: 'Construyo productos web completos, rápidos y listos para producción.', // COPY-GEN
+    roleLead: 'Desarrollador Full Stack.', // COPY-GEN
     statement:
-      'Uno arquitectura de datos sólida con interfaces claras e interactivas que cualquier persona entiende y disfruta usar.', // COPY-GEN
+      'Construyo productos web completos, desde la base de datos hasta interfaces claras y memorables.', // COPY-GEN
     exploreCta: 'Ver proyectos', // COPY-GEN
-    contactCta: 'Contactar', // COPY-GEN
-    specialtyLabel: 'Enfoque técnico', // COPY-GEN
-    specialtyValue: 'Frontend, Backend & Bases de datos', // COPY-GEN
-    specialtyStack: 'React · Next.js · TypeScript · PostgreSQL · PHP', // COPY-GEN
-    projectsLabel: 'Proyectos recientes', // COPY-GEN
-    locationLabel: 'Medellín, Colombia',
-    timeZoneLabel: 'Hora local', // COPY-GEN
-    availabilityLabel: 'Freelance / Full-time',
   },
   works: {
     titleRegular: 'Proyectos', // COPY-GEN

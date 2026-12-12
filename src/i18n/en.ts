@@ -25,19 +25,10 @@ export const EN_DICTIONARY: Dictionary = {
   hero: {
     firstName: 'Sebastian',
     lastName: 'Mesa',
-    roleBadge: 'Full Stack Developer', // COPY-GEN
-    headline: 'I build complete, fast, production-ready web products.', // COPY-GEN
+    roleLead: 'Full Stack Developer.', // COPY-GEN
     statement:
-      'Combining reliable backend and data architecture with clear, interactive interfaces anyone enjoys using.', // COPY-GEN
+      'I build complete web products, from database architecture to clear, memorable interfaces.', // COPY-GEN
     exploreCta: 'View projects', // COPY-GEN
-    contactCta: 'Contact me', // COPY-GEN
-    specialtyLabel: 'Core focus', // COPY-GEN
-    specialtyValue: 'Frontend, Backend & Databases', // COPY-GEN
-    specialtyStack: 'React · Next.js · TypeScript · PostgreSQL · PHP', // COPY-GEN
-    projectsLabel: 'Featured work', // COPY-GEN
-    locationLabel: 'Medellín, Colombia',
-    timeZoneLabel: 'Local time', // COPY-GEN
-    availabilityLabel: 'Freelance / Full-time',
   },
   works: {
     titleRegular: 'Featured', // COPY-GEN

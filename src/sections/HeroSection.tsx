@@ -1,10 +1,9 @@
-import { useEffect, useRef, useState } from 'react';
+import { useRef } from 'react';
 import { useGSAP } from '@gsap/react';
 import { gsap } from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
-import { MagneticButton } from '../components/ui/MagneticButton.tsx';
 import { KineticSyneTitle } from '../components/ui/KineticSyneTitle.tsx';
-import { PROJECTS } from '../content/projects.ts';
+import { MagneticButton } from '../components/ui/MagneticButton.tsx';
 import { toggleOverdrive, triggerGravityPulse } from '../easterEggs/easterEggStore.ts';
 import { useI18n } from '../i18n/useI18n.ts';
 import { useAtmosphere } from '../motion/atmosphereStore.ts';
@@ -14,36 +13,17 @@ import styles from './HeroSection.module.css';
 
 gsap.registerPlugin(ScrollTrigger);
 
-function formatBogotaTime(): string {
-  try {
-    return new Intl.DateTimeFormat('en-GB', {
-      timeZone: 'America/Bogota',
-      hour: '2-digit',
-      minute: '2-digit',
-      second: '2-digit',
-      hour12: false,
-    }).format(new Date());
-  } catch {
-    return '--:--:--';
-  }
-}
-
-export function HeroSection({ sectionId, reducedMotion, onOpenWork }: SectionComponentProps) {
+/**
+ * Portada editorial minimalista:
+ * Escultura 3D en plata/cromo líquido sobre blanco de galería + 3 elementos exactos:
+ * 1) Nombre cinético en Syne Variable, 2) frase clara de qué construyo, 3) acceso a proyectos.
+ */
+export function HeroSection({ sectionId, reducedMotion }: SectionComponentProps) {
   const { locale, dict } = useI18n();
   const { introComplete } = useAtmosphere();
   const sectionRef = useRef<HTMLElement | null>(null);
   const nameTapRef = useRef<{ count: number; lastAt: number }>({ count: 0, lastAt: 0 });
   const holdTimerRef = useRef<number>(0);
-  const [localTime, setLocalTime] = useState<string>(() => formatBogotaTime());
-
-  useEffect(() => {
-    const timer = window.setInterval(() => {
-      setLocalTime(formatBogotaTime());
-    }, 1000);
-    return () => {
-      window.clearInterval(timer);
-    };
-  }, []);
 
   useGSAP(
     () => {
@@ -51,8 +31,8 @@ export function HeroSection({ sectionId, reducedMotion, onOpenWork }: SectionCom
       if (root === null || reducedMotion) return;
 
       gsap.to('[data-hero-name]', {
-        yPercent: -6,
-        opacity: 0.32,
+        yPercent: -8,
+        opacity: 0.25,
         ease: 'none',
         scrollTrigger: {
           trigger: root,
@@ -114,26 +94,6 @@ export function HeroSection({ sectionId, reducedMotion, onOpenWork }: SectionCom
       onPointerLeave={clearHoldTimer}
     >
       <div className={styles.inner}>
-        <div className={styles.topStatus} data-ready={revealReady ? 'true' : 'false'}>
-          <span className={styles.roleTag}>{dict.hero.roleBadge}</span>
-          <span className={styles.telemetryCluster}>
-            <span>{dict.hero.locationLabel}</span>
-            <span aria-hidden="true" className={styles.sep}>
-              ·
-            </span>
-            <span>
-              {dict.hero.timeZoneLabel} {localTime} COT
-            </span>
-            <span aria-hidden="true" className={styles.sep}>
-              ·
-            </span>
-            <span className={styles.statusCluster}>
-              <span aria-hidden="true" className={styles.pulse} />
-              <span>{dict.hero.availabilityLabel}</span>
-            </span>
-          </span>
-        </div>
-
         <div data-hero-name="true" className={styles.nameTrack}>
           <KineticSyneTitle
             firstName={dict.hero.firstName}
@@ -144,74 +104,25 @@ export function HeroSection({ sectionId, reducedMotion, onOpenWork }: SectionCom
           />
         </div>
 
-        <div className={styles.valueGrid} data-ready={revealReady ? 'true' : 'false'}>
-          <div className={styles.pitchCol}>
-            <h2 className={styles.headline}>{dict.hero.headline}</h2>
-            <p className={styles.statement}>{dict.hero.statement}</p>
+        <div className={styles.footerCluster} data-ready={revealReady ? 'true' : 'false'}>
+          <p className={styles.pitch}>
+            <strong className={styles.roleLead}>{dict.hero.roleLead}</strong>{' '}
+            <span>{dict.hero.statement}</span>
+          </p>
 
-            <div className={styles.ctaRow}>
-              <MagneticButton
-                className={styles.primaryCta}
-                strength={0.28}
-                cursorKind="interact"
-                onClick={() => {
-                  scrollToSection('works', reducedMotion);
-                }}
-              >
-                <span>{dict.hero.exploreCta}</span>
-                <span aria-hidden="true" className={styles.ctaArrow}>
-                  ↓
-                </span>
-              </MagneticButton>
-
-              <MagneticButton
-                className={styles.secondaryCta}
-                strength={0.24}
-                cursorKind="interact"
-                onClick={() => {
-                  scrollToSection('contact', reducedMotion);
-                }}
-              >
-                <span>{dict.hero.contactCta}</span>
-                <span aria-hidden="true">→</span>
-              </MagneticButton>
-            </div>
-          </div>
-
-          <div className={styles.proofCol}>
-            <div className={styles.proofBlock}>
-              <span className={styles.proofLabel}>{dict.hero.specialtyLabel}</span>
-              <p className={styles.proofHeading}>{dict.hero.specialtyValue}</p>
-              <p className={styles.proofMeta}>{dict.hero.specialtyStack}</p>
-            </div>
-
-            <div className={styles.proofBlock}>
-              <span className={styles.proofLabel}>{dict.hero.projectsLabel}</span>
-              <ul className={styles.quickProjects}>
-                {PROJECTS.map((project, idx) => (
-                  <li key={project.slug}>
-                    <button
-                      type="button"
-                      className={styles.quickProjectBtn}
-                      data-cursor="open"
-                      onClick={() => {
-                        onOpenWork(project.slug);
-                      }}
-                    >
-                      <span className={styles.quickIndex}>
-                        {String(idx + 1).padStart(2, '0')}
-                      </span>
-                      <span className={styles.quickTitle}>{project.title}</span>
-                      <span className={styles.quickCategory}>{project.category[locale]}</span>
-                      <span aria-hidden="true" className={styles.quickArrow}>
-                        ↗
-                      </span>
-                    </button>
-                  </li>
-                ))}
-              </ul>
-            </div>
-          </div>
+          <MagneticButton
+            className={styles.exploreCta}
+            strength={0.28}
+            cursorKind="interact"
+            onClick={() => {
+              scrollToSection('works', reducedMotion);
+            }}
+          >
+            <span>{dict.hero.exploreCta}</span>
+            <span aria-hidden="true" className={styles.ctaArrow}>
+              ↓
+            </span>
+          </MagneticButton>
         </div>
       </div>
     </section>
