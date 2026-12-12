@@ -275,8 +275,8 @@ void main() {
     );
   }
   vec3 lightBg = mix(stoneBg, paperBg, heroFactor);
-  // Curva perceptual para que paper (#FAFAF8 lineal 2.45) transicione al unísono con CSS obsidian (#07080A)
-  float bgLightCurve = mix(uLightMode, pow(clamp(uLightMode, 0.0, 1.0), 2.35), heroFactor);
+  // Curva perceptual unificada para que paper y stone transicionen al unísono con CSS obsidian (#07080A)
+  float bgLightCurve = pow(clamp(uLightMode, 0.0, 1.0), 2.25);
   vec3 bgColor = mix(darkBg, lightBg, bgLightCurve);
 
   vec3 ro = vec3(uPointer.x * 0.28, uPointer.y * 0.18 - uScrollProgress * 0.15, 4.65);
@@ -351,10 +351,10 @@ void main() {
       }
 
       // Atenuacion obsidiana ahumada detras de Hero / Works / Education / Contact para contraste nitido en texto
-      float portraitAtten = getPortraitFactor() * eduWeight * 0.32;
+      float portraitAtten = getPortraitFactor() * eduWeight * 0.26;
       float backdropAtten = mix(clamp(0.14 + uMorphShape * 0.11, 0.14, 0.46), 0.66, worksWeight);
-      backdropAtten = mix(backdropAtten, 0.38, eduWeight) + portraitAtten;
-      metalDark = mix(metalDark, bgColor, clamp(backdropAtten, 0.14, 0.74));
+      backdropAtten = mix(backdropAtten, 0.50, eduWeight) + portraitAtten;
+      metalDark = mix(metalDark, bgColor, clamp(backdropAtten, 0.14, 0.78));
 
       // Escultura clara: en Stack/About (stone) alabastro tallado; en Hero (paper) plata/cromo líquido de alto contraste
       vec3 stoneAlabaster = mix(vec3(0.54, 0.53, 0.50), env, 0.62) * ao;

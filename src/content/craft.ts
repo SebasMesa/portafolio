@@ -1,13 +1,15 @@
 import { z } from 'zod';
 import { LocalizedTextSchema } from './projects.schema.ts';
 
+export const CraftTechItemSchema = z.union([z.string().min(1), LocalizedTextSchema]);
+
 export const CraftBandSchema = z
   .object({
     id: z.string().min(1),
     index: z.string().min(2),
     title: LocalizedTextSchema,
     description: LocalizedTextSchema,
-    technologies: z.array(z.string().min(1)).min(1),
+    technologies: z.array(CraftTechItemSchema).min(1),
   })
   .strict();
 
@@ -88,7 +90,12 @@ const RAW_CRAFT_BANDS: readonly CraftBand[] = [
       es: 'Diseño de automatizaciones y orquestación de procesos en n8n conectando flujos JSON y APIs REST.',
       en: 'Process orchestration and workflow automation in n8n connecting JSON pipelines and REST APIs.',
     }, // COPY-GEN
-    technologies: ['n8n', 'Automatizaciones', 'Flujos JSON', 'APIs REST'],
+    technologies: [
+      'n8n',
+      { es: 'Automatizaciones', en: 'Automations' },
+      { es: 'Flujos JSON', en: 'JSON Workflows' },
+      { es: 'APIs REST', en: 'REST APIs' },
+    ],
   },
 ];
 

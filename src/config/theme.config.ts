@@ -141,8 +141,8 @@ export const OPTICAL_MOODS: Readonly<Record<OpticalMoodId, OpticalMoodSpec>> = {
     lightMode: 0,
     iridescenceAmt: 0.28,
     morphShape: 3.0,
-    offsetX: -1.36,
-    offsetZ: -0.34,
+    offsetX: -1.72,
+    offsetZ: -0.82,
   },
   dusk: {
     id: 'dusk',

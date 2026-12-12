@@ -86,12 +86,12 @@ export function EducationSection({ sectionId, reducedMotion }: SectionComponentP
               <div className={styles.yearMask}>
                 <AnimatePresence mode="wait" initial={false}>
                   <motion.span
-                    key={`${activeMilestone.id}-${activeMilestone.yearDisplay}`}
+                    key={activeMilestone.yearDisplay}
                     className={styles.yearMonument}
-                    initial={reducedMotion ? { opacity: 0 } : { opacity: 0, y: 18 }}
+                    initial={reducedMotion ? { opacity: 0 } : { opacity: 0, y: 14 }}
                     animate={{ opacity: 1, y: 0 }}
-                    exit={reducedMotion ? { opacity: 0 } : { opacity: 0, y: -18 }}
-                    transition={{ duration: 0.24, ease: [0.23, 1, 0.32, 1] }}
+                    exit={reducedMotion ? { opacity: 0 } : { opacity: 0, y: -14 }}
+                    transition={{ duration: 0.16, ease: [0.23, 1, 0.32, 1] }}
                   >
                     {activeMilestone.yearDisplay}
                   </motion.span>

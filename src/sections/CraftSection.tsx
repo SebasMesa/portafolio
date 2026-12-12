@@ -109,9 +109,11 @@ export function CraftSection({ sectionId, reducedMotion }: SectionComponentProps
                     >
                       <p className={styles.bandDesc}>{band.description[locale]}</p>
                       <ul className={styles.techRow}>
-                        {band.technologies.map((tech) => (
-                          <li key={tech}>{tech}</li>
-                        ))}
+                        {band.technologies.map((tech) => {
+                          const label = typeof tech === 'string' ? tech : tech[locale];
+                          const key = typeof tech === 'string' ? tech : tech.es;
+                          return <li key={key}>{label}</li>;
+                        })}
                       </ul>
                     </motion.div>
                   ) : null}
