@@ -3,7 +3,7 @@ import { useGSAP } from '@gsap/react';
 import { gsap } from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { MagneticButton } from '../components/ui/MagneticButton.tsx';
-import { ParticleNameCanvas } from '../components/ui/ParticleNameCanvas.tsx';
+import { KineticSyneTitle } from '../components/ui/KineticSyneTitle.tsx';
 import { PROJECTS } from '../content/projects.ts';
 import { toggleOverdrive, triggerGravityPulse } from '../easterEggs/easterEggStore.ts';
 import { useI18n } from '../i18n/useI18n.ts';
@@ -67,8 +67,7 @@ export function HeroSection({ sectionId, reducedMotion, onOpenWork }: SectionCom
 
   const revealReady = introComplete || reducedMotion;
 
-  const handleNameClick = (event: React.MouseEvent<HTMLDivElement>) => {
-    event.stopPropagation();
+  const handleNameTap = () => {
     const now = performance.now();
     const tap = nameTapRef.current;
     const nextCount = now - tap.lastAt <= 2400 ? tap.count + 1 : 1;
@@ -135,17 +134,13 @@ export function HeroSection({ sectionId, reducedMotion, onOpenWork }: SectionCom
           </span>
         </div>
 
-        <div
-          id="hero-display-heading"
-          data-hero-name="true"
-          className={styles.nameTrack}
-          onClick={handleNameClick}
-        >
-          <ParticleNameCanvas
+        <div data-hero-name="true" className={styles.nameTrack}>
+          <KineticSyneTitle
             firstName={dict.hero.firstName}
             lastName={dict.hero.lastName}
             reducedMotion={reducedMotion}
             revealReady={revealReady}
+            onTitleClick={handleNameTap}
           />
         </div>
 

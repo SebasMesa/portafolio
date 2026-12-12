@@ -33,9 +33,9 @@
 }
 
 @font-face {
-  font-family: 'Antonio';
-  src: url('/fonts/Antonio-Variable.woff2') format('woff2');
-  font-weight: 100 700;
+  font-family: 'Syne';
+  src: url('/fonts/Syne-Variable.woff2') format('woff2');
+  font-weight: 400 800;
   font-style: normal;
   font-display: swap;
 }

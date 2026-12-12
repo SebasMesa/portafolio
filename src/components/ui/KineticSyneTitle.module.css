@@ -1,0 +1,89 @@
+.stage {
+  position: relative;
+  display: inline-flex;
+  flex-direction: column;
+  align-items: flex-start;
+  width: fit-content;
+  max-width: 100%;
+  user-select: none;
+  touch-action: pan-y;
+  contain: layout style;
+}
+
+.heading {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.02em;
+  margin: 0;
+  font-family: var(--font-signature);
+  font-size: clamp(3.15rem, 8.2vw, 7.9rem);
+  line-height: 0.92;
+  letter-spacing: -0.036em;
+  color: var(--ink-primary);
+  font-kerning: none;
+}
+
+.line {
+  display: inline-flex;
+  align-items: baseline;
+  white-space: nowrap;
+  padding-block: 0.08em 0.1em;
+}
+
+.lineSecond {
+  padding-inline-start: clamp(0.4rem, 3.6vw, 3.5rem);
+}
+
+.glyphMask {
+  display: inline-block;
+  overflow: hidden;
+  padding-block: 0.12em;
+  margin-block: -0.12em;
+  padding-inline: 0.04em;
+  margin-inline: -0.04em;
+}
+
+.glyphInner {
+  display: inline-block;
+  will-change: transform;
+  transform: translate3d(0, 112%, 0);
+  opacity: 0;
+  transition:
+    transform 760ms var(--ease-out) var(--enter-delay, 0ms),
+    opacity 540ms var(--ease-out) var(--enter-delay, 0ms);
+}
+
+.stage[data-ready='true'] .glyphInner {
+  transform: translate3d(0, 0, 0);
+  opacity: 1;
+}
+
+.glyphChar {
+  display: inline-block;
+  font-variation-settings: 'wght' var(--rest-wght, 700);
+  color: var(--ink-primary);
+  transform-origin: 50% 78%;
+  will-change: transform;
+  cursor: pointer;
+}
+
+@media (max-width: 639px) {
+  .heading {
+    font-size: clamp(2.85rem, 13.4vw, 4.35rem);
+    line-height: 0.94;
+    letter-spacing: -0.03em;
+  }
+
+  .lineSecond {
+    padding-inline-start: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .glyphInner {
+    transform: none;
+    opacity: 1;
+    transition: none;
+  }
+}
