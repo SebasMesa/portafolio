@@ -24,7 +24,7 @@ uniform float uEasterWireframe;
 uniform float uEasterPulse;
 
 #define MAX_DIST 16.0
-#define SURF_DIST 0.0022
+#define SURF_DIST 0.0032
 
 mat2 rot2(float a) {
   float s = sin(a);
@@ -79,20 +79,26 @@ float map(vec3 worldPos) {
   float w2 = clamp(1.0 - abs(uMorphShape - 2.0), 0.0, 1.0);
   float w3 = clamp(1.0 - abs(uMorphShape - 3.0), 0.0, 1.0);
 
-  // Estado 0 (Hero): Cinta escultórica continua en cromo líquido (Lipschitz < 1, cero cortes) + gotas reactivas al cursor
+  // Estado 0 (Hero): Escultura orgánica Lipschitz-1 en plata/cromo líquido (doble anillo fluido + gotas reactivas)
   float d0 = 10.0;
   if (w0 > 0.001) {
     vec3 q0 = p;
-    q0.xy *= rot2(0.22 + sin(uTime * 0.24) * 0.08);
-    q0.y += sin(atan(q0.z, q0.x) * 2.0 + uTime * 0.42) * 0.20;
-    float torus = sdTorus(q0, vec2(0.96, 0.25)) * 0.76;
+    q0.xy *= rot2(0.28 + sin(uTime * 0.22) * 0.09);
+    float mainRing = sdTorus(q0, vec2(0.96, 0.25));
 
-    vec3 dropA = p - vec3(sin(uTime * 0.64) * 0.94, cos(uTime * 0.52) * 0.58, sin(uTime * 0.40) * 0.44);
-    vec3 dropB = p - vec3(cos(uTime * 0.56) * 0.78, sin(uTime * 0.72) * 0.74, cos(uTime * 0.46) * 0.50);
-    vec3 cursorDrop = p - vec3(uPointer.x * 0.84, uPointer.y * 0.62, 0.34);
-    float blobs = sMin(sdSphere(dropA, 0.34), sdSphere(dropB, 0.28), 0.44);
-    blobs = sMin(blobs, sdSphere(cursorDrop, 0.25), 0.44);
-    d0 = sMin(torus, blobs, 0.38);
+    vec3 q0b = p;
+    q0b.xz *= rot2(0.62 - uTime * 0.16);
+    q0b.xy *= rot2(-0.48 + cos(uTime * 0.19) * 0.08);
+    float subRing = sdTorus(q0b, vec2(0.70, 0.16));
+
+    vec3 dropA = p - vec3(sin(uTime * 0.64) * 0.92, cos(uTime * 0.52) * 0.56, sin(uTime * 0.40) * 0.42);
+    vec3 dropB = p - vec3(cos(uTime * 0.56) * 0.76, sin(uTime * 0.72) * 0.68, cos(uTime * 0.46) * 0.48);
+    vec3 cursorDrop = p - vec3(uPointer.x * 0.82, uPointer.y * 0.60, 0.34);
+
+    float rings = sMin(mainRing, subRing, 0.34);
+    float blobs = sMin(sdSphere(dropA, 0.32), sdSphere(dropB, 0.27), 0.42);
+    blobs = sMin(blobs, sdSphere(cursorDrop, 0.24), 0.40);
+    d0 = sMin(rings, blobs, 0.36);
   }
 
   // Estado 1 (Works): Doble bucle escultórico continuo fundido con núcleo suspendido
@@ -268,7 +274,7 @@ void main() {
     int stepsLimit = int(uMaxSteps + 0.5);
     bool hit = false;
 
-    for (int i = 0; i < 64; i++) {
+    for (int i = 0; i < 84; i++) {
       if (i >= stepsLimit) break;
       vec3 pos = ro + rd * t;
       float d = map(pos);
@@ -276,8 +282,8 @@ void main() {
         hit = true;
         break;
       }
-      // Paso conservador 0.54 para cero cortes durante torsiones y morphing SDF
-      t += d * 0.54;
+      // Paso ágil Lipschitz-seguro (0.82) para evitar agotamiento de pasos en siluetas rasantes
+      t += d * 0.82;
       if (t > MAX_DIST) break;
     }
 

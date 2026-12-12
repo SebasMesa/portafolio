@@ -10,39 +10,46 @@ interface ChapterDockProps {
   readonly reducedMotion: boolean;
 }
 
+interface PillRect {
+  readonly left: number;
+  readonly width: number;
+}
+
 /**
- * Navegador flotante translúcido (Apple Material) con capa duplicada recortada
- * mediante clip-path (técnica Emil Kowalski) para transición cromática sincronizada.
+ * Navegador flotante translúcido (Apple Material) con píldora deslizante acelerada por GPU
+ * sincronizada con el capítulo activo.
  */
 export function ChapterDock({ sections, reducedMotion }: ChapterDockProps) {
   const { locale, dict } = useI18n();
   const { activeSectionId } = useAtmosphere();
   const listRef = useRef<HTMLDivElement | null>(null);
   const buttonRefs = useRef<Record<string, HTMLButtonElement | null>>({});
-  const [clipInset, setClipInset] = useState<string | null>(null);
+  const [pillRect, setPillRect] = useState<PillRect | null>(null);
 
-  const updateClip = useCallback(() => {
-    const listEl = listRef.current;
+  const updatePill = useCallback(() => {
     const activeBtn = buttonRefs.current[activeSectionId];
-    if (listEl === null || activeBtn === undefined || activeBtn === null) {
+    if (activeBtn === undefined || activeBtn === null) {
       return;
     }
 
-    const totalWidth = Math.max(listEl.offsetWidth, 1);
-    const leftPx = activeBtn.offsetLeft;
-    const rightPx = Math.max(totalWidth - (leftPx + activeBtn.offsetWidth), 0);
-    const leftPct = (leftPx / totalWidth) * 100;
-    const rightPct = (rightPx / totalWidth) * 100;
-    setClipInset(`inset(0 ${rightPct.toFixed(2)}% 0 ${leftPct.toFixed(2)}% round 999px)`);
+    const nextLeft = activeBtn.offsetLeft;
+    const nextWidth = activeBtn.offsetWidth;
+    if (nextWidth <= 0) return;
+
+    setPillRect((prev) =>
+      prev !== null && prev.left === nextLeft && prev.width === nextWidth
+        ? prev
+        : { left: nextLeft, width: nextWidth },
+    );
   }, [activeSectionId]);
 
   useLayoutEffect(() => {
-    updateClip();
-    const rafId = window.requestAnimationFrame(updateClip);
+    updatePill();
+    const rafId = window.requestAnimationFrame(updatePill);
     let cancelled = false;
     void document.fonts.ready.then(() => {
       if (!cancelled) {
-        updateClip();
+        updatePill();
       }
     });
     const listEl = listRef.current;
@@ -52,19 +59,30 @@ export function ChapterDock({ sections, reducedMotion }: ChapterDockProps) {
         window.cancelAnimationFrame(rafId);
       };
     }
-    const observer = new ResizeObserver(updateClip);
+    const observer = new ResizeObserver(updatePill);
     observer.observe(listEl);
     return () => {
       cancelled = true;
       window.cancelAnimationFrame(rafId);
       observer.disconnect();
     };
-  }, [locale, sections, updateClip]);
+  }, [locale, sections, updatePill]);
 
   return (
     <div className={styles.dockWrap}>
       <nav aria-label={dict.dock.navAriaLabel} className={styles.dock}>
         <div ref={listRef} className={styles.list}>
+          {pillRect !== null ? (
+            <span
+              aria-hidden="true"
+              className={styles.activePill}
+              style={{
+                width: `${String(pillRect.width)}px`,
+                transform: `translate3d(${String(pillRect.left)}px, 0, 0)`,
+              }}
+            />
+          ) : null}
+
           {sections.map((section) => {
             const isActive = section.id === activeSectionId;
             return (
@@ -85,21 +103,6 @@ export function ChapterDock({ sections, reducedMotion }: ChapterDockProps) {
               </button>
             );
           })}
-
-          {clipInset !== null ? (
-            <div
-              aria-hidden="true"
-              className={styles.activeOverlay}
-              style={{ clipPath: clipInset }}
-            >
-              {sections.map((section) => (
-                <span key={section.id} className={styles.tabClone}>
-                  <span className={styles.tabIndex}>{section.index}</span>
-                  <span>{section.navLabel[locale]}</span>
-                </span>
-              ))}
-            </div>
-          ) : null}
         </div>
       </nav>
     </div>
