@@ -77,6 +77,19 @@ const RAW_CRAFT_BANDS: readonly CraftBand[] = [
       'Core Web Vitals',
     ],
   },
+  {
+    id: 'automation-apis',
+    index: '04',
+    title: {
+      es: 'Automatización & APIs',
+      en: 'Automation & APIs',
+    },
+    description: {
+      es: 'Diseño de automatizaciones y orquestación de procesos en n8n conectando flujos JSON y APIs REST.',
+      en: 'Process orchestration and workflow automation in n8n connecting JSON pipelines and REST APIs.',
+    }, // COPY-GEN
+    technologies: ['n8n', 'Automatizaciones', 'Flujos JSON', 'APIs REST'],
+  },
 ];
 
 export const CRAFT_BANDS: readonly CraftBand[] = RAW_CRAFT_BANDS.map((band) =>
