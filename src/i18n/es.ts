@@ -6,7 +6,7 @@ import type { Dictionary } from './types.ts';
  */
 export const ES_DICTIONARY: Dictionary = {
   localeCode: 'es',
-  htmlTitle: 'Sebastian Mesa — Desarrollador Full Stack', // COPY-GEN
+  htmlTitle: 'Sebastian Mesa · Desarrollador Full Stack', // COPY-GEN
   skipToContent: 'Saltar al contenido principal', // COPY-GEN
   header: {
     brandName: 'Sebastian Mesa',
@@ -35,11 +35,17 @@ export const ES_DICTIONARY: Dictionary = {
   works: {
     titleRegular: 'Proyectos', // COPY-GEN
     titleLight: 'destacados', // COPY-GEN
-    openCaseStudy: 'Ver detalles', // COPY-GEN
+    openCaseStudy: 'Ver proyecto', // COPY-GEN
     visitLive: 'Ir al sitio', // COPY-GEN
     featuredTag: 'Proyecto principal', // COPY-GEN
     projectSwitcherLabel: 'Selector de proyectos', // COPY-GEN
     stackNoteLabel: 'Tecnologías utilizadas', // COPY-GEN
+    indexHint: 'Selecciona un proyecto para explorar cómo funciona por dentro.', // COPY-GEN
+    shortSummaries: {
+      campus:
+        'Plataforma interactiva para aprender programación web escribiendo código real en el navegador.', // COPY-GEN
+      bonco: 'Catálogo web y presencia digital para exhibir colecciones textiles.', // COPY-GEN
+    },
     campusWorkbench: {
       statusLabel: 'Campus · Grados 10° y 11°', // COPY-GEN
       modePractice: 'Cómo funciona', // COPY-GEN

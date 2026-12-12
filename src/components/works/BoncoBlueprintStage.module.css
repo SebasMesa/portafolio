@@ -1,16 +1,15 @@
 .stage {
-  --bc-bg: rgba(11, 13, 18, 0.72);
-  --bc-panel: rgba(244, 244, 240, 0.035);
-  --bc-ink: var(--ink-primary);
-  --bc-muted: var(--ink-secondary);
-  --bc-border: var(--surface-hairline);
+  --bc-bg: #0c0e13;
+  --bc-panel: rgba(244, 244, 240, 0.045);
+  --bc-ink: #f4f4f0;
+  --bc-muted: #a2a8b4;
+  --bc-border: rgba(244, 244, 240, 0.14);
   --bc-accent: #f29d6b;
 
   position: relative;
   border-radius: 16px;
   border: 1px solid var(--bc-border);
   background-color: var(--bc-bg);
-  backdrop-filter: blur(12px);
   color: var(--bc-ink);
   overflow: hidden;
 }

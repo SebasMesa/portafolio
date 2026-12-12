@@ -296,13 +296,20 @@ export function OpticalCursor({ disabled }: OpticalCursorProps) {
   // Reinicia estado contextual al abrir/cerrar el portal o consola oculta
   useEffect(() => {
     if (disabled || !finePointer) return;
-    const sim = simRef.current;
-    sim.pressed = false;
-    sim.state = 'default';
-    sim.labelKind = null;
-    sim.targetScale = 1;
-    if (ringRef.current !== null) ringRef.current.dataset.state = 'default';
-    if (pillRef.current !== null) pillRef.current.style.opacity = '0';
+    const clearPill = () => {
+      const sim = simRef.current;
+      sim.pressed = false;
+      sim.state = 'default';
+      sim.labelKind = null;
+      sim.targetScale = 1;
+      if (ringRef.current !== null) ringRef.current.dataset.state = 'default';
+      if (pillRef.current !== null) pillRef.current.style.opacity = '0';
+    };
+    clearPill();
+    const rafId = window.requestAnimationFrame(clearPill);
+    return () => {
+      window.cancelAnimationFrame(rafId);
+    };
   }, [activeWorkSlug, terminalOpen, disabled, finePointer]);
 
   if (disabled || !finePointer) return null;

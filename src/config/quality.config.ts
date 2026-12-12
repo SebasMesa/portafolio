@@ -52,7 +52,7 @@ const TIER_SPECS: Readonly<Record<QualityTier, TierSpec>> = {
     tier: 'medium',
     maxDpr: 1.0,
     enableWebGL: true,
-    maxSteps: 44,
+    maxSteps: 56,
     enableAO: false,
     enableIridescence: true,
   },

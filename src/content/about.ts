@@ -74,8 +74,8 @@ const RAW_ABOUT_BLOCKS: readonly AboutBlock[] = [
       en: 'Clear code, real measurements, practical mindset.',
     }, // COPY-GEN
     body: {
-      es: 'Cada decisión —desde una política RLS en PostgreSQL hasta un shader o una transición CSS— busca que el producto sea rápido, accesible y fácil de mantener para quien venga después.',
-      en: 'Every engineering choice—from a PostgreSQL RLS policy to a shader or CSS transition—aims to keep the product fast, accessible, and easy for any engineer to maintain.',
+      es: 'Cada decisión, desde una política RLS en PostgreSQL hasta un shader o una transición CSS, busca que el producto sea rápido, accesible y fácil de mantener para quien venga después.',
+      en: 'Every engineering choice, from a PostgreSQL RLS policy to a shader or CSS transition, aims to keep the product fast, accessible, and easy for any engineer to maintain.',
     }, // COPY-GEN
   },
 ];

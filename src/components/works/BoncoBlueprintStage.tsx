@@ -4,14 +4,13 @@ import { useI18n } from '../../i18n/useI18n.ts';
 import styles from './BoncoBlueprintStage.module.css';
 
 interface BoncoBlueprintStageProps {
-  readonly openLabel: string;
-  readonly onOpenDetails: () => void;
+  readonly openLabel?: string | undefined;
+  readonly onOpenDetails?: (() => void) | undefined;
 }
 
 /**
- * Escenario claro y sin capturas en portada de Bonco S.A.S, alineado con la
- * estética de "Stack técnico" (filas numeradas con filetes finos y lenguaje directo).
- * La captura real del sitio aparece únicamente al abrir los detalles.
+ * Desglose interactivo de Bonco S.A.S alineado con la estética de "Stack técnico"
+ * (filas numeradas con filetes finos y lenguaje directo para cualquier público).
  */
 export function BoncoBlueprintStage({ openLabel, onOpenDetails }: BoncoBlueprintStageProps) {
   const { dict } = useI18n();
@@ -73,18 +72,20 @@ export function BoncoBlueprintStage({ openLabel, onOpenDetails }: BoncoBlueprint
         </ol>
       </div>
 
-      <div className={styles.bottomBar}>
-        <span className={styles.hint}>{bp.detailsHint}</span>
-        <button
-          type="button"
-          className={styles.previewTrigger}
-          data-cursor="open"
-          onClick={onOpenDetails}
-        >
-          <span>{openLabel}</span>
-          <span aria-hidden="true">↗</span>
-        </button>
-      </div>
+      {onOpenDetails !== undefined && openLabel !== undefined ? (
+        <div className={styles.bottomBar}>
+          <span className={styles.hint}>{bp.detailsHint}</span>
+          <button
+            type="button"
+            className={styles.previewTrigger}
+            data-cursor="open"
+            onClick={onOpenDetails}
+          >
+            <span>{openLabel}</span>
+            <span aria-hidden="true">↗</span>
+          </button>
+        </div>
+      ) : null}
     </div>
   );
 }

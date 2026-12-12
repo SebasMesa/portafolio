@@ -100,23 +100,23 @@ export function SecretTerminal({ reducedMotion, onOpenWork }: SecretTerminalProp
 
     if (cmd === 'help') {
       appendLog(trimmed, [
-        'help          — ' + (locale === 'es' ? 'lista de comandos' : 'command list'),
-        'whoami        — ' + (locale === 'es' ? 'perfil y contacto' : 'author profile'),
-        'projects      — ' + (locale === 'es' ? 'proyectos publicados' : 'published projects'),
-        'open <slug>   — open campus | open bonco',
-        'wireframe     — ' + (locale === 'es' ? 'alterna malla 3D' : 'toggle 3D wireframe'),
-        'overdrive     — ' + (locale === 'es' ? 'alterna prisma 3D' : 'toggle 3D prism mode'),
-        'pulse         — ' + (locale === 'es' ? 'pulso en escultura 3D' : 'trigger 3D wave pulse'),
-        'secrets       — ' + (locale === 'es' ? 'progreso oculto' : 'discovered secrets'),
-        'reset         — ' + (locale === 'es' ? 'restaurar shader' : 'reset visual modes'),
-        'clear / exit  — ' + (locale === 'es' ? 'limpiar o cerrar' : 'clear log or close'),
+        'help          : ' + (locale === 'es' ? 'lista de comandos' : 'command list'),
+        'whoami        : ' + (locale === 'es' ? 'perfil y contacto' : 'author profile'),
+        'projects      : ' + (locale === 'es' ? 'proyectos publicados' : 'published projects'),
+        'open <slug>   : open campus | open bonco',
+        'wireframe     : ' + (locale === 'es' ? 'alterna malla 3D' : 'toggle 3D wireframe'),
+        'overdrive     : ' + (locale === 'es' ? 'alterna prisma 3D' : 'toggle 3D prism mode'),
+        'pulse         : ' + (locale === 'es' ? 'pulso en escultura 3D' : 'trigger 3D wave pulse'),
+        'secrets       : ' + (locale === 'es' ? 'progreso oculto' : 'discovered secrets'),
+        'reset         : ' + (locale === 'es' ? 'restaurar shader' : 'reset visual modes'),
+        'clear / exit  : ' + (locale === 'es' ? 'limpiar o cerrar' : 'clear log or close'),
       ]);
       return;
     }
 
     if (cmd === 'whoami') {
       appendLog(trimmed, [
-        `${AUTHOR_PROFILE.name} — Desarrollador Full Stack`,
+        `${AUTHOR_PROFILE.name} · Desarrollador Full Stack`,
         'Medellín, Colombia · Freelance / Full-time',
         `Email: ${AUTHOR_PROFILE.email}`,
         `GitHub: ${AUTHOR_PROFILE.githubHandle} (${AUTHOR_PROFILE.githubUrl})`,
@@ -129,7 +129,7 @@ export function SecretTerminal({ reducedMotion, onOpenWork }: SecretTerminalProp
         trimmed,
         PROJECTS.map(
           (p, i) =>
-            `${String(i + 1).padStart(2, '0')} ${p.title} [${p.slug}] — ${p.stack.join(' · ')}`,
+            `${String(i + 1).padStart(2, '0')} ${p.title} [${p.slug}] : ${p.stack.join(' · ')}`,
         ),
       );
       return;

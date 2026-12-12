@@ -211,7 +211,7 @@ void main() {
   vec3 col = bgColor;
 
   vec3 sphereCenter = vec3(uSculptureOffset.x, 0.0, uSculptureOffset.y);
-  float tBound = intersectBoundingSphere(ro - sphereCenter, rd, 2.95);
+  float tBound = intersectBoundingSphere(ro - sphereCenter, rd, 3.35);
 
   if (tBound > -0.5) {
     float t = max(tBound - 0.02, 0.0);
@@ -226,8 +226,8 @@ void main() {
         hit = true;
         break;
       }
-      // Paso conservador 0.72 para evitar artefactos en SDF retorcido
-      t += d * 0.72;
+      // Paso conservador 0.62 para cero cortes durante morphing y torsiones SDF
+      t += d * 0.62;
       if (t > MAX_DIST) break;
     }
 
@@ -257,21 +257,22 @@ void main() {
       float effectiveIrid = clamp(uEnableIridescence * uIridescenceAmt + uEasterOverdrive * 0.85, 0.0, 1.0);
       vec3 iridTint = mix(vec3(1.0), mix(uCausticColor, thinFilm, 0.36 + uEasterOverdrive * 0.54), effectiveIrid);
 
+      float heroWeight = clamp(1.0 - abs(uMorphShape - 0.0), 0.0, 1.0);
       float worksWeight = clamp(1.0 - abs(uMorphShape - 1.0), 0.0, 1.0);
       vec3 metalDark = mix(uCoreColor * 0.25, env, 0.85) * iridTint * ao;
-      metalDark += diffKey * uSheenColor * (0.06 + worksWeight * 0.16);
+      metalDark += diffKey * uSheenColor * (0.05 + worksWeight * 0.02);
       metalDark += diffFill * uCoreColor * 0.14;
-      metalDark += specKey * uSheenColor * 0.88;
-      metalDark += specRim * uCausticColor * (0.52 + worksWeight * 0.22);
-      metalDark = mix(metalDark, uCausticColor * 0.55 + uSheenColor * 0.28, fresnel * 0.58);
+      metalDark += specKey * uSheenColor * (0.72 - heroWeight * 0.14 - worksWeight * 0.34);
+      metalDark += specRim * uCausticColor * (0.48 + worksWeight * 0.12);
+      metalDark = mix(metalDark, uCausticColor * 0.48 + uSheenColor * 0.22, fresnel * 0.54);
 
       if (uEasterOverdrive > 0.001) {
         vec3 prismCol = 0.5 + 0.5 * cos(vec3(0.0, 2.094, 4.188) + fresnel * 6.5 + dot(n, vec3(1.0, 0.7, 0.5)) * 2.2 + uTime * 1.15);
         metalDark = mix(metalDark, prismCol * (0.42 + 0.85 * fresnel) * ao + specKey * vec3(1.0) * 0.95, uEasterOverdrive * 0.78);
       }
 
-      // Atenuacion elegante detras de Works / Contact para contraste >12:1 en textos
-      float backdropAtten = mix(clamp(uMorphShape * 0.17, 0.0, 0.48), 0.22, worksWeight);
+      // Atenuacion obsidiana ahumada detras de Hero / Works / Contact para contraste nitido en texto
+      float backdropAtten = mix(clamp(0.14 + uMorphShape * 0.15, 0.14, 0.50), 0.66, worksWeight);
       metalDark = mix(metalDark, bgColor, backdropAtten);
 
       vec3 metalLight = mix(vec3(0.68, 0.67, 0.64), env, 0.64) * ao;

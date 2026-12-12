@@ -55,6 +55,8 @@ export interface Dictionary {
     readonly featuredTag: string;
     readonly projectSwitcherLabel: string;
     readonly stackNoteLabel: string;
+    readonly indexHint: string;
+    readonly shortSummaries: Readonly<Record<string, string>>;
     readonly campusWorkbench: {
       readonly statusLabel: string;
       readonly modePractice: string;

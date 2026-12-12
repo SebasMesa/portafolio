@@ -1,6 +1,9 @@
 import { describe, expect, it } from 'vitest';
 import { ES_DICTIONARY } from './es.ts';
 import { EN_DICTIONARY } from './en.ts';
+import { PROJECTS } from '../content/projects.ts';
+import { CRAFT_BANDS } from '../content/craft.ts';
+import { ABOUT_BLOCKS, ABOUT_FACTS } from '../content/about.ts';
 
 function collectStringLeaves(node: unknown, prefix = ''): Record<string, string> {
   const leaves: Record<string, string> = {};
@@ -32,8 +35,15 @@ describe('i18n dictionaries ES / EN parity', () => {
     }
   });
 
-  it('contains zero legacy pavilion/pool metaphors, coordinates, or pretentious copy', () => {
-    const serialized = JSON.stringify({ ES_DICTIONARY, EN_DICTIONARY }).toLowerCase();
+  it('contains zero legacy pavilion/pool metaphors, coordinates, em-dashes, or pretentious copy', () => {
+    const serialized = JSON.stringify({
+      ES_DICTIONARY,
+      EN_DICTIONARY,
+      PROJECTS,
+      CRAFT_BANDS,
+      ABOUT_BLOCKS,
+      ABOUT_FACTS,
+    }).toLowerCase();
     expect(serialized).not.toContain('estancia');
     expect(serialized).not.toContain('pabellón');
     expect(serialized).not.toContain('eyebrow');
@@ -42,5 +52,7 @@ describe('i18n dictionaries ES / EN parity', () => {
     expect(serialized).not.toContain('tinta fría');
     expect(serialized).not.toContain('obra seleccionada');
     expect(serialized).not.toContain('oficio técnico');
+    expect(serialized).not.toContain('\u2014');
+    expect(serialized).not.toContain('\u2013');
   });
 });

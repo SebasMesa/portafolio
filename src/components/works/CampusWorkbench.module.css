@@ -1,17 +1,16 @@
 .workbench {
-  --wb-bg: rgba(11, 13, 18, 0.72);
-  --wb-surface: rgba(20, 24, 33, 0.72);
-  --wb-panel: rgba(244, 244, 240, 0.035);
-  --wb-ink: var(--ink-primary);
-  --wb-muted: var(--ink-secondary);
-  --wb-border: var(--surface-hairline);
-  --wb-accent: var(--ink-accent);
+  --wb-bg: #0c0e13;
+  --wb-surface: #141821;
+  --wb-panel: rgba(244, 244, 240, 0.045);
+  --wb-ink: #f4f4f0;
+  --wb-muted: #a2a8b4;
+  --wb-border: rgba(244, 244, 240, 0.14);
+  --wb-accent: #4fffb0;
 
   position: relative;
   border-radius: 16px;
   border: 1px solid var(--wb-border);
   background-color: var(--wb-bg);
-  backdrop-filter: blur(12px);
   color: var(--wb-ink);
   overflow: hidden;
 }

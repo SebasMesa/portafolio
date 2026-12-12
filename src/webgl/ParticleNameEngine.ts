@@ -12,7 +12,8 @@ interface BaseProgram {
   readonly uResolution: WebGLUniformLocation | null;
   readonly uTime: WebGLUniformLocation | null;
   readonly uOverdrive: WebGLUniformLocation | null;
-  readonly uHoleRadius: WebGLUniformLocation | null;
+  readonly uLensRadius: WebGLUniformLocation | null;
+  readonly uLightPos: WebGLUniformLocation | null;
   readonly uTrail: WebGLUniformLocation | null;
 }
 
@@ -75,10 +76,9 @@ function linkProgram(
 }
 
 /**
- * Motor WebGL2 híbrido de logotipo vectorial + micro-partículas:
- * - En reposo: dibuja un quad 2x HiDPI totalmente nítido de Unbounded sin artefactos ni cuadrícula.
- * - Al pasar el cursor: disuelve orgánicamente la estela y dispersa miles de micro-partículas
- *   (1.2px–2.0px) que destellan y vuelven por resorte amortiguado hasta reconstruir el logotipo.
+ * Motor WebGL2 de logotipo óptico en Panchang + Boska Italic:
+ * - En reposo: quad 2x HiDPI en platino cepillado con barrido especular que reacciona a la luz del puntero.
+ * - Al interactuar: lente de refracción líquida + dispersión cromática prismática (R/G/B) + fina bruma de micro-destellos.
  */
 export class ParticleNameEngine {
   private readonly canvas: HTMLCanvasElement;
@@ -130,6 +130,8 @@ export class ParticleNameEngine {
 
   private lastPulseVal = 0;
   private curOverdrive = 0;
+  private curLightX = 0.35;
+  private curLightY = 0.35;
   private hasDisplaced = false;
   private staticDirty = true;
 
@@ -251,7 +253,8 @@ export class ParticleNameEngine {
       uResolution: gl.getUniformLocation(baseProgram, 'uResolution'),
       uTime: gl.getUniformLocation(baseProgram, 'uTime'),
       uOverdrive: gl.getUniformLocation(baseProgram, 'uOverdrive'),
-      uHoleRadius: gl.getUniformLocation(baseProgram, 'uHoleRadius'),
+      uLensRadius: gl.getUniformLocation(baseProgram, 'uLensRadius'),
+      uLightPos: gl.getUniformLocation(baseProgram, 'uLightPos'),
       uTrail: gl.getUniformLocation(baseProgram, 'uTrail'),
     };
     this.quadVao = quadVao;
@@ -302,37 +305,39 @@ export class ParticleNameEngine {
     ctx.fillStyle = '#ffffff';
     ctx.textBaseline = 'alphabetic';
 
-    const padX = Math.min(Math.max(w * 0.032, 14), 44);
-    const padY = Math.min(Math.max(h * 0.1, 18), 46);
+    const padX = Math.min(Math.max(w * 0.032, 14), 48);
+    const padY = Math.min(Math.max(h * 0.08, 16), 40);
     const maxTextWidth = Math.max(w - padX * 2, 120);
 
-    // Unbounded Variable (800 ExtraBold arriba + 300 Light debajo) como logotipo monumental
-    let fontSize = Math.min(Math.max(w * 0.118, 40), 156);
-    ctx.font = `800 ${String(fontSize)}px 'Unbounded', 'Cabinet Grotesk', sans-serif`;
+    // Contraste editorial de estudio: Panchang 600 arquitectónico + Boska Italic 400 de alto contraste
+    let firstSize = Math.min(Math.max(w * 0.104, 34), 134);
+    ctx.font = `600 ${String(firstSize)}px 'Panchang', 'Cabinet Grotesk', sans-serif`;
     const measuredFirst = ctx.measureText(firstName).width;
-    if (measuredFirst > maxTextWidth * 0.94) {
-      fontSize *= (maxTextWidth * 0.94) / Math.max(measuredFirst, 1);
+    if (measuredFirst > maxTextWidth * 0.92) {
+      firstSize *= (maxTextWidth * 0.92) / Math.max(measuredFirst, 1);
     }
 
-    const maxVertical = (h - padY * 2) * 0.49;
-    if (fontSize > maxVertical) {
-      fontSize = maxVertical;
+    const maxVertical = (h - padY * 2) * 0.44;
+    if (firstSize > maxVertical) {
+      firstSize = maxVertical;
     }
 
-    const firstPx = Math.round(fontSize);
-    const secondPx = Math.round(fontSize * 0.88);
-    const lineGap = Math.max(firstPx * 1.04, 42);
-    const totalSpan = firstPx * 0.85 + lineGap;
-    const firstY = Math.round(Math.max(padY + firstPx * 0.82, (h - totalSpan) * 0.45 + firstPx * 0.82));
+    const firstPx = Math.round(firstSize);
+    const secondPx = Math.round(firstSize * 1.24);
+    const lineGap = Math.max(firstPx * 1.06, 44);
+    const totalSpan = firstPx * 0.78 + lineGap;
+    const firstY = Math.round(
+      Math.max(padY + firstPx * 0.82, (h - totalSpan) * 0.44 + firstPx * 0.82),
+    );
     const secondY = Math.round(Math.min(h - padY * 0.35, firstY + lineGap));
 
-    ctx.font = `800 ${String(firstPx)}px 'Unbounded', 'Cabinet Grotesk', sans-serif`;
+    ctx.font = `600 ${String(firstPx)}px 'Panchang', 'Cabinet Grotesk', sans-serif`;
     ctx.textAlign = 'left';
     ctx.fillText(firstName, padX, firstY);
 
-    ctx.font = `300 ${String(secondPx)}px 'Unbounded', 'Cabinet Grotesk', sans-serif`;
+    ctx.font = `italic 500 ${String(secondPx)}px 'Boska', Georgia, serif`;
     ctx.textAlign = 'right';
-    ctx.fillText(lastName, w - padX, secondY);
+    ctx.fillText(lastName, w - padX * 1.15, secondY);
   }
 
   public rebuildFromTypography(firstName: string, lastName: string): void {
@@ -403,8 +408,8 @@ export class ParticleNameEngine {
       const r1 = Math.sin(i * 19.31 + targetX * 0.17) * 0.5 + 0.5;
       const r2 = Math.cos(i * 23.71 + targetY * 0.13) * 0.5 + 0.5;
 
-      this.springK[i] = 0.058 + r1 * 0.044;
-      this.damping[i] = 0.82 + r2 * 0.06;
+      this.springK[i] = 0.11 + r1 * 0.055;
+      this.damping[i] = 0.76 + r2 * 0.05;
       this.x[i] = targetX;
       this.y[i] = targetY;
       this.energy[i] = 0;
@@ -491,6 +496,20 @@ export class ParticleNameEngine {
     const overdriveAnimating =
       Math.abs(this.curOverdrive - prevOverdrive) > 0.0005 || this.curOverdrive > 0.01;
 
+    // Barrido de luz especular reactivo al puntero global (cero CPU de partículas)
+    const targetLightX = this.pointerActive
+      ? Math.min(Math.max(this.pointerX / Math.max(this.cssWidth, 1), 0), 1)
+      : Math.min(Math.max(FRAME_INPUT.pointerX * 0.5 + 0.5, 0.1), 0.9);
+    const targetLightY = this.pointerActive
+      ? Math.min(Math.max(this.pointerY / Math.max(this.cssHeight, 1), 0), 1)
+      : Math.min(Math.max(0.5 - FRAME_INPUT.pointerY * 0.5, 0.1), 0.9);
+    const prevLightX = this.curLightX;
+    const prevLightY = this.curLightY;
+    this.curLightX = expDecay(this.curLightX, targetLightX, 5.5, safeDt);
+    this.curLightY = expDecay(this.curLightY, targetLightY, 5.5, safeDt);
+    const lightAnimating =
+      Math.hypot(this.curLightX - prevLightX, this.curLightY - prevLightY) > 0.0004;
+
     const pulseTrigger = FRAME_INPUT.easterPulse > this.lastPulseVal + 0.25;
     this.lastPulseVal = FRAME_INPUT.easterPulse;
     if (pulseTrigger) {
@@ -498,8 +517,8 @@ export class ParticleNameEngine {
       this.staticDirty = true;
     }
 
-    // Decaimiento suave de la estela de disolución
-    const trailDecay = Math.exp(-safeDt * 1.65);
+    // Decaimiento ágil de la estela líquida (~600ms de retorno limpio al reposo)
+    const trailDecay = Math.exp(-safeDt * 5.2);
     let anyTrailActive = false;
     for (let i = 0; i < TRAIL_SLOTS; i += 1) {
       const idx = i * 3 + 2;
@@ -511,20 +530,20 @@ export class ParticleNameEngine {
     const shouldSimulate =
       this.count > 0 && (this.pointerActive || anyTrailActive || this.hasDisplaced || pulseTrigger);
 
-    // En reposo absoluto sin cambios, evita re-simular y subir vértices innecesariamente
-    if (!shouldSimulate && !this.staticDirty && !overdriveAnimating) {
+    // En reposo absoluto sin cambios, evita redibujar y subir vértices innecesariamente
+    if (!shouldSimulate && !this.staticDirty && !overdriveAnimating && !lightAnimating) {
       return;
     }
 
-    const holeRadius = this.cssWidth < 640 ? 64 : 96;
-    const radius = this.cssWidth < 640 ? 78 : 114;
+    const lensRadius = this.cssWidth < 640 ? 74 : 112;
+    const radius = this.cssWidth < 640 ? 72 : 106;
     const radiusSq = radius * radius;
     const invRadius = 1 / radius;
     const frameScale = safeDt * 60.0;
     const speedMag = Math.min(Math.hypot(this.pointerSpeedX, this.pointerSpeedY), 44);
-    const pushBase = 11.5 + speedMag * 0.36;
-    const pointerMotionX = Math.max(Math.min(this.pointerSpeedX * 0.14, 5.0), -5.0);
-    const pointerMotionY = Math.max(Math.min(this.pointerSpeedY * 0.14, 5.0), -5.0);
+    const pushBase = 6.2 + speedMag * 0.24;
+    const pointerMotionX = Math.max(Math.min(this.pointerSpeedX * 0.16, 4.5), -4.5);
+    const pointerMotionY = Math.max(Math.min(this.pointerSpeedY * 0.16, 4.5), -4.5);
 
     this.pointerSpeedX *= Math.exp(-safeDt * 9.0);
     this.pointerSpeedY *= Math.exp(-safeDt * 9.0);
@@ -604,8 +623,8 @@ export class ParticleNameEngine {
         const speedSq = velX * velX + velY * velY;
         if (speedSq > maxDispSq) maxDispSq = speedSq;
 
-        // Invisible en reposo (solo se dibuja el quad vectorial); aparece al desprenderse
-        const scatterAlpha = Math.min(Math.max((disp - 0.65) / 2.4, 0), 1);
+        // Bruma sutil de micro-destellos solo cuando la partícula se separa del contorno
+        const scatterAlpha = Math.min(Math.max((disp - 1.2) / 3.4, 0), 0.72);
         eVal = Math.max(Math.min(disp * 0.024, 1.0), eVal * Math.exp(-safeDt * 3.5));
 
         px[i] = curX;
@@ -632,7 +651,7 @@ export class ParticleNameEngine {
     gl.enable(gl.BLEND);
     gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
 
-    // 1. Dibuja el logotipo vectorial HiDPI 2x con recorte suave bajo la estela del puntero
+    // 1. Dibuja el logotipo vectorial HiDPI 2x con lente líquida y dispersión prismática
     gl.useProgram(this.baseProg.program);
     gl.activeTexture(gl.TEXTURE0);
     gl.bindTexture(gl.TEXTURE_2D, this.baseTex);
@@ -640,7 +659,8 @@ export class ParticleNameEngine {
     gl.uniform2f(this.baseProg.uResolution, this.cssWidth, this.cssHeight);
     gl.uniform1f(this.baseProg.uTime, elapsedSec);
     gl.uniform1f(this.baseProg.uOverdrive, this.curOverdrive);
-    gl.uniform1f(this.baseProg.uHoleRadius, holeRadius);
+    gl.uniform1f(this.baseProg.uLensRadius, lensRadius);
+    gl.uniform2f(this.baseProg.uLightPos, this.curLightX, this.curLightY);
     gl.uniform3fv(this.baseProg.uTrail, this.trailData);
     gl.bindVertexArray(this.quadVao);
     gl.drawArrays(gl.TRIANGLES, 0, 6);

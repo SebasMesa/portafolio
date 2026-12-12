@@ -12,9 +12,9 @@ interface ParticleNameCanvasProps {
 }
 
 /**
- * Tipografía escultórica en WebGL2 gl.POINTS:
- * Se muestra como lettering sólido en Syne con disolución sutil en algunos bordes;
- * al pasar el puntero las partículas se repelen con fluido dinámico y retornan por resorte.
+ * Tipografía óptica en WebGL2 (Panchang + Boska Italic):
+ * Platino cepillado con luz direccional en reposo; al deslizar el puntero reacciona
+ * con refracción de vidrio líquido, dispersión prismática y una fina bruma de micro-destellos.
  */
 export function ParticleNameCanvas({
   firstName,
@@ -74,8 +74,8 @@ export function ParticleNameCanvas({
       try {
         await document.fonts.ready;
         await Promise.all([
-          document.fonts.load("800 64px 'Unbounded'"),
-          document.fonts.load("300 64px 'Unbounded'"),
+          document.fonts.load("600 64px 'Panchang'"),
+          document.fonts.load("italic 500 64px 'Boska'"),
         ]);
       } catch {
         // fonts API fallback

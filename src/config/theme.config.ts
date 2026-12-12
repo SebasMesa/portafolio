@@ -92,8 +92,8 @@ export const OPTICAL_MOODS: Readonly<Record<OpticalMoodId, OpticalMoodSpec>> = {
     lightMode: 0,
     iridescenceAmt: 0.30,
     morphShape: 1.0,
-    offsetX: -1.32,
-    offsetZ: -0.48,
+    offsetX: 1.55,
+    offsetZ: -0.95,
   },
   bonco: {
     id: 'bonco',
@@ -103,8 +103,8 @@ export const OPTICAL_MOODS: Readonly<Record<OpticalMoodId, OpticalMoodSpec>> = {
     lightMode: 0,
     iridescenceAmt: 0.30,
     morphShape: 1.0,
-    offsetX: -1.32,
-    offsetZ: -0.48,
+    offsetX: 1.45,
+    offsetZ: -0.90,
   },
   stone: {
     id: 'stone',

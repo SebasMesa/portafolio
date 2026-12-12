@@ -5,6 +5,7 @@ import { getDossierRenderFlags } from '../../content/projects.schema.ts';
 import { useI18n } from '../../i18n/useI18n.ts';
 import { pauseScroll, resumeScroll } from '../../motion/scrollRuntime.ts';
 import { MagneticButton } from '../ui/MagneticButton.tsx';
+import { BoncoBlueprintStage } from './BoncoBlueprintStage.tsx';
 import { CampusWorkbench } from './CampusWorkbench.tsx';
 import styles from './CaseStudyPortal.module.css';
 
@@ -177,6 +178,8 @@ export function CaseStudyPortal({
                   project.architecture !== undefined ? (
                     <CampusWorkbench modules={project.architecture.modules} />
                   ) : null}
+
+                  {project.slug === 'bonco' ? <BoncoBlueprintStage /> : null}
 
                   {flags.hasGallery ? (
                     <section className={styles.splitGrid}>

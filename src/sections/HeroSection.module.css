@@ -31,15 +31,42 @@
 }
 
 .bottomBar {
+  position: relative;
   width: 100%;
   max-width: var(--max-measure);
   margin-inline: auto;
   padding-top: 1.35rem;
-  border-top: 1px solid var(--surface-hairline);
   display: grid;
   grid-template-columns: minmax(0, 1fr) auto;
   gap: 1.5rem 2.5rem;
   align-items: end;
+  opacity: 0;
+  transform: translate3d(0, 12px, 0);
+  transition:
+    opacity 620ms var(--ease-out) 140ms,
+    transform 680ms var(--ease-out) 140ms;
+}
+
+.bottomBar::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 1px;
+  background-color: var(--surface-hairline);
+  transform-origin: left center;
+  transform: scaleX(0);
+  transition: transform 820ms var(--ease-out) 80ms;
+}
+
+.bottomBar[data-ready='true'] {
+  opacity: 1;
+  transform: translate3d(0, 0, 0);
+}
+
+.bottomBar[data-ready='true']::before {
+  transform: scaleX(1);
 }
 
 .metaCluster {
@@ -131,6 +158,7 @@
 .orbArrow {
   font-size: 1rem;
   line-height: 1;
+  transition: transform 240ms var(--ease-out);
 }
 
 @media (hover: hover) and (pointer: fine) {
@@ -138,6 +166,10 @@
     background-color: var(--ink-accent);
     border-color: var(--ink-accent);
     color: #07080a;
+  }
+
+  .exploreOrb:hover .orbArrow {
+    transform: translate3d(0, 3px, 0);
   }
 }
 

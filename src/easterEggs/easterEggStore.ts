@@ -209,8 +209,8 @@ export function recordCopyStreak(locale: Locale): void {
   const count = nextDiscovered.length;
   const msg =
     locale === 'es'
-      ? `Correo listo — racha secreta (${String(count)}/${String(TOTAL_EASTER_EGGS)})`
-      : `Email ready — secret streak (${String(count)}/${String(TOTAL_EASTER_EGGS)})`;
+      ? `Correo listo: racha secreta (${String(count)}/${String(TOTAL_EASTER_EGGS)})`
+      : `Email ready: secret streak (${String(count)}/${String(TOTAL_EASTER_EGGS)})`;
 
   state = {
     ...state,

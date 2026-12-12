@@ -5,7 +5,7 @@ import type { Dictionary } from './types.ts';
  */
 export const EN_DICTIONARY: Dictionary = {
   localeCode: 'en',
-  htmlTitle: 'Sebastian Mesa — Full Stack Developer', // COPY-GEN
+  htmlTitle: 'Sebastian Mesa · Full Stack Developer', // COPY-GEN
   skipToContent: 'Skip to main content', // COPY-GEN
   header: {
     brandName: 'Sebastian Mesa',
@@ -34,11 +34,17 @@ export const EN_DICTIONARY: Dictionary = {
   works: {
     titleRegular: 'Featured', // COPY-GEN
     titleLight: 'projects', // COPY-GEN
-    openCaseStudy: 'View details', // COPY-GEN
+    openCaseStudy: 'View project', // COPY-GEN
     visitLive: 'Live site', // COPY-GEN
     featuredTag: 'Main project', // COPY-GEN
     projectSwitcherLabel: 'Project selector', // COPY-GEN
     stackNoteLabel: 'Technologies used', // COPY-GEN
+    indexHint: 'Select a project to explore how it works inside.', // COPY-GEN
+    shortSummaries: {
+      campus:
+        'Interactive platform to learn web development by writing real code in the browser.', // COPY-GEN
+      bonco: 'Digital catalog and web presence built to showcase textile collections.', // COPY-GEN
+    },
     campusWorkbench: {
       statusLabel: 'Campus · Grades 10 & 11', // COPY-GEN
       modePractice: 'How it works', // COPY-GEN
@@ -76,7 +82,7 @@ export const EN_DICTIONARY: Dictionary = {
           label: 'Visual layout',
           title: 'Experiment with columns and responsive layouts live', // COPY-GEN
           prompt:
-            'Test how sections arrange on screen—from multi-column desktop grids to mobile stacks—in real time.', // COPY-GEN
+            'Test how sections arrange on screen, from multi-column desktop grids to mobile stacks, in real time.', // COPY-GEN
           previewHeading: 'Responsive design', // COPY-GEN
           previewSubtitle: 'Content blocks adapt cleanly to any screen.', // COPY-GEN
           checkLabel: '✓ Clean responsive layout', // COPY-GEN

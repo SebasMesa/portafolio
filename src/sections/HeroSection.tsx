@@ -129,7 +129,7 @@ export function HeroSection({ sectionId, reducedMotion }: SectionComponentProps)
         </div>
       </div>
 
-      <div className={styles.bottomBar}>
+      <div className={styles.bottomBar} data-ready={revealReady ? 'true' : 'false'}>
         <div className={styles.metaCluster}>
           <p className={styles.statement}>{dict.hero.statement}</p>
           <div className={styles.telemetryLine}>

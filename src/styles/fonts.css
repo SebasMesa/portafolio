@@ -33,10 +33,18 @@
 }
 
 @font-face {
-  font-family: 'Unbounded';
-  src: url('/fonts/Unbounded-Variable.woff2') format('woff2');
-  font-weight: 200 900;
+  font-family: 'Panchang';
+  src: url('/fonts/Panchang-Variable.woff2') format('woff2');
+  font-weight: 200 800;
   font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'Boska';
+  src: url('/fonts/Boska-VariableItalic.woff2') format('woff2');
+  font-weight: 200 900;
+  font-style: italic;
   font-display: swap;
 }
 

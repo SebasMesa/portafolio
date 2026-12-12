@@ -237,8 +237,8 @@ export class OpticalFieldEngine {
 
     const safeDt = Math.min(Math.max(dtSec, 0.001), 0.05);
     const mood = OPTICAL_MOODS[this.targetMoodId];
-    const colorLambda = 4.5;
-    const shapeLambda = 3.2;
+    const colorLambda = 5.2;
+    const shapeLambda = 5.6;
 
     this.curCoreR = expDecay(this.curCoreR, mood.core[0], colorLambda, safeDt);
     this.curCoreG = expDecay(this.curCoreG, mood.core[1], colorLambda, safeDt);

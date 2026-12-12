@@ -83,8 +83,8 @@ function PortfolioShell() {
 
         ScrollTrigger.create({
           trigger: el,
-          start: 'top 52%',
-          end: 'bottom 52%',
+          start: 'top 68%',
+          end: 'bottom 42%',
           onEnter: () => {
             setActiveChapter(section.id, section.polarity, section.mood);
           },
