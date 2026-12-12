@@ -9,6 +9,8 @@ export type RenderTickCallback = (elapsedSec: number, dtSec: number) => void;
 
 let lenisInstance: Lenis | null = null;
 let renderCallback: RenderTickCallback | null = null;
+let heroParticleCallback: RenderTickCallback | null = null;
+let cursorTickCallback: RenderTickCallback | null = null;
 let tickerActive = false;
 let lastPointerX = 0.5;
 let lastPointerY = 0.5;
@@ -32,6 +34,12 @@ function onTicker(timeSec: number): void {
 
   if (renderCallback !== null) {
     renderCallback(timeSec, dtSec);
+  }
+  if (heroParticleCallback !== null) {
+    heroParticleCallback(timeSec, dtSec);
+  }
+  if (cursorTickCallback !== null) {
+    cursorTickCallback(timeSec, dtSec);
   }
 }
 
@@ -131,6 +139,14 @@ export function startScrollRuntime(reducedMotion: boolean): () => void {
 
 export function registerWebGLRenderCallback(callback: RenderTickCallback | null): void {
   renderCallback = callback;
+}
+
+export function registerHeroParticleCallback(callback: RenderTickCallback | null): void {
+  heroParticleCallback = callback;
+}
+
+export function registerCursorTickCallback(callback: RenderTickCallback | null): void {
+  cursorTickCallback = callback;
 }
 
 export function pauseScroll(): void {

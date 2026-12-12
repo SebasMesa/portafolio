@@ -1,6 +1,6 @@
-# portfolio-art — Sebastian Mesa (`v4.5`)
+# portfolio-art — Sebastian Mesa (`v5.0`)
 
-Portafolio interactivo construido con **React 19**, **TypeScript estricto**, **escultura 3D Raymarched SDF en WebGL2 (`GLSL 300 ES`)**, **Motion**, **GSAP (`ScrollTrigger`)**, **Lenis** y **CSS Modules** sobre tokens OKLCH con tipografía variable autoalojada (**Cabinet Grotesk** + **Satoshi** + **JetBrains Mono**).
+Portafolio interactivo construido con **React 19**, **TypeScript estricto**, **escultura 3D Raymarched SDF + tipografía por partículas en WebGL2 (`GLSL 300 ES`)**, **Motion**, **GSAP (`ScrollTrigger`)**, **Lenis** y **CSS Modules** sobre tokens OKLCH con tipografía variable autoalojada (**Syne** + **Cabinet Grotesk** + **Satoshi** + **JetBrains Mono**).
 
 ---
 
@@ -27,14 +27,14 @@ Portafolio interactivo construido con **React 19**, **TypeScript estricto**, **e
 
 ```text
 public/
-  fonts/          WOFF2 autoalojadas (CabinetGrotesk-Variable, Satoshi-Variable, JetBrainsMono-Latin)
+  fonts/          WOFF2 autoalojadas (Syne-Variable, CabinetGrotesk-Variable, Satoshi-Variable, JetBrainsMono-Latin)
   media/works/    Capturas de proyectos exhibidas únicamente dentro del modal de detalles (.webp)
 src/
-  webgl/          Motor WebGL2 Raymarched SDF 3D de 4 estados (sculpture.frag.glsl + OpticalFieldEngine.ts)
-  motion/         Reloj único gsap.ticker (Lenis + ScrollTrigger + WebGL2), física Apple y store atmosférico
+  webgl/          Motor WebGL2 Raymarched SDF 3D + tipografía por partículas gl.POINTS (sculpture.frag.glsl, particleSampling.ts, ParticleNameEngine.ts)
+  motion/         Reloj único gsap.ticker (Lenis + ScrollTrigger + WebGL2 + Partículas), física Apple y store atmosférico
   sections/       Registro tipado de secciones (sectionsMeta.ts + registry.tsx) y los 5 bloques principales
   components/
-    ui/           CurvedPreloader, MagneticButton, ScrollScrubText, ArchitecturalFrameHud, OpticalCursor, SiteHeader, ChapterDock, DebugHud
+    ui/           CurvedPreloader, ParticleNameCanvas, MagneticButton, ScrollScrubText, ArchitecturalFrameHud, OpticalCursor, SiteHeader, ChapterDock, DebugHud
     works/        SpecularTiltStage, CampusWorkbench, BoncoBlueprintStage y CaseStudyPortal (#proyecto/<slug>)
   easterEggs/     Interacciones y efectos ocultos sincronizados con el shader 3D (sin pistas visibles en UI)
   content/        Esquemas Zod y datos verificados (projects.ts, craft.ts, about.ts)

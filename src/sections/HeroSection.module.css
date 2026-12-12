@@ -27,36 +27,7 @@
   flex-direction: column;
   width: 100%;
   user-select: none;
-}
-
-.firstLineWrap {
-  align-self: flex-start;
   will-change: transform, opacity;
-}
-
-.lastLineWrap {
-  align-self: flex-end;
-  will-change: transform, opacity;
-}
-
-.displayFirst {
-  font-family: var(--font-display);
-  font-size: clamp(3.6rem, 11.8vw, 12.2rem);
-  font-weight: 800;
-  line-height: 0.88;
-  letter-spacing: -0.045em;
-  color: #f4f4f0;
-  mix-blend-mode: difference;
-}
-
-.displayLast {
-  font-family: var(--font-display);
-  font-size: clamp(3.6rem, 11.8vw, 12.2rem);
-  font-weight: 200;
-  line-height: 0.88;
-  letter-spacing: -0.03em;
-  color: rgba(244, 244, 240, 0.86);
-  mix-blend-mode: difference;
 }
 
 .bottomBar {

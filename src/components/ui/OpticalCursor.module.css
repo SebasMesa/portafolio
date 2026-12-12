@@ -1,56 +1,197 @@
-.cursorLayer {
+.haloLayer,
+.coreLayer,
+.rippleLayer {
   position: fixed;
   top: 0;
   left: 0;
-  z-index: 750;
   pointer-events: none;
   will-change: transform;
-  opacity: 0;
-  transition: opacity 180ms var(--ease-out);
 }
 
-.cursorLayer[data-visible='true'] {
+.haloLayer {
+  z-index: 750;
+  opacity: 0;
+  transition: opacity 200ms var(--ease-out);
+}
+
+.haloLayer[data-visible='true'] {
   opacity: 1;
 }
 
-.ring {
+.haloLayer[data-blend='difference'] {
+  mix-blend-mode: difference;
+}
+
+.haloShape {
+  position: relative;
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  min-width: 12px;
-  min-height: 12px;
-  padding: 0;
+  width: 36px;
+  height: 36px;
   border-radius: 999px;
-  border: 1.5px solid var(--ink-primary);
-  background-color: transparent;
-  color: var(--surface-bg);
-  transform: translate(-50%, -50%);
+  border: 1.25px solid color-mix(in srgb, var(--ink-primary) 52%, transparent);
+  background-color: color-mix(in srgb, var(--ink-primary) 4%, transparent);
+  transform: translate(-50%, -50%) scale(1);
   transition:
-    padding 200ms var(--ease-out),
-    background-color 200ms var(--ease-out),
-    border-color 200ms var(--ease-out),
+    width 240ms var(--ease-out),
+    height 240ms var(--ease-out),
+    padding 220ms var(--ease-out),
+    background-color 220ms var(--ease-out),
+    border-color 220ms var(--ease-out),
+    box-shadow 240ms var(--ease-out),
     transform 180ms var(--ease-out);
 }
 
-.ring[data-mode='labeled'] {
-  padding: 0.32rem 0.72rem;
+.haloShape[data-pressed='true'] {
+  transform: translate(-50%, -50%) scale(0.84);
+}
+
+/* Botones, links y controles interactivos */
+.haloShape[data-mode='interactive'] {
+  width: 48px;
+  height: 48px;
+  border-color: var(--ink-accent);
+  background-color: color-mix(in srgb, var(--ink-accent) 10%, transparent);
+  box-shadow: 0 0 22px color-mix(in srgb, var(--ink-accent) 18%, transparent);
+}
+
+/* Lente óptico de inversión sobre titulares grandes */
+.haloShape[data-mode='lens'] {
+  width: 64px;
+  height: 64px;
   border-color: transparent;
+  background-color: #f4f4f0;
+  box-shadow: none;
+}
+
+/* Anillo de campo magnético sobre el nombre en el Hero (listo para repulsión de partículas) */
+.haloShape[data-mode='repel'] {
+  width: 88px;
+  height: 88px;
+  border-color: color-mix(in srgb, var(--ink-accent) 62%, transparent);
+  background-color: color-mix(in srgb, var(--ink-accent) 7%, transparent);
+  box-shadow: 0 0 36px color-mix(in srgb, var(--ink-accent) 16%, transparent);
+}
+
+.orbitRing {
+  position: absolute;
+  inset: 7px;
+  border-radius: 999px;
+  border: 1px dashed color-mix(in srgb, var(--ink-primary) 34%, transparent);
+  animation: cursorOrbit 12s linear infinite;
+}
+
+@keyframes cursorOrbit {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+/* Cápsula contextual para acciones explícitas (Ver, Ir al sitio, Copiar, Explorar) */
+.haloShape[data-mode='labeled'] {
+  width: auto;
+  height: auto;
+  min-height: 30px;
+  padding: 0.42rem 0.85rem;
+  border-color: color-mix(in srgb, var(--ink-primary) 16%, transparent);
   background-color: var(--ink-primary);
   color: var(--surface-bg);
-  transform: translate(18px, 18px);
+  box-shadow: 0 10px 28px rgba(0, 0, 0, 0.28);
+  transform: translate(16px, 16px) scale(1);
+}
+
+.haloShape[data-mode='labeled'][data-pressed='true'] {
+  transform: translate(16px, 16px) scale(0.94);
+}
+
+.pillContent {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.42rem;
 }
 
 .label {
   font-family: var(--font-mono);
   font-size: 0.6875rem;
+  font-weight: 500;
   letter-spacing: 0.04em;
   text-transform: uppercase;
   line-height: 1;
   white-space: nowrap;
 }
 
+.glyph {
+  font-family: var(--font-mono);
+  font-size: 0.74rem;
+  line-height: 1;
+  opacity: 0.8;
+}
+
+/* Núcleo puntual de precisión sin retardo */
+.coreLayer {
+  z-index: 752;
+  opacity: 0;
+  transition: opacity 150ms var(--ease-out);
+}
+
+.coreLayer[data-visible='true'] {
+  opacity: 1;
+}
+
+.coreDot {
+  display: block;
+  width: 6px;
+  height: 6px;
+  border-radius: 999px;
+  background-color: var(--ink-primary);
+  transform: translate(-50%, -50%) scale(1);
+  transition:
+    background-color 180ms var(--ease-out),
+    transform 130ms var(--ease-out);
+}
+
+.coreDot[data-mode='interactive'],
+.coreDot[data-mode='repel'] {
+  background-color: var(--ink-accent);
+}
+
+.coreDot[data-pressed='true'] {
+  transform: translate(-50%, -50%) scale(0.62);
+}
+
+/* Onda táctil al hacer clic */
+.rippleLayer {
+  z-index: 749;
+}
+
+.rippleRing {
+  display: block;
+  width: 28px;
+  height: 28px;
+  border-radius: 999px;
+  border: 1.5px solid var(--ink-accent);
+  opacity: 0;
+  transform: translate(-50%, -50%) scale(0.65);
+  animation: cursorClickPulse 440ms var(--ease-out) forwards;
+}
+
+@keyframes cursorClickPulse {
+  0% {
+    opacity: 0.65;
+    transform: translate(-50%, -50%) scale(0.65);
+  }
+
+  100% {
+    opacity: 0;
+    transform: translate(-50%, -50%) scale(2.25);
+  }
+}
+
 @media (hover: none), (pointer: coarse), (prefers-reduced-motion: reduce) {
-  .cursorLayer {
+  .haloLayer,
+  .coreLayer,
+  .rippleLayer {
     display: none;
   }
 }

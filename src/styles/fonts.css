@@ -33,6 +33,14 @@
 }
 
 @font-face {
+  font-family: 'Syne';
+  src: url('/fonts/Syne-Variable.woff2') format('woff2');
+  font-weight: 400 800;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
   font-family: 'JetBrains Mono';
   src: url('/fonts/JetBrainsMono-Latin.woff2') format('woff2');
   font-weight: 100 800;

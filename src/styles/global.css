@@ -66,6 +66,24 @@ body {
   transform: scale(0.97);
 }
 
+@media (hover: hover) and (pointer: fine) {
+  html[data-custom-cursor='active'],
+  html[data-custom-cursor='active'] body,
+  html[data-custom-cursor='active'] a,
+  html[data-custom-cursor='active'] button,
+  html[data-custom-cursor='active'] [role='button'],
+  html[data-custom-cursor='active'] [role='tab'] {
+    cursor: none;
+  }
+
+  html[data-custom-cursor='active'] input,
+  html[data-custom-cursor='active'] textarea,
+  html[data-custom-cursor='active'] select,
+  html[data-custom-cursor='active'] [contenteditable='true'] {
+    cursor: text;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   .tactile-press:active {
     transform: none;

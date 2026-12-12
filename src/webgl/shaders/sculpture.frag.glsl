@@ -51,6 +51,11 @@ float sdRoundBox(vec3 p, vec3 b, float r) {
   return length(max(q, 0.0)) + min(max(q.x, max(q.y, q.z)), 0.0) - r;
 }
 
+float sdOctahedron(vec3 p, float s) {
+  p = abs(p);
+  return (p.x + p.y + p.z - s) * 0.57735027;
+}
+
 vec3 twistY(vec3 p, float amt) {
   float c = cos(amt * p.y);
   float s = sin(amt * p.y);
@@ -91,16 +96,30 @@ float map(vec3 worldPos) {
     d0 = sMin(torus, blobs, 0.48);
   }
 
-  // Estado 1 (Works): Anillo arquitectonico + monolito biselado suave
+  // Estado 1 (Works): Cristal octaédrico biselado + doble giroscopio orbital mecánico
   float d1 = 10.0;
   if (w1 > 0.001) {
-    vec3 rp = p;
-    rp.xy *= rot2(0.52 + uTime * 0.14);
-    float ring = sdTorus(rp, vec2(1.22, 0.20));
-    vec3 bp = p;
-    bp.xz *= rot2(-uTime * 0.25);
-    float prism = sdRoundBox(bp, vec3(0.46, 0.46, 0.46), 0.18);
-    d1 = sMin(ring, prism, 0.36);
+    vec3 cp = p;
+    cp.xz *= rot2(uTime * 0.26 + uCoreColor.r * 5.0);
+    cp.xy *= rot2(0.36);
+    float crystal = max(sdOctahedron(cp, 1.06), sdRoundBox(cp, vec3(0.58), 0.045));
+
+    vec3 r1 = p;
+    r1.xy *= rot2(0.56 + uTime * 0.16 + uCoreColor.r * 4.5);
+    r1.yz *= rot2(0.34);
+    float outerRing = sdTorus(r1, vec2(1.28, 0.052));
+
+    vec3 r2 = p;
+    r2.yz *= rot2(-0.62 - uTime * 0.22);
+    r2.xz *= rot2(0.46 - uCoreColor.r * 3.5);
+    float innerRing = sdTorus(r2, vec2(1.02, 0.036));
+
+    float nodes = min(
+      sdOctahedron(r1 - vec3(1.28, 0.0, 0.0), 0.135),
+      sdOctahedron(r1 + vec3(1.28, 0.0, 0.0), 0.135)
+    );
+
+    d1 = min(crystal, min(min(outerRing, innerRing), nodes));
   }
 
   // Estado 2 (Craft / About Stone): Orbe arquitectonico tallado por giroides
@@ -250,11 +269,12 @@ void main() {
       float effectiveIrid = clamp(uEnableIridescence * uIridescenceAmt + uEasterOverdrive * 0.85, 0.0, 1.0);
       vec3 iridTint = mix(vec3(1.0), mix(uCausticColor, thinFilm, 0.36 + uEasterOverdrive * 0.54), effectiveIrid);
 
+      float worksWeight = clamp(1.0 - abs(uMorphShape - 1.0), 0.0, 1.0);
       vec3 metalDark = mix(uCoreColor * 0.25, env, 0.85) * iridTint * ao;
-      metalDark += diffKey * uSheenColor * 0.06;
+      metalDark += diffKey * uSheenColor * (0.06 + worksWeight * 0.16);
       metalDark += diffFill * uCoreColor * 0.14;
       metalDark += specKey * uSheenColor * 0.88;
-      metalDark += specRim * uCausticColor * 0.52;
+      metalDark += specRim * uCausticColor * (0.52 + worksWeight * 0.22);
       metalDark = mix(metalDark, uCausticColor * 0.55 + uSheenColor * 0.28, fresnel * 0.58);
 
       if (uEasterOverdrive > 0.001) {
@@ -263,7 +283,7 @@ void main() {
       }
 
       // Atenuacion elegante detras de Works / Contact para contraste >12:1 en textos
-      float backdropAtten = clamp(uMorphShape * 0.17, 0.0, 0.48);
+      float backdropAtten = mix(clamp(uMorphShape * 0.17, 0.0, 0.48), 0.14, worksWeight);
       metalDark = mix(metalDark, bgColor, backdropAtten);
 
       vec3 metalLight = mix(vec3(0.68, 0.67, 0.64), env, 0.64) * ao;

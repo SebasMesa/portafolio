@@ -2,8 +2,8 @@ import { useEffect, useRef, useState } from 'react';
 import { useGSAP } from '@gsap/react';
 import { gsap } from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
-import { KineticHeadline } from '../components/ui/KineticHeadline.tsx';
 import { MagneticButton } from '../components/ui/MagneticButton.tsx';
+import { ParticleNameCanvas } from '../components/ui/ParticleNameCanvas.tsx';
 import { toggleOverdrive, triggerGravityPulse } from '../easterEggs/easterEggStore.ts';
 import { useI18n } from '../i18n/useI18n.ts';
 import { useAtmosphere } from '../motion/atmosphereStore.ts';
@@ -49,20 +49,8 @@ export function HeroSection({ sectionId, reducedMotion }: SectionComponentProps)
       const root = sectionRef.current;
       if (root === null || reducedMotion) return;
 
-      gsap.to('[data-hero-first]', {
-        xPercent: -10,
-        opacity: 0.25,
-        ease: 'none',
-        scrollTrigger: {
-          trigger: root,
-          start: 'top top',
-          end: 'bottom top',
-          scrub: true,
-        },
-      });
-
-      gsap.to('[data-hero-last]', {
-        xPercent: 10,
+      gsap.to('[data-hero-name]', {
+        yPercent: -8,
         opacity: 0.25,
         ease: 'none',
         scrollTrigger: {
@@ -132,23 +120,12 @@ export function HeroSection({ sectionId, reducedMotion }: SectionComponentProps)
           className={styles.nameTrack}
           onClick={handleNameClick}
         >
-          <div data-hero-first className={styles.firstLineWrap}>
-            <KineticHeadline
-              as="h1"
-              visible={revealReady}
-              className={styles.displayFirst}
-              lines={[{ key: 'first', content: dict.hero.firstName }]}
-            />
-          </div>
-
-          <div data-hero-last className={styles.lastLineWrap}>
-            <KineticHeadline
-              as="h2"
-              visible={revealReady}
-              className={styles.displayLast}
-              lines={[{ key: 'last', content: dict.hero.lastName }]}
-            />
-          </div>
+          <ParticleNameCanvas
+            firstName={dict.hero.firstName}
+            lastName={dict.hero.lastName}
+            reducedMotion={reducedMotion}
+            revealReady={revealReady}
+          />
         </div>
       </div>
 
