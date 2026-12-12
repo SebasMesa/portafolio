@@ -72,7 +72,8 @@ body {
   html[data-custom-cursor='active'] a,
   html[data-custom-cursor='active'] button,
   html[data-custom-cursor='active'] [role='button'],
-  html[data-custom-cursor='active'] [role='tab'] {
+  html[data-custom-cursor='active'] [role='tab'],
+  html[data-custom-cursor='active'] canvas {
     cursor: none;
   }
 

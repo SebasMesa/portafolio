@@ -23,7 +23,7 @@
 ## 4. Stack y curaduría obligatoria
 - Vite + React 19 + TypeScript estricto (`strict: true`, cero `any`) + motor **WebGL2 (`GLSL 300 ES`) Raymarched SDF 3D propio** + **Motion** (`motion/react`) + **GSAP (`ScrollTrigger`)** + **Lenis** + **CSS Modules con tokens OKLCH** + **Zod**.
 - Prohibido Tailwind CSS y librerías de UI genéricas (shadcn, MUI, Chakra, etc.).
-- Tipografía contemporánea autoalojada: **Syne Variable** (firma tipográfica por partículas en Hero) + **Cabinet Grotesk Variable** + **Satoshi Variable** + **JetBrains Mono**.
+- Tipografía contemporánea autoalojada: **Unbounded Variable** (logotipo Hero interactivo) + **Cabinet Grotesk Variable** + **Satoshi Variable** + **JetBrains Mono**.
 - Bilingüe nativo (`ES` / `EN`, español por defecto) mediante diccionarios tipados sin texto quemado en componentes.
 - Curaduría factual inicial: **Campus** (con workbench interactivo en vivo: topología SVG + editor/verificador HTML/CSS) y **Bonco S.A.S**.
 - Contacto permitido: `sebasmesadev@gmail.com` (copiado en 1 clic), GitHub (`https://github.com/SebasMesa`) e Instagram (`@lefiamma`).

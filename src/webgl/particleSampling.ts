@@ -123,8 +123,8 @@ export function extractParticlesFromAlphaGrid(
       if (!isEdge) {
         oxList.push(x);
         oyList.push(y);
-        sizeList.push(step * 1.84);
-        alphaList.push(Math.min(1, alpha / 215));
+        sizeList.push(Math.max(1.3, step * 0.92));
+        alphaList.push(Math.min(1, alpha / 225));
         shadeList.push(shade);
         driftAmpList.push(0);
         driftPhaseList.push(jitter * Math.PI * 2);
@@ -143,38 +143,37 @@ export function extractParticlesFromAlphaGrid(
       if (dissolveZone <= 0.14) {
         oxList.push(x);
         oyList.push(y);
-        sizeList.push(step * 1.48);
-        alphaList.push(edgeAlphaFactor * 0.96);
+        sizeList.push(Math.max(1.2, step * 0.78));
+        alphaList.push(edgeAlphaFactor * 0.92);
         shadeList.push(shade);
-        driftAmpList.push(0.18);
+        driftAmpList.push(0.16);
         driftPhaseList.push(jitter * Math.PI * 2);
         dissolveList.push(0.04);
       } else {
-        // Partícula base suavizada en zonas de dispersión
-        const basePush = dissolveZone * (1.2 + jitter * 3.2);
+        // Partícula fina en bordes de dispersión al interactuar
+        const basePush = dissolveZone * (0.8 + jitter * 1.8);
         oxList.push(x + gx * basePush);
         oyList.push(y + gy * basePush);
-        sizeList.push(step * (1.12 - dissolveZone * 0.34));
-        alphaList.push(edgeAlphaFactor * (0.9 - dissolveZone * 0.25));
+        sizeList.push(Math.max(1.15, step * 0.72));
+        alphaList.push(edgeAlphaFactor * 0.86);
         shadeList.push(shade);
-        driftAmpList.push(0.75 + dissolveZone * 2.2);
+        driftAmpList.push(0.45 + dissolveZone * 1.4);
         driftPhaseList.push(jitter * Math.PI * 2);
-        dissolveList.push(dissolveZone * 0.65);
+        dissolveList.push(dissolveZone * 0.6);
 
-        // Micro-partícula flotante difuminada fuera del trazo
         if (oxList.length < safeMax) {
           const randDist = hash2i(x * 17 + 5, y * 23 + 9);
           const randSpread = hash2i(x * 31 + 7, y * 41 + 3) - 0.5;
-          const outward = (4.0 + randDist * 14.0) * dissolveZone;
-          const tangentX = -gy * randSpread * 7.5;
-          const tangentY = gx * randSpread * 7.5;
+          const outward = (2.5 + randDist * 7.5) * dissolveZone;
+          const tangentX = -gy * randSpread * 5.0;
+          const tangentY = gx * randSpread * 5.0;
 
           oxList.push(x + gx * outward + tangentX);
           oyList.push(y + gy * outward + tangentY);
-          sizeList.push(Math.max(1.2, step * (0.48 + randDist * 0.44)));
-          alphaList.push(0.24 + (1 - randDist) * 0.44);
+          sizeList.push(Math.max(1.0, step * (0.45 + randDist * 0.35)));
+          alphaList.push(0.42 + (1 - randDist) * 0.44);
           shadeList.push(Math.min(1, shade + 0.05));
-          driftAmpList.push(1.8 + randDist * 3.8);
+          driftAmpList.push(1.2 + randDist * 2.4);
           driftPhaseList.push((jitter + randDist) * Math.PI * 2);
           dissolveList.push(dissolveZone);
         }

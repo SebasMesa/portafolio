@@ -66,18 +66,17 @@ export function ParticleNameCanvas({
       const rect = host.getBoundingClientRect();
       if (rect.width < 12 || rect.height < 12) return;
       engine.resize(rect.width, rect.height, window.devicePixelRatio);
-      engine.rebuildFromTypography(
-        firstName,
-        lastName,
-        rebuiltOnce || reducedMotion || quality.noIntro,
-      );
+      engine.rebuildFromTypography(firstName, lastName);
       rebuiltOnce = true;
     };
 
     const startAfterFonts = async () => {
       try {
         await document.fonts.ready;
-        await document.fonts.load("800 64px 'Syne'");
+        await Promise.all([
+          document.fonts.load("800 64px 'Unbounded'"),
+          document.fonts.load("300 64px 'Unbounded'"),
+        ]);
       } catch {
         // fonts API fallback
       }
@@ -120,7 +119,7 @@ export function ParticleNameCanvas({
       engine.dispose();
       engineRef.current = null;
     };
-  }, [shouldUseParticles, firstName, lastName, reducedMotion, quality.noIntro]);
+  }, [shouldUseParticles, firstName, lastName]);
 
   useEffect(() => {
     maxParticlesRef.current = maxParticles;

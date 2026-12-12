@@ -1,6 +1,6 @@
 # portfolio-art — Sebastian Mesa (`v5.0`)
 
-Portafolio interactivo construido con **React 19**, **TypeScript estricto**, **escultura 3D Raymarched SDF + tipografía por partículas en WebGL2 (`GLSL 300 ES`)**, **Motion**, **GSAP (`ScrollTrigger`)**, **Lenis** y **CSS Modules** sobre tokens OKLCH con tipografía variable autoalojada (**Syne** + **Cabinet Grotesk** + **Satoshi** + **JetBrains Mono**).
+Portafolio interactivo construido con **React 19**, **TypeScript estricto**, **escultura 3D Raymarched SDF + logotipo interactivo con micro-partículas en WebGL2 (`GLSL 300 ES`)**, **Motion**, **GSAP (`ScrollTrigger`)**, **Lenis** y **CSS Modules** sobre tokens OKLCH con tipografía variable autoalojada (**Unbounded** + **Cabinet Grotesk** + **Satoshi** + **JetBrains Mono**).
 
 ---
 
@@ -27,7 +27,7 @@ Portafolio interactivo construido con **React 19**, **TypeScript estricto**, **e
 
 ```text
 public/
-  fonts/          WOFF2 autoalojadas (Syne-Variable, CabinetGrotesk-Variable, Satoshi-Variable, JetBrainsMono-Latin)
+  fonts/          WOFF2 autoalojadas (Unbounded-Variable, CabinetGrotesk-Variable, Satoshi-Variable, JetBrainsMono-Latin)
   media/works/    Capturas de proyectos exhibidas únicamente dentro del modal de detalles (.webp)
 src/
   webgl/          Motor WebGL2 Raymarched SDF 3D + tipografía por partículas gl.POINTS (sculpture.frag.glsl, particleSampling.ts, ParticleNameEngine.ts)

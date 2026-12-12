@@ -1,139 +1,93 @@
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
+import { useEasterEggState } from '../../easterEggs/easterEggStore.ts';
 import { useI18n } from '../../i18n/useI18n.ts';
 import { useAtmosphere } from '../../motion/atmosphereStore.ts';
 import { registerCursorTickCallback } from '../../motion/scrollRuntime.ts';
-import { computeJellyMetrics, computeMagneticPull } from './cursorMath.ts';
+import { expDecay } from '../../webgl/opticalMath.ts';
+import {
+  resolveCursorTarget,
+  resolveRingTargetScale,
+  type CursorState,
+} from './cursorMath.ts';
 import styles from './OpticalCursor.module.css';
-
-type CursorLabelKind = 'open' | 'interact' | 'visit' | 'copy';
-type CursorMode = 'idle' | 'interactive' | 'lens' | 'repel' | 'labeled' | 'text';
 
 interface OpticalCursorProps {
   readonly disabled: boolean;
 }
 
-interface ResolvedTarget {
-  readonly mode: CursorMode;
-  readonly labelKind: CursorLabelKind | null;
-  readonly magnetEl: Element | null;
-}
+type LabelKind = 'open' | 'interact' | 'visit' | 'copy';
 
-interface CursorSimState {
+interface CursorRuntime {
   rawX: number;
   rawY: number;
-  haloX: number;
-  haloY: number;
-  prevHaloX: number;
-  prevHaloY: number;
-  angleDeg: number;
+  ringX: number;
+  ringY: number;
+  ringScale: number;
+  targetScale: number;
+  pillX: number;
+  pillY: number;
   initialized: boolean;
   active: boolean;
-  mode: CursorMode;
-  magnetEl: Element | null;
+  pressed: boolean;
+  state: CursorState;
+  labelKind: LabelKind | null;
 }
 
-const ACTION_GLYPHS: Readonly<Record<CursorLabelKind, string>> = {
+const ACTION_GLYPHS: Readonly<Record<LabelKind, string>> = {
   open: '→',
   interact: '↓',
   visit: '↗',
   copy: '⌘',
 };
 
-function isLabelKind(value: string | null): value is CursorLabelKind {
-  return value === 'open' || value === 'interact' || value === 'visit' || value === 'copy';
-}
-
-function resolveCursorTarget(element: Element | null): ResolvedTarget {
-  if (element === null) {
-    return { mode: 'idle', labelKind: null, magnetEl: null };
-  }
-
-  if (element.closest('input, textarea, select, [contenteditable="true"]') !== null) {
-    return { mode: 'text', labelKind: null, magnetEl: null };
-  }
-
-  const explicit = element.closest('[data-cursor]');
-  if (explicit !== null) {
-    const attr = explicit.getAttribute('data-cursor');
-    if (attr === 'repel') {
-      return { mode: 'repel', labelKind: null, magnetEl: null };
-    }
-    if (attr === 'lens') {
-      return { mode: 'lens', labelKind: null, magnetEl: null };
-    }
-    if (isLabelKind(attr)) {
-      return { mode: 'labeled', labelKind: attr, magnetEl: null };
-    }
-  }
-
-  if (element.closest('[data-hero-name]') !== null) {
-    return { mode: 'repel', labelKind: null, magnetEl: null };
-  }
-
-  const interactive = element.closest('a, button, [role="button"], [role="tab"]');
-  if (interactive !== null) {
-    return { mode: 'interactive', labelKind: null, magnetEl: interactive };
-  }
-
-  if (element.closest('h1, h2') !== null) {
-    return { mode: 'lens', labelKind: null, magnetEl: null };
-  }
-
-  return { mode: 'idle', labelKind: null, magnetEl: null };
-}
-
-function resolveTargetAtPoint(clientX: number, clientY: number): ResolvedTarget {
-  if (typeof document === 'undefined') {
-    return { mode: 'idle', labelKind: null, magnetEl: null };
-  }
-  return resolveCursorTarget(document.elementFromPoint(clientX, clientY));
-}
-
 /**
- * Cursor magnético líquido de doble capa sincronizado al único gsap.ticker:
- * - Núcleo puntual de precisión (cero latencia)
- * - Halo elástico con deformación por velocidad (velocity stretch) y atracción magnética
- * - Lente óptico (mix-blend-mode: difference) sobre titulares y anillo de campo sobre el Hero
- * - Pulso expansivo al hacer clic y degradado nativo en inputs, táctil y reduced-motion.
+ * Cursor editorial minimalista sin re-renders por frame ni lecturas DOM geométricas en el ticker:
+ * - Punto central directo (0 ms de retardo, mix-blend-mode: difference)
+ * - Anillo exterior interpolado por GPU con escala exponencial independiente del framerate
+ * - Cápsula contextual únicamente en elementos marcados con [data-cursor]
+ * - Limpieza automática en scroll, apertura de modales, pérdida de foco o cambio de pestaña
  */
 export function OpticalCursor({ disabled }: OpticalCursorProps) {
   const { dict } = useI18n();
   const { activeWorkSlug } = useAtmosphere();
+  const { terminalOpen } = useEasterEggState();
 
   const [finePointer, setFinePointer] = useState<boolean>(() => {
     if (typeof window === 'undefined' || typeof window.matchMedia !== 'function') return false;
     return window.matchMedia('(hover: hover) and (pointer: fine)').matches;
   });
-  const [visible, setVisible] = useState<boolean>(false);
-  const [pressed, setPressed] = useState<boolean>(false);
-  const [mode, setMode] = useState<CursorMode>('idle');
-  const [labelKind, setLabelKind] = useState<CursorLabelKind | null>(null);
-  const [pulseSeq, setPulseSeq] = useState<number>(0);
 
   const coreRef = useRef<HTMLDivElement | null>(null);
-  const haloRef = useRef<HTMLDivElement | null>(null);
-  const rippleRef = useRef<HTMLDivElement | null>(null);
+  const ringRef = useRef<HTMLDivElement | null>(null);
+  const pillRef = useRef<HTMLDivElement | null>(null);
+  const pillTextRef = useRef<HTMLSpanElement | null>(null);
+  const pillGlyphRef = useRef<HTMLSpanElement | null>(null);
+  const dictRef = useRef(dict);
 
-  const simRef = useRef<CursorSimState>({
+  const simRef = useRef<CursorRuntime>({
     rawX: -120,
     rawY: -120,
-    haloX: -120,
-    haloY: -120,
-    prevHaloX: -120,
-    prevHaloY: -120,
-    angleDeg: 0,
+    ringX: -120,
+    ringY: -120,
+    ringScale: 1,
+    targetScale: 1,
+    pillX: -120,
+    pillY: -120,
     initialized: false,
     active: false,
-    mode: 'idle',
-    magnetEl: null,
+    pressed: false,
+    state: 'default',
+    labelKind: null,
   });
 
-  const applyResolved = useCallback((resolved: ResolvedTarget) => {
-    simRef.current.mode = resolved.mode;
-    simRef.current.magnetEl = resolved.magnetEl;
-    setMode((prev) => (prev === resolved.mode ? prev : resolved.mode));
-    setLabelKind((prev) => (prev === resolved.labelKind ? prev : resolved.labelKind));
-  }, []);
+  useEffect(() => {
+    dictRef.current = dict;
+    const kind = simRef.current.labelKind;
+    if (kind !== null && pillTextRef.current !== null && pillGlyphRef.current !== null) {
+      pillTextRef.current.textContent = dict.cursor[kind];
+      pillGlyphRef.current.textContent = ACTION_GLYPHS[kind];
+    }
+  }, [dict]);
 
   useEffect(() => {
     if (typeof window === 'undefined' || typeof window.matchMedia !== 'function') return;
@@ -147,122 +101,171 @@ export function OpticalCursor({ disabled }: OpticalCursorProps) {
     };
   }, []);
 
-  // Oculta el puntero nativo solo mientras el cursor personalizado esté activo y fuera de inputs
-  useEffect(() => {
-    if (typeof document === 'undefined') return;
-    const shouldHideNative = !disabled && finePointer && visible && mode !== 'text';
-    if (shouldHideNative) {
-      document.documentElement.dataset.customCursor = 'active';
-    } else {
-      delete document.documentElement.dataset.customCursor;
-    }
-    return () => {
-      delete document.documentElement.dataset.customCursor;
-    };
-  }, [disabled, finePointer, visible, mode]);
-
   useEffect(() => {
     if (disabled || !finePointer) {
+      delete document.documentElement.dataset.customCursor;
       registerCursorTickCallback(null);
       return;
     }
+
+    const syncVisibilityAndDom = () => {
+      const sim = simRef.current;
+      const showCustom = sim.active && sim.state !== 'text';
+      const coreEl = coreRef.current;
+      const ringEl = ringRef.current;
+      const pillEl = pillRef.current;
+
+      if (showCustom) {
+        document.documentElement.dataset.customCursor = 'active';
+      } else {
+        delete document.documentElement.dataset.customCursor;
+      }
+
+      if (coreEl !== null) {
+        coreEl.style.opacity = showCustom ? '1' : '0';
+      }
+      if (ringEl !== null) {
+        ringEl.style.opacity = showCustom ? '1' : '0';
+        ringEl.dataset.state = sim.state;
+      }
+      if (pillEl !== null) {
+        const showPill = showCustom && sim.state === 'pill' && sim.labelKind !== null;
+        pillEl.style.opacity = showPill ? '1' : '0';
+      }
+    };
+
+    const applyTarget = (element: Element | null) => {
+      const sim = simRef.current;
+      const resolved = resolveCursorTarget(element);
+      const nextScale = resolveRingTargetScale(resolved.state, sim.pressed);
+
+      const changed =
+        resolved.state !== sim.state ||
+        resolved.labelKind !== sim.labelKind ||
+        nextScale !== sim.targetScale;
+
+      if (!changed) return;
+
+      if (resolved.state === 'pill' && sim.state !== 'pill') {
+        sim.pillX = sim.rawX;
+        sim.pillY = sim.rawY;
+        if (pillRef.current !== null) {
+          pillRef.current.style.transform = `translate3d(${sim.pillX.toFixed(2)}px, ${sim.pillY.toFixed(2)}px, 0)`;
+        }
+      }
+
+      sim.state = resolved.state;
+      sim.labelKind = resolved.labelKind;
+      sim.targetScale = nextScale;
+
+      if (resolved.labelKind !== null && pillTextRef.current !== null && pillGlyphRef.current !== null) {
+        pillTextRef.current.textContent = dictRef.current.cursor[resolved.labelKind];
+        pillGlyphRef.current.textContent = ACTION_GLYPHS[resolved.labelKind];
+      }
+
+      syncVisibilityAndDom();
+    };
+
+    const resetHidden = () => {
+      const sim = simRef.current;
+      sim.active = false;
+      sim.pressed = false;
+      sim.state = 'default';
+      sim.labelKind = null;
+      sim.targetScale = 1;
+      syncVisibilityAndDom();
+    };
 
     let scrollRaf = 0;
 
     const handleMove = (event: PointerEvent) => {
       if (event.pointerType === 'touch') return;
       const sim = simRef.current;
-      sim.rawX = event.clientX;
-      sim.rawY = event.clientY;
-      sim.active = true;
+      const x = event.clientX;
+      const y = event.clientY;
+      sim.rawX = x;
+      sim.rawY = y;
 
       if (!sim.initialized) {
-        sim.haloX = event.clientX;
-        sim.haloY = event.clientY;
-        sim.prevHaloX = event.clientX;
-        sim.prevHaloY = event.clientY;
+        sim.ringX = x;
+        sim.ringY = y;
+        sim.pillX = x;
+        sim.pillY = y;
         sim.initialized = true;
       }
 
+      const wasInactive = !sim.active;
+      sim.active = true;
+
       if (coreRef.current !== null) {
-        coreRef.current.style.transform = `translate3d(${String(event.clientX)}px, ${String(event.clientY)}px, 0)`;
+        coreRef.current.style.transform = `translate3d(${String(Math.round(x))}px, ${String(Math.round(y))}px, 0)`;
       }
 
-      setVisible((prev) => (prev ? prev : true));
-
       const targetEl = event.target instanceof Element ? event.target : null;
-      applyResolved(resolveCursorTarget(targetEl));
+      applyTarget(targetEl);
+      if (wasInactive) {
+        syncVisibilityAndDom();
+      }
     };
 
     const handleDown = (event: PointerEvent) => {
       if (event.pointerType === 'touch' || event.button !== 0) return;
-      setPressed(true);
-      if (simRef.current.mode !== 'text') {
-        if (rippleRef.current !== null) {
-          rippleRef.current.style.transform = `translate3d(${String(event.clientX)}px, ${String(event.clientY)}px, 0)`;
-        }
-        setPulseSeq((prev) => prev + 1);
-      }
+      const sim = simRef.current;
+      sim.pressed = true;
+      sim.targetScale = resolveRingTargetScale(sim.state, true);
     };
 
     const handleUp = () => {
-      setPressed(false);
+      const sim = simRef.current;
+      if (!sim.pressed) return;
+      sim.pressed = false;
+      sim.targetScale = resolveRingTargetScale(sim.state, false);
     };
 
     const handleScroll = () => {
-      if (!simRef.current.active || scrollRaf !== 0) return;
+      const sim = simRef.current;
+      if (!sim.active || scrollRaf !== 0) return;
       scrollRaf = window.requestAnimationFrame(() => {
         scrollRaf = 0;
-        const sim = simRef.current;
         if (!sim.active) return;
-        applyResolved(resolveTargetAtPoint(sim.rawX, sim.rawY));
+        applyTarget(document.elementFromPoint(sim.rawX, sim.rawY));
       });
     };
 
-    const handleLeave = () => {
-      simRef.current.active = false;
-      simRef.current.magnetEl = null;
-      setVisible(false);
-      setPressed(false);
-      setMode('idle');
-      setLabelKind(null);
+    const handleVisibility = () => {
+      if (document.hidden) resetHidden();
     };
 
     registerCursorTickCallback((_elapsedSec, dtSec) => {
       const sim = simRef.current;
-      const haloEl = haloRef.current;
-      if (!sim.initialized || haloEl === null) return;
+      if (!sim.initialized || !sim.active) return;
 
-      let targetX = sim.rawX;
-      let targetY = sim.rawY;
+      const nextRingX = expDecay(sim.ringX, sim.rawX, 15.5, dtSec);
+      const nextRingY = expDecay(sim.ringY, sim.rawY, 15.5, dtSec);
+      const nextScale = expDecay(sim.ringScale, sim.targetScale, 18.0, dtSec);
+      const nextPillX = expDecay(sim.pillX, sim.rawX, 20.0, dtSec);
+      const nextPillY = expDecay(sim.pillY, sim.rawY, 20.0, dtSec);
 
-      if (sim.mode === 'interactive' && sim.magnetEl !== null && sim.magnetEl.isConnected) {
-        const rect = sim.magnetEl.getBoundingClientRect();
-        if (rect.width > 0 && rect.height > 0 && rect.width <= 320 && rect.height <= 180) {
-          const pulled = computeMagneticPull(sim.rawX, sim.rawY, rect, 0.2);
-          targetX = pulled.x;
-          targetY = pulled.y;
-        }
+      const ringMoved =
+        Math.abs(nextRingX - sim.ringX) > 0.04 ||
+        Math.abs(nextRingY - sim.ringY) > 0.04 ||
+        Math.abs(nextScale - sim.ringScale) > 0.002;
+
+      sim.ringX = nextRingX;
+      sim.ringY = nextRingY;
+      sim.ringScale = nextScale;
+
+      if (ringMoved && ringRef.current !== null) {
+        ringRef.current.style.transform = `translate3d(${sim.ringX.toFixed(2)}px, ${sim.ringY.toFixed(2)}px, 0) scale(${sim.ringScale.toFixed(3)})`;
       }
 
-      const followLambda = sim.mode === 'labeled' ? 18 : 13.5;
-      const alpha = 1 - Math.exp(-dtSec * followLambda);
-      sim.haloX += (targetX - sim.haloX) * alpha;
-      sim.haloY += (targetY - sim.haloY) * alpha;
+      const pillMoved =
+        Math.abs(nextPillX - sim.pillX) > 0.04 || Math.abs(nextPillY - sim.pillY) > 0.04;
+      sim.pillX = nextPillX;
+      sim.pillY = nextPillY;
 
-      const invDt = 1 / Math.max(dtSec, 0.001);
-      const vx = (sim.haloX - sim.prevHaloX) * invDt;
-      const vy = (sim.haloY - sim.prevHaloY) * invDt;
-      sim.prevHaloX = sim.haloX;
-      sim.prevHaloY = sim.haloY;
-
-      const allowJelly = sim.mode !== 'labeled' && sim.mode !== 'text';
-      if (allowJelly) {
-        const jelly = computeJellyMetrics(vx, vy, sim.angleDeg, sim.mode === 'repel' ? 0.22 : 0.36);
-        sim.angleDeg = jelly.angleDeg;
-        haloEl.style.transform = `translate3d(${sim.haloX.toFixed(2)}px, ${sim.haloY.toFixed(2)}px, 0) rotate(${jelly.angleDeg.toFixed(1)}deg) scale(${jelly.scaleX.toFixed(3)}, ${jelly.scaleY.toFixed(3)})`;
-      } else {
-        haloEl.style.transform = `translate3d(${sim.haloX.toFixed(2)}px, ${sim.haloY.toFixed(2)}px, 0)`;
+      if (pillMoved && sim.state === 'pill' && pillRef.current !== null) {
+        pillRef.current.style.transform = `translate3d(${sim.pillX.toFixed(2)}px, ${sim.pillY.toFixed(2)}px, 0)`;
       }
     });
 
@@ -270,8 +273,10 @@ export function OpticalCursor({ disabled }: OpticalCursorProps) {
     window.addEventListener('pointerdown', handleDown, { passive: true });
     window.addEventListener('pointerup', handleUp, { passive: true });
     window.addEventListener('pointercancel', handleUp, { passive: true });
+    window.addEventListener('blur', resetHidden);
     window.addEventListener('scroll', handleScroll, { passive: true });
-    document.addEventListener('pointerleave', handleLeave);
+    document.addEventListener('pointerleave', resetHidden);
+    document.addEventListener('visibilitychange', handleVisibility);
 
     return () => {
       registerCursorTickCallback(null);
@@ -280,72 +285,39 @@ export function OpticalCursor({ disabled }: OpticalCursorProps) {
       window.removeEventListener('pointerdown', handleDown);
       window.removeEventListener('pointerup', handleUp);
       window.removeEventListener('pointercancel', handleUp);
+      window.removeEventListener('blur', resetHidden);
       window.removeEventListener('scroll', handleScroll);
-      document.removeEventListener('pointerleave', handleLeave);
+      document.removeEventListener('pointerleave', resetHidden);
+      document.removeEventListener('visibilitychange', handleVisibility);
+      delete document.documentElement.dataset.customCursor;
     };
-  }, [disabled, finePointer, applyResolved]);
+  }, [disabled, finePointer]);
 
-  // Limpia cápsula contextual al abrir o cerrar el modal de detalles
+  // Reinicia estado contextual al abrir/cerrar el portal o consola oculta
   useEffect(() => {
     if (disabled || !finePointer) return;
-    simRef.current.active = false;
-    simRef.current.magnetEl = null;
-    simRef.current.mode = 'idle';
-    const rafId = window.requestAnimationFrame(() => {
-      setMode('idle');
-      setLabelKind(null);
-    });
-    return () => {
-      window.cancelAnimationFrame(rafId);
-    };
-  }, [activeWorkSlug, disabled, finePointer]);
+    const sim = simRef.current;
+    sim.pressed = false;
+    sim.state = 'default';
+    sim.labelKind = null;
+    sim.targetScale = 1;
+    if (ringRef.current !== null) ringRef.current.dataset.state = 'default';
+    if (pillRef.current !== null) pillRef.current.style.opacity = '0';
+  }, [activeWorkSlug, terminalOpen, disabled, finePointer]);
 
   if (disabled || !finePointer) return null;
 
-  const isVisibleLayer = visible && mode !== 'text';
-  const label = labelKind !== null ? dict.cursor[labelKind] : '';
-  const glyph = labelKind !== null ? ACTION_GLYPHS[labelKind] : '';
-  const isBlendMode = mode === 'lens';
-
   return (
     <>
-      <div
-        ref={haloRef}
-        aria-hidden="true"
-        className={styles.haloLayer}
-        data-visible={isVisibleLayer ? 'true' : 'false'}
-        data-blend={isBlendMode ? 'difference' : 'normal'}
-      >
-        <span
-          className={styles.haloShape}
-          data-mode={mode}
-          data-pressed={pressed ? 'true' : 'false'}
-        >
-          {mode === 'repel' ? <span className={styles.orbitRing} /> : null}
-          {mode === 'labeled' && labelKind !== null ? (
-            <span className={styles.pillContent}>
-              <span className={styles.label}>{label}</span>
-              <span className={styles.glyph}>{glyph}</span>
-            </span>
-          ) : null}
+      <div ref={ringRef} aria-hidden="true" className={styles.ringLayer} data-state="default" />
+      <div ref={coreRef} aria-hidden="true" className={styles.coreLayer}>
+        <span className={styles.coreDot} />
+      </div>
+      <div ref={pillRef} aria-hidden="true" className={styles.pillLayer}>
+        <span className={styles.pillBox}>
+          <span ref={pillTextRef} />
+          <span ref={pillGlyphRef} className={styles.glyph} />
         </span>
-      </div>
-
-      <div
-        ref={coreRef}
-        aria-hidden="true"
-        className={styles.coreLayer}
-        data-visible={isVisibleLayer && mode !== 'labeled' && mode !== 'lens' ? 'true' : 'false'}
-      >
-        <span
-          className={styles.coreDot}
-          data-mode={mode}
-          data-pressed={pressed ? 'true' : 'false'}
-        />
-      </div>
-
-      <div ref={rippleRef} aria-hidden="true" className={styles.rippleLayer}>
-        {pulseSeq > 0 ? <span key={pulseSeq} className={styles.rippleRing} /> : null}
       </div>
     </>
   );

@@ -1,7 +1,7 @@
 :root {
-  /* Tipografía contemporánea autoalojada (Cabinet Grotesk Variable + Satoshi Variable + Syne + JetBrains Mono) */
+  /* Tipografía contemporánea autoalojada (Cabinet Grotesk + Satoshi + Unbounded + JetBrains Mono) */
   --font-display: 'Cabinet Grotesk', 'Cabinet Fallback', system-ui, sans-serif;
-  --font-signature: 'Syne', 'Cabinet Grotesk', system-ui, sans-serif;
+  --font-signature: 'Unbounded', 'Cabinet Grotesk', system-ui, sans-serif;
   --font-body: 'Satoshi', 'Satoshi Fallback', system-ui, -apple-system, sans-serif;
   --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, monospace;
 

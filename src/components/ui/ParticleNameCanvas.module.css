@@ -1,11 +1,11 @@
 .stageWrap {
   position: relative;
-  width: min(100%, 1180px);
-  height: clamp(240px, 34vw, 430px);
+  width: min(100%, 1260px);
+  height: clamp(250px, 36vw, 460px);
   margin-inline: auto;
   touch-action: pan-y;
   opacity: 0;
-  transition: opacity 420ms var(--ease-out);
+  transition: opacity 380ms var(--ease-out);
 }
 
 .stageWrap[data-ready='true'] {
@@ -16,7 +16,6 @@
   display: block;
   width: 100%;
   height: 100%;
-  cursor: pointer;
 }
 
 .fallbackWrap {
@@ -26,7 +25,7 @@
   width: 100%;
   user-select: none;
   opacity: 0;
-  transition: opacity 420ms var(--ease-out);
+  transition: opacity 380ms var(--ease-out);
 }
 
 .fallbackWrap[data-ready='true'] {
@@ -36,9 +35,9 @@
 .fallbackFirst {
   align-self: flex-start;
   font-family: var(--font-signature);
-  font-size: clamp(3.3rem, 11vw, 10.6rem);
+  font-size: clamp(2.8rem, 9.6vw, 9.5rem);
   font-weight: 800;
-  line-height: 0.9;
+  line-height: 0.92;
   letter-spacing: -0.04em;
   background: linear-gradient(180deg, #f9f9f6 0%, #c8ced8 100%);
   -webkit-background-clip: text;
@@ -49,15 +48,15 @@
 .fallbackLast {
   align-self: flex-end;
   font-family: var(--font-signature);
-  font-size: clamp(3.1rem, 10vw, 9.8rem);
-  font-weight: 600;
-  line-height: 0.9;
+  font-size: clamp(2.6rem, 8.8vw, 8.6rem);
+  font-weight: 300;
+  line-height: 0.92;
   letter-spacing: -0.03em;
-  color: rgba(244, 244, 240, 0.84);
+  color: rgba(244, 244, 240, 0.88);
 }
 
 @media (max-width: 720px) {
   .stageWrap {
-    height: clamp(200px, 46vw, 290px);
+    height: clamp(210px, 48vw, 310px);
   }
 }

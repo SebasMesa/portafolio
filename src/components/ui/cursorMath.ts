@@ -1,52 +1,47 @@
-export interface JellyMetrics {
-  readonly angleDeg: number;
-  readonly scaleX: number;
-  readonly scaleY: number;
-  readonly speed: number;
+export type CursorState = 'default' | 'pointer' | 'text' | 'pill';
+
+export interface ResolvedCursorTarget {
+  readonly state: CursorState;
+  readonly labelKind: 'open' | 'interact' | 'visit' | 'copy' | null;
 }
 
-export interface RectBounds {
-  readonly left: number;
-  readonly top: number;
-  readonly width: number;
-  readonly height: number;
+function isLabelKind(value: string | null): value is 'open' | 'interact' | 'visit' | 'copy' {
+  return value === 'open' || value === 'interact' || value === 'visit' || value === 'copy';
 }
 
 /**
- * Calcula la rotación y deformación elástica (squash & stretch) del halo exterior
- * según la velocidad del puntero en píxeles por segundo.
+ * Determina el estado visual del cursor desde el nodo bajo el puntero
+ * sin lecturas geométricas costosas ni reflujos de layout.
  */
-export function computeJellyMetrics(
-  vxPxPerSec: number,
-  vyPxPerSec: number,
-  prevAngleDeg: number,
-  maxStretch = 0.36,
-): JellyMetrics {
-  const speed = Math.hypot(vxPxPerSec, vyPxPerSec);
-  const angleDeg = speed > 45 ? (Math.atan2(vyPxPerSec, vxPxPerSec) * 180) / Math.PI : prevAngleDeg;
-  const stretch = Math.min(speed / 2400, maxStretch);
-  return {
-    angleDeg,
-    scaleX: 1 + stretch,
-    scaleY: Math.max(0.68, 1 - stretch * 0.48),
-    speed,
-  };
+export function resolveCursorTarget(element: Element | null): ResolvedCursorTarget {
+  if (element === null) {
+    return { state: 'default', labelKind: null };
+  }
+
+  if (element.closest('input, textarea, select, [contenteditable="true"]') !== null) {
+    return { state: 'text', labelKind: null };
+  }
+
+  const explicit = element.closest('[data-cursor]');
+  if (explicit !== null) {
+    const attr = explicit.getAttribute('data-cursor');
+    if (isLabelKind(attr)) {
+      return { state: 'pill', labelKind: attr };
+    }
+  }
+
+  if (element.closest('a, button, [role="button"], [role="tab"]') !== null) {
+    return { state: 'pointer', labelKind: null };
+  }
+
+  return { state: 'default', labelKind: null };
 }
 
 /**
- * Atrae suavemente el centro del halo hacia el centro de un elemento interactivo
- * manteniendo el núcleo puntual exacto bajo el puntero real.
+ * Calcula la escala objetivo del anillo exterior según estado y pulsación.
  */
-export function computeMagneticPull(
-  cursorX: number,
-  cursorY: number,
-  rect: RectBounds,
-  pullFactor = 0.22,
-): { readonly x: number; readonly y: number } {
-  const centerX = rect.left + rect.width * 0.5;
-  const centerY = rect.top + rect.height * 0.5;
-  return {
-    x: cursorX + (centerX - cursorX) * pullFactor,
-    y: cursorY + (centerY - cursorY) * pullFactor,
-  };
+export function resolveRingTargetScale(state: CursorState, pressed: boolean): number {
+  if (state === 'text') return 0.5;
+  const base = state === 'pointer' ? 1.55 : state === 'pill' ? 0.72 : 1.0;
+  return pressed ? base * 0.78 : base;
 }

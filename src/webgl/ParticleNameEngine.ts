@@ -1,8 +1,20 @@
+import nameBaseVertSrc from './shaders/nameBase.vert.glsl?raw';
+import nameBaseFragSrc from './shaders/nameBase.frag.glsl?raw';
 import particlesVertSrc from './shaders/particles.vert.glsl?raw';
 import particlesFragSrc from './shaders/particles.frag.glsl?raw';
 import { FRAME_INPUT } from '../motion/atmosphereStore.ts';
 import { clampDpr, expDecay } from './opticalMath.ts';
 import { extractParticlesFromAlphaGrid } from './particleSampling.ts';
+
+interface BaseProgram {
+  readonly program: WebGLProgram;
+  readonly uBaseTex: WebGLUniformLocation | null;
+  readonly uResolution: WebGLUniformLocation | null;
+  readonly uTime: WebGLUniformLocation | null;
+  readonly uOverdrive: WebGLUniformLocation | null;
+  readonly uHoleRadius: WebGLUniformLocation | null;
+  readonly uTrail: WebGLUniformLocation | null;
+}
 
 interface ParticleProgram {
   readonly program: WebGLProgram;
@@ -13,6 +25,7 @@ interface ParticleProgram {
 }
 
 const FLOATS_PER_VERTEX = 6; // x, y, size, alpha, energy, shade
+const TRAIL_SLOTS = 16;
 
 function compileShader(
   gl: WebGL2RenderingContext,
@@ -34,9 +47,13 @@ function compileShader(
   return shader;
 }
 
-function createParticleProgram(gl: WebGL2RenderingContext): ParticleProgram | null {
-  const vert = compileShader(gl, gl.VERTEX_SHADER, particlesVertSrc);
-  const frag = compileShader(gl, gl.FRAGMENT_SHADER, particlesFragSrc);
+function linkProgram(
+  gl: WebGL2RenderingContext,
+  vertSrc: string,
+  fragSrc: string,
+): WebGLProgram | null {
+  const vert = compileShader(gl, gl.VERTEX_SHADER, vertSrc);
+  const frag = compileShader(gl, gl.FRAGMENT_SHADER, fragSrc);
   if (vert === null || frag === null) {
     if (vert !== null) gl.deleteShader(vert);
     if (frag !== null) gl.deleteShader(frag);
@@ -54,29 +71,29 @@ function createParticleProgram(gl: WebGL2RenderingContext): ParticleProgram | nu
     gl.deleteProgram(program);
     return null;
   }
-
-  return {
-    program,
-    uResolution: gl.getUniformLocation(program, 'uResolution'),
-    uDpr: gl.getUniformLocation(program, 'uDpr'),
-    uTime: gl.getUniformLocation(program, 'uTime'),
-    uOverdrive: gl.getUniformLocation(program, 'uOverdrive'),
-  };
+  return program;
 }
 
 /**
- * Motor WebGL2 de tipografía por partículas densas:
- * rasteriza Syne en lienzo 2D oculto, muestrea bordes con disolución orgánica sutil
- * y simula repulsión + retorno elástico amortiguado a cero allocations por frame.
+ * Motor WebGL2 híbrido de logotipo vectorial + micro-partículas:
+ * - En reposo: dibuja un quad 2x HiDPI totalmente nítido de Unbounded sin artefactos ni cuadrícula.
+ * - Al pasar el cursor: disuelve orgánicamente la estela y dispersa miles de micro-partículas
+ *   (1.2px–2.0px) que destellan y vuelven por resorte amortiguado hasta reconstruir el logotipo.
  */
 export class ParticleNameEngine {
   private readonly canvas: HTMLCanvasElement;
   private gl: WebGL2RenderingContext | null = null;
-  private prog: ParticleProgram | null = null;
-  private vao: WebGLVertexArrayObject | null = null;
-  private vbo: WebGLBuffer | null = null;
-  private contextLost = false;
 
+  private baseProg: BaseProgram | null = null;
+  private quadVao: WebGLVertexArrayObject | null = null;
+  private quadVbo: WebGLBuffer | null = null;
+  private baseTex: WebGLTexture | null = null;
+
+  private partProg: ParticleProgram | null = null;
+  private partVao: WebGLVertexArrayObject | null = null;
+  private partVbo: WebGLBuffer | null = null;
+
+  private contextLost = false;
   private cssWidth = 1;
   private cssHeight = 1;
   private dpr = 1;
@@ -92,12 +109,16 @@ export class ParticleNameEngine {
   private size: Float32Array = new Float32Array(0);
   private baseAlpha: Float32Array = new Float32Array(0);
   private shade: Float32Array = new Float32Array(0);
-  private driftAmp: Float32Array = new Float32Array(0);
-  private driftPhase: Float32Array = new Float32Array(0);
   private springK: Float32Array = new Float32Array(0);
   private damping: Float32Array = new Float32Array(0);
   private energy: Float32Array = new Float32Array(0);
   private vertexData = new Float32Array(0);
+
+  // Anillo fijo de 16 puntos para disolución orgánica bajo el puntero (sin allocations)
+  private readonly trailData = new Float32Array(TRAIL_SLOTS * 3);
+  private trailCursor = 0;
+  private lastTrailX = -9999;
+  private lastTrailY = -9999;
 
   private pointerX = -9999;
   private pointerY = -9999;
@@ -109,6 +130,8 @@ export class ParticleNameEngine {
 
   private lastPulseVal = 0;
   private curOverdrive = 0;
+  private hasDisplaced = false;
+  private staticDirty = true;
 
   private readonly onContextLostBound: (e: Event) => void;
   private readonly onContextRestoredBound: () => void;
@@ -125,6 +148,7 @@ export class ParticleNameEngine {
       this.contextLost = false;
       this.initGlResources();
       this.uploadBufferLayout();
+      this.staticDirty = true;
     };
 
     this.canvas.addEventListener('webglcontextlost', this.onContextLostBound);
@@ -134,7 +158,7 @@ export class ParticleNameEngine {
   public init(): boolean {
     const gl = this.canvas.getContext('webgl2', {
       alpha: true,
-      antialias: false,
+      antialias: true,
       depth: false,
       stencil: false,
       premultipliedAlpha: true,
@@ -155,21 +179,46 @@ export class ParticleNameEngine {
     if (gl === null) return false;
     this.disposeGlOnly();
 
-    const prog = createParticleProgram(gl);
-    if (prog === null) return false;
+    const baseProgram = linkProgram(gl, nameBaseVertSrc, nameBaseFragSrc);
+    const partProgram = linkProgram(gl, particlesVertSrc, particlesFragSrc);
+    if (baseProgram === null || partProgram === null) {
+      if (baseProgram !== null) gl.deleteProgram(baseProgram);
+      if (partProgram !== null) gl.deleteProgram(partProgram);
+      return false;
+    }
 
-    const vao = gl.createVertexArray();
-    const vbo = gl.createBuffer();
+    // 1. Quad vectorial nítido
+    const quadVao = gl.createVertexArray();
+    const quadVbo = gl.createBuffer();
+    const quadVerts = new Float32Array([-1, -1, 1, -1, -1, 1, 1, -1, 1, 1, -1, 1]);
+    gl.bindVertexArray(quadVao);
+    gl.bindBuffer(gl.ARRAY_BUFFER, quadVbo);
+    gl.bufferData(gl.ARRAY_BUFFER, quadVerts, gl.STATIC_DRAW);
+    const qPosLoc = gl.getAttribLocation(baseProgram, 'aPos');
+    if (qPosLoc >= 0) {
+      gl.enableVertexAttribArray(qPosLoc);
+      gl.vertexAttribPointer(qPosLoc, 2, gl.FLOAT, false, 0, 0);
+    }
 
-    gl.bindVertexArray(vao);
-    gl.bindBuffer(gl.ARRAY_BUFFER, vbo);
+    const baseTex = gl.createTexture();
+    gl.bindTexture(gl.TEXTURE_2D, baseTex);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
+
+    // 2. Búfer de micro-partículas gl.POINTS
+    const partVao = gl.createVertexArray();
+    const partVbo = gl.createBuffer();
+    gl.bindVertexArray(partVao);
+    gl.bindBuffer(gl.ARRAY_BUFFER, partVbo);
 
     const stride = FLOATS_PER_VERTEX * Float32Array.BYTES_PER_ELEMENT;
-    const posLoc = gl.getAttribLocation(prog.program, 'aPos');
-    const sizeLoc = gl.getAttribLocation(prog.program, 'aSize');
-    const alphaLoc = gl.getAttribLocation(prog.program, 'aAlpha');
-    const energyLoc = gl.getAttribLocation(prog.program, 'aEnergy');
-    const shadeLoc = gl.getAttribLocation(prog.program, 'aShade');
+    const posLoc = gl.getAttribLocation(partProgram, 'aPos');
+    const sizeLoc = gl.getAttribLocation(partProgram, 'aSize');
+    const alphaLoc = gl.getAttribLocation(partProgram, 'aAlpha');
+    const energyLoc = gl.getAttribLocation(partProgram, 'aEnergy');
+    const shadeLoc = gl.getAttribLocation(partProgram, 'aShade');
 
     if (posLoc >= 0) {
       gl.enableVertexAttribArray(posLoc);
@@ -194,10 +243,31 @@ export class ParticleNameEngine {
 
     gl.bindVertexArray(null);
     gl.bindBuffer(gl.ARRAY_BUFFER, null);
+    gl.bindTexture(gl.TEXTURE_2D, null);
 
-    this.prog = prog;
-    this.vao = vao;
-    this.vbo = vbo;
+    this.baseProg = {
+      program: baseProgram,
+      uBaseTex: gl.getUniformLocation(baseProgram, 'uBaseTex'),
+      uResolution: gl.getUniformLocation(baseProgram, 'uResolution'),
+      uTime: gl.getUniformLocation(baseProgram, 'uTime'),
+      uOverdrive: gl.getUniformLocation(baseProgram, 'uOverdrive'),
+      uHoleRadius: gl.getUniformLocation(baseProgram, 'uHoleRadius'),
+      uTrail: gl.getUniformLocation(baseProgram, 'uTrail'),
+    };
+    this.quadVao = quadVao;
+    this.quadVbo = quadVbo;
+    this.baseTex = baseTex;
+
+    this.partProg = {
+      program: partProgram,
+      uResolution: gl.getUniformLocation(partProgram, 'uResolution'),
+      uDpr: gl.getUniformLocation(partProgram, 'uDpr'),
+      uTime: gl.getUniformLocation(partProgram, 'uTime'),
+      uOverdrive: gl.getUniformLocation(partProgram, 'uOverdrive'),
+    };
+    this.partVao = partVao;
+    this.partVbo = partVbo;
+
     return true;
   }
 
@@ -208,7 +278,7 @@ export class ParticleNameEngine {
   public resize(cssWidth: number, cssHeight: number, rawDpr: number): void {
     this.cssWidth = Math.max(1, Math.round(cssWidth));
     this.cssHeight = Math.max(1, Math.round(cssHeight));
-    this.dpr = clampDpr(rawDpr, 1.75);
+    this.dpr = clampDpr(rawDpr, 2.0);
 
     const pxW = Math.max(1, Math.round(this.cssWidth * this.dpr));
     const pxH = Math.max(1, Math.round(this.cssHeight * this.dpr));
@@ -216,76 +286,99 @@ export class ParticleNameEngine {
       this.canvas.width = pxW;
       this.canvas.height = pxH;
     }
+    this.staticDirty = true;
   }
 
-  public rebuildFromTypography(
+  private drawTypographyToContext(
+    ctx: CanvasRenderingContext2D,
+    w: number,
+    h: number,
+    scale: number,
     firstName: string,
     lastName: string,
-    skipIntro: boolean,
   ): void {
-    const w = this.cssWidth;
-    const h = this.cssHeight;
-    if (w < 8 || h < 8) return;
-
-    const offscreen = document.createElement('canvas');
-    offscreen.width = w;
-    offscreen.height = h;
-    const ctx = offscreen.getContext('2d', { willReadFrequently: true });
-    if (ctx === null) return;
-
+    ctx.setTransform(scale, 0, 0, scale, 0, 0);
     ctx.clearRect(0, 0, w, h);
     ctx.fillStyle = '#ffffff';
     ctx.textBaseline = 'alphabetic';
 
-    // Margen interno para que partículas repelidas vuelen sin tocar bordes del canvas
-    const padX = Math.min(Math.max(w * 0.04, 18), 52);
-    const padY = Math.min(Math.max(h * 0.14, 24), 56);
+    const padX = Math.min(Math.max(w * 0.032, 14), 44);
+    const padY = Math.min(Math.max(h * 0.1, 18), 46);
     const maxTextWidth = Math.max(w - padX * 2, 120);
 
-    // Ajuste tipográfico calibrado en Syne 800 / 600 para ancho disponible
-    let fontSize = Math.min(Math.max(w * 0.128, 48), 168);
-    ctx.font = `800 ${String(fontSize)}px 'Syne', 'Cabinet Grotesk', sans-serif`;
-    const firstWidth = ctx.measureText(firstName).width;
-    if (firstWidth > maxTextWidth * 0.92) {
-      fontSize *= (maxTextWidth * 0.92) / Math.max(firstWidth, 1);
+    // Unbounded Variable (800 ExtraBold arriba + 300 Light debajo) como logotipo monumental
+    let fontSize = Math.min(Math.max(w * 0.118, 40), 156);
+    ctx.font = `800 ${String(fontSize)}px 'Unbounded', 'Cabinet Grotesk', sans-serif`;
+    const measuredFirst = ctx.measureText(firstName).width;
+    if (measuredFirst > maxTextWidth * 0.94) {
+      fontSize *= (maxTextWidth * 0.94) / Math.max(measuredFirst, 1);
     }
-    const maxVertical = (h - padY * 2) * 0.48;
+
+    const maxVertical = (h - padY * 2) * 0.49;
     if (fontSize > maxVertical) {
       fontSize = maxVertical;
     }
 
-    const firstFont = `800 ${String(Math.round(fontSize))}px 'Syne', 'Cabinet Grotesk', sans-serif`;
-    const secondFontSize = Math.round(fontSize * 0.92);
-    const secondFont = `600 ${String(secondFontSize)}px 'Syne', 'Cabinet Grotesk', sans-serif`;
+    const firstPx = Math.round(fontSize);
+    const secondPx = Math.round(fontSize * 0.88);
+    const lineGap = Math.max(firstPx * 1.04, 42);
+    const totalSpan = firstPx * 0.85 + lineGap;
+    const firstY = Math.round(Math.max(padY + firstPx * 0.82, (h - totalSpan) * 0.45 + firstPx * 0.82));
+    const secondY = Math.round(Math.min(h - padY * 0.35, firstY + lineGap));
 
-    const firstY = Math.round(padY + fontSize * 0.88);
-    const lineGap = Math.max(fontSize * 0.98, 42);
-    const secondY = Math.round(Math.min(h - padY * 0.45, firstY + lineGap));
-
-    ctx.font = firstFont;
+    ctx.font = `800 ${String(firstPx)}px 'Unbounded', 'Cabinet Grotesk', sans-serif`;
     ctx.textAlign = 'left';
     ctx.fillText(firstName, padX, firstY);
 
-    ctx.font = secondFont;
+    ctx.font = `300 ${String(secondPx)}px 'Unbounded', 'Cabinet Grotesk', sans-serif`;
     ctx.textAlign = 'right';
     ctx.fillText(lastName, w - padX, secondY);
+  }
 
-    const imgData = ctx.getImageData(0, 0, w, h).data;
+  public rebuildFromTypography(firstName: string, lastName: string): void {
+    const w = this.cssWidth;
+    const h = this.cssHeight;
+    if (w < 8 || h < 8) return;
+
+    // 1. Textura vectorial nítida en resolución HiDPI 2x
+    const texScale = Math.max(2, this.dpr);
+    const hiCanvas = document.createElement('canvas');
+    hiCanvas.width = Math.max(2, Math.round(w * texScale));
+    hiCanvas.height = Math.max(2, Math.round(h * texScale));
+    const hiCtx = hiCanvas.getContext('2d');
+    if (hiCtx !== null && this.gl !== null && this.baseTex !== null) {
+      this.drawTypographyToContext(hiCtx, w, h, texScale, firstName, lastName);
+      this.gl.bindTexture(this.gl.TEXTURE_2D, this.baseTex);
+      this.gl.pixelStorei(this.gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, 1);
+      this.gl.texImage2D(
+        this.gl.TEXTURE_2D,
+        0,
+        this.gl.RGBA,
+        this.gl.RGBA,
+        this.gl.UNSIGNED_BYTE,
+        hiCanvas,
+      );
+      this.gl.pixelStorei(this.gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, 0);
+      this.gl.bindTexture(this.gl.TEXTURE_2D, null);
+    }
+
+    // 2. Semillas finas de micro-partículas en coordenadas CSS
+    const sampleCanvas = document.createElement('canvas');
+    sampleCanvas.width = w;
+    sampleCanvas.height = h;
+    const sampleCtx = sampleCanvas.getContext('2d', { willReadFrequently: true });
+    if (sampleCtx === null) return;
+
+    this.drawTypographyToContext(sampleCtx, w, h, 1, firstName, lastName);
+    const imgData = sampleCtx.getImageData(0, 0, w, h).data;
     const pixelCount = w * h;
     const alphaGrid = new Uint8ClampedArray(pixelCount);
     for (let i = 0; i < pixelCount; i += 1) {
       alphaGrid[i] = imgData[i * 4 + 3] ?? 0;
     }
 
-    const baseStep = w < 640 ? 1 : 2;
-    const budget = w < 640 ? Math.min(this.maxParticles, 8500) : this.maxParticles;
-    const sampled = extractParticlesFromAlphaGrid(
-      alphaGrid,
-      w,
-      h,
-      baseStep,
-      budget,
-    );
+    const budget = w < 640 ? Math.min(this.maxParticles, 8000) : this.maxParticles;
+    const sampled = extractParticlesFromAlphaGrid(alphaGrid, w, h, 2, budget);
 
     const n = sampled.count;
     this.count = n;
@@ -294,8 +387,6 @@ export class ParticleNameEngine {
     this.size = sampled.size;
     this.baseAlpha = sampled.baseAlpha;
     this.shade = sampled.shade;
-    this.driftAmp = sampled.driftAmp;
-    this.driftPhase = sampled.driftPhase;
 
     this.x = new Float32Array(n);
     this.y = new Float32Array(n);
@@ -306,39 +397,28 @@ export class ParticleNameEngine {
     this.energy = new Float32Array(n);
     this.vertexData = new Float32Array(n * FLOATS_PER_VERTEX);
 
-    const cx = w * 0.5;
-    const cy = h * 0.5;
-
     for (let i = 0; i < n; i += 1) {
       const targetX = this.ox[i] ?? 0;
       const targetY = this.oy[i] ?? 0;
       const r1 = Math.sin(i * 19.31 + targetX * 0.17) * 0.5 + 0.5;
       const r2 = Math.cos(i * 23.71 + targetY * 0.13) * 0.5 + 0.5;
 
-      this.springK[i] = 0.055 + r1 * 0.042;
+      this.springK[i] = 0.058 + r1 * 0.044;
       this.damping[i] = 0.82 + r2 * 0.06;
-
-      if (skipIntro) {
-        this.x[i] = targetX;
-        this.y[i] = targetY;
-        this.energy[i] = sampled.dissolveAmt[i] ?? 0;
-      } else {
-        // Sutil convergencia inicial desde la profundidad de la letra
-        const dx = targetX - cx;
-        const dy = targetY - cy;
-        this.x[i] = cx + dx * (1.06 + r1 * 0.18) + (r2 - 0.5) * 32;
-        this.y[i] = cy + dy * (1.06 + r2 * 0.18) + (r1 - 0.5) * 24;
-        this.energy[i] = 0.25 + (sampled.dissolveAmt[i] ?? 0) * 0.4;
-      }
+      this.x[i] = targetX;
+      this.y[i] = targetY;
+      this.energy[i] = 0;
     }
 
+    this.hasDisplaced = false;
+    this.staticDirty = true;
     this.uploadBufferLayout();
   }
 
   private uploadBufferLayout(): void {
     const gl = this.gl;
-    if (gl === null || this.vbo === null) return;
-    gl.bindBuffer(gl.ARRAY_BUFFER, this.vbo);
+    if (gl === null || this.partVbo === null) return;
+    gl.bindBuffer(gl.ARRAY_BUFFER, this.partVbo);
     gl.bufferData(
       gl.ARRAY_BUFFER,
       Math.max(1, this.count * FLOATS_PER_VERTEX) * Float32Array.BYTES_PER_ELEMENT,
@@ -352,6 +432,8 @@ export class ParticleNameEngine {
       this.pointerActive = false;
       this.pointerSpeedX = 0;
       this.pointerSpeedY = 0;
+      this.lastTrailX = -9999;
+      this.lastTrailY = -9999;
       return;
     }
 
@@ -368,6 +450,24 @@ export class ParticleNameEngine {
     this.pointerX = localX;
     this.pointerY = localY;
     this.pointerActive = true;
+
+    const movedSinceTrail = Math.hypot(localX - this.lastTrailX, localY - this.lastTrailY);
+    if (movedSinceTrail >= 10) {
+      const slot = this.trailCursor * 3;
+      this.trailData[slot] = localX;
+      this.trailData[slot + 1] = localY;
+      this.trailData[slot + 2] = 1.0;
+      this.trailCursor = (this.trailCursor + 1) % TRAIL_SLOTS;
+      this.lastTrailX = localX;
+      this.lastTrailY = localY;
+    } else {
+      const prevSlot = ((this.trailCursor - 1 + TRAIL_SLOTS) % TRAIL_SLOTS) * 3;
+      this.trailData[prevSlot] = localX;
+      this.trailData[prevSlot + 1] = localY;
+      this.trailData[prevSlot + 2] = 1.0;
+    }
+
+    this.staticDirty = true;
   }
 
   public render(elapsedSec: number, dtSec: number): void {
@@ -375,126 +475,155 @@ export class ParticleNameEngine {
     if (
       gl === null ||
       this.contextLost ||
-      this.prog === null ||
-      this.vao === null ||
-      this.vbo === null ||
-      this.count === 0
+      this.baseProg === null ||
+      this.quadVao === null ||
+      this.baseTex === null ||
+      this.partProg === null ||
+      this.partVao === null ||
+      this.partVbo === null
     ) {
       return;
     }
 
     const safeDt = Math.min(Math.max(dtSec, 0.001), 0.05);
-    const frameScale = safeDt * 60.0;
-
+    const prevOverdrive = this.curOverdrive;
     this.curOverdrive = expDecay(this.curOverdrive, FRAME_INPUT.easterOverdrive, 4.0, safeDt);
+    const overdriveAnimating =
+      Math.abs(this.curOverdrive - prevOverdrive) > 0.0005 || this.curOverdrive > 0.01;
 
     const pulseTrigger = FRAME_INPUT.easterPulse > this.lastPulseVal + 0.25;
     this.lastPulseVal = FRAME_INPUT.easterPulse;
+    if (pulseTrigger) {
+      this.hasDisplaced = true;
+      this.staticDirty = true;
+    }
 
-    const radius = this.cssWidth < 640 ? 86 : 134;
+    // Decaimiento suave de la estela de disolución
+    const trailDecay = Math.exp(-safeDt * 1.65);
+    let anyTrailActive = false;
+    for (let i = 0; i < TRAIL_SLOTS; i += 1) {
+      const idx = i * 3 + 2;
+      const val = (this.trailData[idx] ?? 0) * trailDecay;
+      this.trailData[idx] = val > 0.004 ? val : 0;
+      if (val > 0.004) anyTrailActive = true;
+    }
+
+    const shouldSimulate =
+      this.count > 0 && (this.pointerActive || anyTrailActive || this.hasDisplaced || pulseTrigger);
+
+    // En reposo absoluto sin cambios, evita re-simular y subir vértices innecesariamente
+    if (!shouldSimulate && !this.staticDirty && !overdriveAnimating) {
+      return;
+    }
+
+    const holeRadius = this.cssWidth < 640 ? 64 : 96;
+    const radius = this.cssWidth < 640 ? 78 : 114;
     const radiusSq = radius * radius;
     const invRadius = 1 / radius;
-    const speedMag = Math.min(Math.hypot(this.pointerSpeedX, this.pointerSpeedY), 46);
-    const pushBase = 13.5 + speedMag * 0.42;
-    const pointerMotionX = Math.max(Math.min(this.pointerSpeedX * 0.14, 5.5), -5.5);
-    const pointerMotionY = Math.max(Math.min(this.pointerSpeedY * 0.14, 5.5), -5.5);
+    const frameScale = safeDt * 60.0;
+    const speedMag = Math.min(Math.hypot(this.pointerSpeedX, this.pointerSpeedY), 44);
+    const pushBase = 11.5 + speedMag * 0.36;
+    const pointerMotionX = Math.max(Math.min(this.pointerSpeedX * 0.14, 5.0), -5.0);
+    const pointerMotionY = Math.max(Math.min(this.pointerSpeedY * 0.14, 5.0), -5.0);
 
     this.pointerSpeedX *= Math.exp(-safeDt * 9.0);
     this.pointerSpeedY *= Math.exp(-safeDt * 9.0);
 
-    const cx = this.cssWidth * 0.5;
-    const cy = this.cssHeight * 0.5;
+    let maxDispSq = 0;
 
-    const n = this.count;
-    const ox = this.ox;
-    const oy = this.oy;
-    const px = this.x;
-    const py = this.y;
-    const pvx = this.vx;
-    const pvy = this.vy;
-    const size = this.size;
-    const baseAlpha = this.baseAlpha;
-    const shade = this.shade;
-    const driftAmp = this.driftAmp;
-    const driftPhase = this.driftPhase;
-    const springK = this.springK;
-    const damping = this.damping;
-    const energy = this.energy;
-    const vtx = this.vertexData;
+    if (shouldSimulate) {
+      const n = this.count;
+      const ox = this.ox;
+      const oy = this.oy;
+      const px = this.x;
+      const py = this.y;
+      const pvx = this.vx;
+      const pvy = this.vy;
+      const size = this.size;
+      const baseAlpha = this.baseAlpha;
+      const shade = this.shade;
+      const springK = this.springK;
+      const damping = this.damping;
+      const energy = this.energy;
+      const vtx = this.vertexData;
+      const cx = this.cssWidth * 0.5;
+      const cy = this.cssHeight * 0.5;
 
-    for (let i = 0; i < n; i += 1) {
-      const targetX = ox[i] ?? 0;
-      const targetY = oy[i] ?? 0;
-      const amp = driftAmp[i] ?? 0;
-      const phase = driftPhase[i] ?? 0;
+      for (let i = 0; i < n; i += 1) {
+        const restX = ox[i] ?? 0;
+        const restY = oy[i] ?? 0;
+        let curX = px[i] ?? restX;
+        let curY = py[i] ?? restY;
+        let velX = pvx[i] ?? 0;
+        let velY = pvy[i] ?? 0;
+        let eVal = energy[i] ?? 0;
 
-      const restX =
-        amp > 0 ? targetX + Math.cos(elapsedSec * 1.15 + phase) * amp : targetX;
-      const restY =
-        amp > 0 ? targetY + Math.sin(elapsedSec * 0.95 + phase * 1.3) * amp : targetY;
-
-      let curX = px[i] ?? restX;
-      let curY = py[i] ?? restY;
-      let velX = pvx[i] ?? 0;
-      let velY = pvy[i] ?? 0;
-      let eVal = energy[i] ?? 0;
-
-      if (pulseTrigger) {
-        const pdx = curX - cx;
-        const pdy = curY - cy;
-        const pLen = Math.max(Math.hypot(pdx, pdy), 1);
-        velX += (pdx / pLen) * 16.0;
-        velY += (pdy / pLen) * 16.0;
-        eVal = Math.max(eVal, 0.95);
-      }
-
-      if (this.pointerActive) {
-        const dx = curX - this.pointerX;
-        const dy = curY - this.pointerY;
-        const distSq = dx * dx + dy * dy;
-
-        if (distSq < radiusSq) {
-          const dist = Math.max(Math.sqrt(distSq), 0.5);
-          const falloff = Math.pow(1 - dist * invRadius, 1.65);
-          const nx = dx / dist;
-          const ny = dy / dist;
-          const swirlX = -ny * 0.35;
-          const swirlY = nx * 0.35;
-
-          const impulse = pushBase * falloff * frameScale;
-          velX += (nx + swirlX) * impulse + pointerMotionX * falloff;
-          velY += (ny + swirlY) * impulse + pointerMotionY * falloff;
-          eVal = Math.max(eVal, falloff * 1.15);
+        if (pulseTrigger) {
+          const pdx = curX - cx;
+          const pdy = curY - cy;
+          const pLen = Math.max(Math.hypot(pdx, pdy), 1);
+          velX += (pdx / pLen) * 14.0;
+          velY += (pdy / pLen) * 14.0;
+          eVal = Math.max(eVal, 0.9);
         }
+
+        if (this.pointerActive) {
+          const dx = curX - this.pointerX;
+          const dy = curY - this.pointerY;
+          const distSq = dx * dx + dy * dy;
+
+          if (distSq < radiusSq) {
+            const dist = Math.max(Math.sqrt(distSq), 0.5);
+            const falloff = Math.pow(1 - dist * invRadius, 1.55);
+            const nx = dx / dist;
+            const ny = dy / dist;
+            const swirlX = -ny * 0.42;
+            const swirlY = nx * 0.42;
+
+            const impulse = pushBase * falloff * frameScale;
+            velX += (nx + swirlX) * impulse + pointerMotionX * falloff;
+            velY += (ny + swirlY) * impulse + pointerMotionY * falloff;
+            eVal = Math.max(eVal, falloff * 1.1);
+          }
+        }
+
+        const k = (springK[i] ?? 0.072) * frameScale;
+        const damp = Math.pow(damping[i] ?? 0.85, frameScale);
+        velX = (velX + (restX - curX) * k) * damp;
+        velY = (velY + (restY - curY) * k) * damp;
+
+        curX += velX * frameScale;
+        curY += velY * frameScale;
+
+        const dRx = curX - restX;
+        const dRy = curY - restY;
+        const dispSq = dRx * dRx + dRy * dRy;
+        if (dispSq > maxDispSq) maxDispSq = dispSq;
+
+        const disp = Math.sqrt(dispSq);
+        const speedSq = velX * velX + velY * velY;
+        if (speedSq > maxDispSq) maxDispSq = speedSq;
+
+        // Invisible en reposo (solo se dibuja el quad vectorial); aparece al desprenderse
+        const scatterAlpha = Math.min(Math.max((disp - 0.65) / 2.4, 0), 1);
+        eVal = Math.max(Math.min(disp * 0.024, 1.0), eVal * Math.exp(-safeDt * 3.5));
+
+        px[i] = curX;
+        py[i] = curY;
+        pvx[i] = velX;
+        pvy[i] = velY;
+        energy[i] = eVal;
+
+        const base = i * FLOATS_PER_VERTEX;
+        vtx[base] = curX;
+        vtx[base + 1] = curY;
+        vtx[base + 2] = size[i] ?? 1.6;
+        vtx[base + 3] = (baseAlpha[i] ?? 1) * scatterAlpha;
+        vtx[base + 4] = eVal;
+        vtx[base + 5] = shade[i] ?? 0.9;
       }
 
-      // Retorno por resorte amortiguado independiente de velocidad de refresco
-      const k = (springK[i] ?? 0.068) * frameScale;
-      const damp = Math.pow(damping[i] ?? 0.85, frameScale);
-      velX = (velX + (restX - curX) * k) * damp;
-      velY = (velY + (restY - curY) * k) * damp;
-
-      curX += velX * frameScale;
-      curY += velY * frameScale;
-
-      const disp = Math.hypot(curX - restX, curY - restY);
-      const dispEnergy = Math.min(disp * 0.025, 1.0);
-      eVal = Math.max(dispEnergy, eVal * Math.exp(-safeDt * 3.4));
-
-      px[i] = curX;
-      py[i] = curY;
-      pvx[i] = velX;
-      pvy[i] = velY;
-      energy[i] = eVal;
-
-      const base = i * FLOATS_PER_VERTEX;
-      vtx[base] = curX;
-      vtx[base + 1] = curY;
-      // Sólido en reposo; se separa en chispas finas al repelerse con el cursor
-      vtx[base + 2] = Math.max(1.2, (size[i] ?? 2) * (1 - Math.min(eVal, 1.0) * 0.34));
-      vtx[base + 3] = baseAlpha[i] ?? 1;
-      vtx[base + 4] = eVal;
-      vtx[base + 5] = shade[i] ?? 0.9;
+      this.hasDisplaced = maxDispSq > 0.16;
     }
 
     gl.viewport(0, 0, this.canvas.width, this.canvas.height);
@@ -503,34 +632,68 @@ export class ParticleNameEngine {
     gl.enable(gl.BLEND);
     gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
 
-    gl.useProgram(this.prog.program);
-    gl.uniform2f(this.prog.uResolution, this.cssWidth, this.cssHeight);
-    gl.uniform1f(this.prog.uDpr, this.dpr);
-    gl.uniform1f(this.prog.uTime, elapsedSec);
-    gl.uniform1f(this.prog.uOverdrive, this.curOverdrive);
+    // 1. Dibuja el logotipo vectorial HiDPI 2x con recorte suave bajo la estela del puntero
+    gl.useProgram(this.baseProg.program);
+    gl.activeTexture(gl.TEXTURE0);
+    gl.bindTexture(gl.TEXTURE_2D, this.baseTex);
+    gl.uniform1i(this.baseProg.uBaseTex, 0);
+    gl.uniform2f(this.baseProg.uResolution, this.cssWidth, this.cssHeight);
+    gl.uniform1f(this.baseProg.uTime, elapsedSec);
+    gl.uniform1f(this.baseProg.uOverdrive, this.curOverdrive);
+    gl.uniform1f(this.baseProg.uHoleRadius, holeRadius);
+    gl.uniform3fv(this.baseProg.uTrail, this.trailData);
+    gl.bindVertexArray(this.quadVao);
+    gl.drawArrays(gl.TRIANGLES, 0, 6);
 
-    gl.bindVertexArray(this.vao);
-    gl.bindBuffer(gl.ARRAY_BUFFER, this.vbo);
-    gl.bufferSubData(gl.ARRAY_BUFFER, 0, this.vertexData);
-    gl.drawArrays(gl.POINTS, 0, this.count);
+    // 2. Dibuja micro-partículas dispersadas activamente
+    if (shouldSimulate && this.hasDisplaced) {
+      gl.useProgram(this.partProg.program);
+      gl.uniform2f(this.partProg.uResolution, this.cssWidth, this.cssHeight);
+      gl.uniform1f(this.partProg.uDpr, this.dpr);
+      gl.uniform1f(this.partProg.uTime, elapsedSec);
+      gl.uniform1f(this.partProg.uOverdrive, this.curOverdrive);
+      gl.bindVertexArray(this.partVao);
+      gl.bindBuffer(gl.ARRAY_BUFFER, this.partVbo);
+      gl.bufferSubData(gl.ARRAY_BUFFER, 0, this.vertexData);
+      gl.drawArrays(gl.POINTS, 0, this.count);
+      gl.bindBuffer(gl.ARRAY_BUFFER, null);
+    }
+
     gl.bindVertexArray(null);
-    gl.bindBuffer(gl.ARRAY_BUFFER, null);
+    gl.bindTexture(gl.TEXTURE_2D, null);
+    this.staticDirty = anyTrailActive || this.hasDisplaced;
   }
 
   private disposeGlOnly(): void {
     const gl = this.gl;
     if (gl === null) return;
-    if (this.prog !== null) {
-      gl.deleteProgram(this.prog.program);
-      this.prog = null;
+    if (this.baseProg !== null) {
+      gl.deleteProgram(this.baseProg.program);
+      this.baseProg = null;
     }
-    if (this.vbo !== null) {
-      gl.deleteBuffer(this.vbo);
-      this.vbo = null;
+    if (this.quadVbo !== null) {
+      gl.deleteBuffer(this.quadVbo);
+      this.quadVbo = null;
     }
-    if (this.vao !== null) {
-      gl.deleteVertexArray(this.vao);
-      this.vao = null;
+    if (this.quadVao !== null) {
+      gl.deleteVertexArray(this.quadVao);
+      this.quadVao = null;
+    }
+    if (this.baseTex !== null) {
+      gl.deleteTexture(this.baseTex);
+      this.baseTex = null;
+    }
+    if (this.partProg !== null) {
+      gl.deleteProgram(this.partProg.program);
+      this.partProg = null;
+    }
+    if (this.partVbo !== null) {
+      gl.deleteBuffer(this.partVbo);
+      this.partVbo = null;
+    }
+    if (this.partVao !== null) {
+      gl.deleteVertexArray(this.partVao);
+      this.partVao = null;
     }
   }
 
