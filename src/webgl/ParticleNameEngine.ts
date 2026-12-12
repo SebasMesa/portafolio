@@ -76,9 +76,9 @@ function linkProgram(
 }
 
 /**
- * Motor WebGL2 de logotipo óptico en Panchang + Boska Italic:
- * - En reposo: quad 2x HiDPI en platino cepillado con barrido especular que reacciona a la luz del puntero.
- * - Al interactuar: lente de refracción líquida + dispersión cromática prismática (R/G/B) + fina bruma de micro-destellos.
+ * Motor WebGL2 de logotipo óptico monumental en Antonio Variable (portada clara):
+ * - En reposo: quad 2x HiDPI en tinta carbón con brillo metálico direccional al mover el cursor.
+ * - Al interactuar: lente de refracción líquida + dispersión prismática + fina bruma de micro-partículas.
  */
 export class ParticleNameEngine {
   private readonly canvas: HTMLCanvasElement;
@@ -305,39 +305,69 @@ export class ParticleNameEngine {
     ctx.fillStyle = '#ffffff';
     ctx.textBaseline = 'alphabetic';
 
-    const padX = Math.min(Math.max(w * 0.032, 14), 48);
-    const padY = Math.min(Math.max(h * 0.08, 16), 40);
+    const upperFirst = firstName.toUpperCase();
+    const upperLast = lastName.toUpperCase();
+    const padX = Math.min(Math.max(w * 0.012, 6), 18);
+    const padY = Math.min(Math.max(h * 0.08, 12), 26);
     const maxTextWidth = Math.max(w - padX * 2, 120);
 
-    // Contraste editorial de estudio: Panchang 600 arquitectónico + Boska Italic 400 de alto contraste
-    let firstSize = Math.min(Math.max(w * 0.104, 34), 134);
-    ctx.font = `600 ${String(firstSize)}px 'Panchang', 'Cabinet Grotesk', sans-serif`;
-    const measuredFirst = ctx.measureText(firstName).width;
-    if (measuredFirst > maxTextWidth * 0.92) {
-      firstSize *= (maxTextWidth * 0.92) / Math.max(measuredFirst, 1);
+    // Antonio Variable: display alto y monumental sin achatamiento
+    if (w >= 640) {
+      let fontSize = Math.min(Math.max(h * 0.86, 72), 260);
+      ctx.font = `700 ${String(fontSize)}px 'Antonio', 'Cabinet Grotesk', sans-serif`;
+      const wFirst = ctx.measureText(upperFirst).width;
+      ctx.font = `400 ${String(fontSize)}px 'Antonio', 'Cabinet Grotesk', sans-serif`;
+      const wLast = ctx.measureText(upperLast).width;
+      const wordGap = fontSize * 0.24;
+      const totalWidth = wFirst + wordGap + wLast;
+
+      if (totalWidth > maxTextWidth) {
+        fontSize *= maxTextWidth / Math.max(totalWidth, 1);
+      }
+
+      const maxVertical = (h - padY * 2) * 1.06;
+      if (fontSize > maxVertical) {
+        fontSize = maxVertical;
+      }
+
+      const px = Math.round(fontSize);
+      const gap = Math.round(px * 0.24);
+      ctx.font = `700 ${String(px)}px 'Antonio', 'Cabinet Grotesk', sans-serif`;
+      const finalFirstW = ctx.measureText(upperFirst).width;
+      const baselineY = Math.round(h * 0.5 + px * 0.37);
+
+      ctx.textAlign = 'left';
+      ctx.fillText(upperFirst, padX, baselineY);
+
+      ctx.font = `400 ${String(px)}px 'Antonio', 'Cabinet Grotesk', sans-serif`;
+      ctx.fillText(upperLast, padX + finalFirstW + gap, baselineY);
+    } else {
+      // En móvil apila dos bloques altos de impacto para nunca encoger las letras
+      let fontSize = Math.min(Math.max(w * 0.28, 56), 124);
+      ctx.font = `700 ${String(fontSize)}px 'Antonio', 'Cabinet Grotesk', sans-serif`;
+      const measuredFirst = ctx.measureText(upperFirst).width;
+      if (measuredFirst > maxTextWidth * 0.96) {
+        fontSize *= (maxTextWidth * 0.96) / Math.max(measuredFirst, 1);
+      }
+
+      const maxVertical = (h - padY * 2) * 0.52;
+      if (fontSize > maxVertical) {
+        fontSize = maxVertical;
+      }
+
+      const px = Math.round(fontSize);
+      const lineGap = Math.round(px * 0.98);
+      const totalSpan = px * 0.78 + lineGap;
+      const firstY = Math.round((h - totalSpan) * 0.5 + px * 0.78);
+      const secondY = Math.round(firstY + lineGap);
+
+      ctx.textAlign = 'left';
+      ctx.font = `700 ${String(px)}px 'Antonio', 'Cabinet Grotesk', sans-serif`;
+      ctx.fillText(upperFirst, padX, firstY);
+
+      ctx.font = `400 ${String(px)}px 'Antonio', 'Cabinet Grotesk', sans-serif`;
+      ctx.fillText(upperLast, padX, secondY);
     }
-
-    const maxVertical = (h - padY * 2) * 0.44;
-    if (firstSize > maxVertical) {
-      firstSize = maxVertical;
-    }
-
-    const firstPx = Math.round(firstSize);
-    const secondPx = Math.round(firstSize * 1.24);
-    const lineGap = Math.max(firstPx * 1.06, 44);
-    const totalSpan = firstPx * 0.78 + lineGap;
-    const firstY = Math.round(
-      Math.max(padY + firstPx * 0.82, (h - totalSpan) * 0.44 + firstPx * 0.82),
-    );
-    const secondY = Math.round(Math.min(h - padY * 0.35, firstY + lineGap));
-
-    ctx.font = `600 ${String(firstPx)}px 'Panchang', 'Cabinet Grotesk', sans-serif`;
-    ctx.textAlign = 'left';
-    ctx.fillText(firstName, padX, firstY);
-
-    ctx.font = `italic 500 ${String(secondPx)}px 'Boska', Georgia, serif`;
-    ctx.textAlign = 'right';
-    ctx.fillText(lastName, w - padX * 1.15, secondY);
   }
 
   public rebuildFromTypography(firstName: string, lastName: string): void {

@@ -10,7 +10,7 @@
 
 ## 2. Tipografía, Motion y Sistema de Diseño
 - Fuentes autoalojadas en `public/fonts/` en formato WOFF2 con `font-display: swap` y ajuste métrico de respaldo:
-  - **Display & Firma:** *Panchang Variable* (`200–800`) + *Boska Variable Italic* (`200–900`, firma óptica interactiva Hero) + *Cabinet Grotesk Variable* (`100–900`, Fontshare ITF FFL).
+  - **Display & Firma:** *Antonio Variable* (`100–700`, display vertical monumental Hero) + *Cabinet Grotesk Variable* (`100–900`, Fontshare ITF FFL).
   - **Cuerpo:** *Satoshi Variable* (`300–900`, Fontshare ITF FFL).
   - **Técnica/Mono:** *JetBrains Mono* (`font-variant-numeric: tabular-nums`).
 - Escala tipográfica fluida con `clamp()`, tracking óptico inverso al tamaño y `max-inline-size: 62ch` en lectura.

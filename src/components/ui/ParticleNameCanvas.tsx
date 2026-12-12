@@ -12,9 +12,9 @@ interface ParticleNameCanvasProps {
 }
 
 /**
- * Tipografía óptica en WebGL2 (Panchang + Boska Italic):
- * Platino cepillado con luz direccional en reposo; al deslizar el puntero reacciona
- * con refracción de vidrio líquido, dispersión prismática y una fina bruma de micro-destellos.
+ * Tipografía óptica monumental en WebGL2 (Antonio Variable sobre portada clara):
+ * Tinta carbón con reflejo especular direccional en reposo; al pasar el puntero
+ * reacciona con refracción líquida, bordes prismáticos y una fina bruma de micro-destellos.
  */
 export function ParticleNameCanvas({
   firstName,
@@ -74,8 +74,8 @@ export function ParticleNameCanvas({
       try {
         await document.fonts.ready;
         await Promise.all([
-          document.fonts.load("600 64px 'Panchang'"),
-          document.fonts.load("italic 500 64px 'Boska'"),
+          document.fonts.load("700 64px 'Antonio'"),
+          document.fonts.load("400 64px 'Antonio'"),
         ]);
       } catch {
         // fonts API fallback

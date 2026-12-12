@@ -1,8 +1,7 @@
 :root {
-  /* Tipografía contemporánea autoalojada (Panchang + Boska Italic + Cabinet Grotesk + Satoshi + JetBrains Mono) */
+  /* Tipografía contemporánea autoalojada (Antonio Variable + Cabinet Grotesk + Satoshi + JetBrains Mono) */
   --font-display: 'Cabinet Grotesk', 'Cabinet Fallback', system-ui, sans-serif;
-  --font-signature: 'Panchang', 'Cabinet Grotesk', system-ui, sans-serif;
-  --font-signature-accent: 'Boska', Georgia, serif;
+  --font-signature: 'Antonio', 'Cabinet Grotesk', system-ui, sans-serif;
   --font-body: 'Satoshi', 'Satoshi Fallback', system-ui, -apple-system, sans-serif;
   --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, monospace;
 

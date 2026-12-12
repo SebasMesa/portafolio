@@ -33,18 +33,10 @@
 }
 
 @font-face {
-  font-family: 'Panchang';
-  src: url('/fonts/Panchang-Variable.woff2') format('woff2');
-  font-weight: 200 800;
+  font-family: 'Antonio';
+  src: url('/fonts/Antonio-Variable.woff2') format('woff2');
+  font-weight: 100 700;
   font-style: normal;
-  font-display: swap;
-}
-
-@font-face {
-  font-family: 'Boska';
-  src: url('/fonts/Boska-VariableItalic.woff2') format('woff2');
-  font-weight: 200 900;
-  font-style: italic;
   font-display: swap;
 }
 
