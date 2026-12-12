@@ -66,7 +66,11 @@ function stripGlslWhitespacePlugin(): Plugin {
   };
 }
 
+const rawBasePath = process.env['VITE_BASE_PATH'] ?? '/';
+const normalizedBasePath = rawBasePath.endsWith('/') ? rawBasePath : `${rawBasePath}/`;
+
 export default defineConfig({
+  base: normalizedBasePath,
   plugins: [react(), injectBootstrapThemePlugin(), stripGlslWhitespacePlugin()],
   build: {
     target: 'es2022',
