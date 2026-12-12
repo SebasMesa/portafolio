@@ -252,7 +252,7 @@ export class OpticalFieldEngine {
     this.curSheenG = expDecay(this.curSheenG, mood.sheen[1], colorLambda, safeDt);
     this.curSheenB = expDecay(this.curSheenB, mood.sheen[2], colorLambda, safeDt);
 
-    this.curLightMode = expDecay(this.curLightMode, mood.lightMode, 5.4, safeDt);
+    this.curLightMode = expDecay(this.curLightMode, mood.lightMode, 9.5, safeDt);
     this.curIridescenceAmt = expDecay(
       this.curIridescenceAmt,
       mood.iridescenceAmt,

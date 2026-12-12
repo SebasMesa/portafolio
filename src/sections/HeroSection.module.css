@@ -50,7 +50,7 @@
   line-height: 1.5;
   letter-spacing: -0.012em;
   color: var(--ink-secondary);
-  max-inline-size: 38ch;
+  max-inline-size: 34ch;
   text-wrap: balance;
 }
 
@@ -101,17 +101,17 @@
 
 @media (max-width: 639px) {
   .hero {
-    justify-content: center;
-    padding-top: 6rem;
-    padding-bottom: 6.75rem;
+    justify-content: flex-end;
+    padding-top: 16.5rem;
+    padding-bottom: 6.8rem;
   }
 
   .inner {
-    gap: 1.85rem;
+    gap: 1.55rem;
   }
 
   .pitch {
-    font-size: 1.06rem;
+    font-size: 1.04rem;
     max-inline-size: 30ch;
   }
 }

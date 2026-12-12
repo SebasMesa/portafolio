@@ -32,7 +32,7 @@
 }
 
 .lineSecond {
-  padding-inline-start: clamp(0.4rem, 3.6vw, 3.5rem);
+  padding-inline-start: clamp(0.4rem, 2.8vw, 2.6rem);
 }
 
 .glyphMask {

@@ -97,8 +97,8 @@ export const OPTICAL_MOODS: Readonly<Record<OpticalMoodId, OpticalMoodSpec>> = {
     lightMode: 1,
     iridescenceAmt: 0.22,
     morphShape: 0.0,
-    offsetX: 0.96,
-    offsetZ: 0.26,
+    offsetX: 1.24,
+    offsetZ: -0.62,
   },
   campus: {
     id: 'campus',

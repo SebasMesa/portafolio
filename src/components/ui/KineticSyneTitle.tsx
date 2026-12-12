@@ -24,8 +24,8 @@ interface GlyphSpec {
   readonly restWeight: number;
 }
 
-const FIRST_LINE_REST_WEIGHT = 740;
-const SECOND_LINE_REST_WEIGHT = 500;
+const FIRST_LINE_REST_WEIGHT = 760;
+const SECOND_LINE_REST_WEIGHT = 580;
 
 /**
  * Tipografía artística cinética en Syne Variable (eje continuo `wght` 400–800):

@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useCallback, useLayoutEffect, useRef, useState } from 'react';
 import { useI18n } from '../../i18n/useI18n.ts';
 import { useAtmosphere } from '../../motion/atmosphereStore.ts';
 import { scrollToSection } from '../../motion/scrollRuntime.ts';
@@ -37,17 +37,26 @@ export function ChapterDock({ sections, reducedMotion }: ChapterDockProps) {
     setClipInset(`inset(0 ${rightPct.toFixed(2)}% 0 ${leftPct.toFixed(2)}% round 999px)`);
   }, [activeSectionId]);
 
-  useEffect(() => {
+  useLayoutEffect(() => {
+    updateClip();
     const rafId = window.requestAnimationFrame(updateClip);
+    let cancelled = false;
+    void document.fonts.ready.then(() => {
+      if (!cancelled) {
+        updateClip();
+      }
+    });
     const listEl = listRef.current;
     if (listEl === null) {
       return () => {
+        cancelled = true;
         window.cancelAnimationFrame(rafId);
       };
     }
     const observer = new ResizeObserver(updateClip);
     observer.observe(listEl);
     return () => {
+      cancelled = true;
       window.cancelAnimationFrame(rafId);
       observer.disconnect();
     };

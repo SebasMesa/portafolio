@@ -61,29 +61,42 @@ float intersectBoundingSphere(vec3 ro, vec3 rd, float r) {
   return -b - sqrt(h);
 }
 
+float getPortraitFactor() {
+  return smoothstep(0.96, 0.72, uResolution.x / max(uResolution.y, 1.0));
+}
+
+vec3 getSculptureCenter() {
+  float heroFactor = clamp(1.0 - abs(uMorphShape - 0.0), 0.0, 1.0);
+  float portrait = getPortraitFactor() * heroFactor;
+  float cx = mix(uSculptureOffset.x, 0.04, portrait);
+  float cy = mix(0.06, 1.28, portrait);
+  float cz = uSculptureOffset.y - portrait * 1.15;
+  return vec3(cx, cy, cz);
+}
+
 float map(vec3 worldPos) {
-  vec3 center = vec3(uSculptureOffset.x, 0.0, uSculptureOffset.y);
+  vec3 center = getSculptureCenter();
   vec3 p = worldPos - center;
 
-  p.xz *= rot2(uTime * (0.22 + uEasterOverdrive * 0.45) + uPointer.x * 0.6);
-  p.yz *= rot2(0.26 + sin(uTime * 0.17) * 0.12 - uPointer.y * 0.42);
+  p.xz *= rot2(uTime * (0.22 + uEasterOverdrive * 0.45) + uPointer.x * 0.52);
+  p.yz *= rot2(0.32 + sin(uTime * 0.17) * 0.11 - uPointer.y * 0.36);
 
   float w0 = clamp(1.0 - abs(uMorphShape - 0.0), 0.0, 1.0);
   float w1 = clamp(1.0 - abs(uMorphShape - 1.0), 0.0, 1.0);
   float w2 = clamp(1.0 - abs(uMorphShape - 2.0), 0.0, 1.0);
   float w3 = clamp(1.0 - abs(uMorphShape - 3.0), 0.0, 1.0);
 
-  // Estado 0 (Hero): Escultura fluida en cromo líquido / plata pulida con gotas reactivas al cursor
+  // Estado 0 (Hero): Escultura fluida en cromo líquido / plata pulida con paso Lipschitz seguro
   float d0 = 10.0;
   if (w0 > 0.001) {
-    vec3 tp = twistY(p, 1.22 + sin(uTime * 0.38) * 0.24);
-    float torus = sdTorus(tp, vec2(1.16, 0.31));
-    vec3 dropA = p - vec3(sin(uTime * 0.68) * 1.18, cos(uTime * 0.54) * 0.74, sin(uTime * 0.42) * 0.56);
-    vec3 dropB = p - vec3(cos(uTime * 0.58) * 0.94, sin(uTime * 0.76) * 0.92, cos(uTime * 0.48) * 0.66);
-    vec3 cursorDrop = p - vec3(uPointer.x * 1.08, uPointer.y * 0.80, 0.44);
-    float blobs = sMin(sdSphere(dropA, 0.45), sdSphere(dropB, 0.37), 0.58);
-    blobs = sMin(blobs, sdSphere(cursorDrop, 0.32), 0.54);
-    d0 = sMin(torus, blobs, 0.46);
+    vec3 tp = twistY(p, 0.92 + sin(uTime * 0.38) * 0.18);
+    float torus = sdTorus(tp, vec2(0.96, 0.24)) * 0.68;
+    vec3 dropA = p - vec3(sin(uTime * 0.68) * 0.98, cos(uTime * 0.54) * 0.62, sin(uTime * 0.42) * 0.46);
+    vec3 dropB = p - vec3(cos(uTime * 0.58) * 0.80, sin(uTime * 0.76) * 0.78, cos(uTime * 0.48) * 0.54);
+    vec3 cursorDrop = p - vec3(uPointer.x * 0.86, uPointer.y * 0.64, 0.36);
+    float blobs = sMin(sdSphere(dropA, 0.36), sdSphere(dropB, 0.30), 0.48);
+    blobs = sMin(blobs, sdSphere(cursorDrop, 0.26), 0.46);
+    d0 = sMin(torus, blobs, 0.40);
   }
 
   // Estado 1 (Works): Doble bucle escultórico continuo fundido con núcleo suspendido
@@ -227,8 +240,9 @@ void main() {
   }
   vec3 stoneBg = mix(vec3(0.845, 0.832, 0.792), vec3(0.805, 0.792, 0.752), smoothstep(0.0, 1.25, length(uv)));
   vec3 paperBg = vec3(2.45, 2.45, 2.38);
-  vec2 heroHaloDelta = uv - vec2(uSculptureOffset.x * 0.24, -0.02);
-  paperBg = mix(paperBg, vec3(1.96, 1.99, 2.02), exp(-dot(heroHaloDelta, heroHaloDelta) * 2.8) * 0.24);
+  vec3 scCenter = getSculptureCenter();
+  vec2 heroHaloDelta = uv - vec2(scCenter.x * 0.24, scCenter.y * 0.22);
+  paperBg = mix(paperBg, vec3(2.06, 2.09, 2.12), exp(-dot(heroHaloDelta, heroHaloDelta) * 3.0) * 0.18);
   if (uEasterPulse > 0.001 && heroFactor > 0.05) {
     paperBg = mix(
       paperBg,
@@ -237,19 +251,21 @@ void main() {
     );
   }
   vec3 lightBg = mix(stoneBg, paperBg, heroFactor);
-  vec3 bgColor = mix(darkBg, lightBg, uLightMode);
+  // Curva perceptual para que paper (#FAFAF8 lineal 2.45) transicione al unísono con CSS obsidian (#07080A)
+  float bgLightCurve = mix(uLightMode, pow(clamp(uLightMode, 0.0, 1.0), 2.35), heroFactor);
+  vec3 bgColor = mix(darkBg, lightBg, bgLightCurve);
 
-  vec3 ro = vec3(uPointer.x * 0.34, uPointer.y * 0.22 - uScrollProgress * 0.15, 4.45);
-  vec3 ta = vec3(uSculptureOffset.x * 0.25, 0.0, 0.0);
+  vec3 ro = vec3(uPointer.x * 0.28, uPointer.y * 0.18 - uScrollProgress * 0.15, 4.65);
+  vec3 ta = vec3(scCenter.x * 0.22, scCenter.y * 0.12, 0.0);
   vec3 ww = normalize(ta - ro);
   vec3 uu = normalize(cross(ww, vec3(0.0, 1.0, 0.0)));
   vec3 vv = normalize(cross(uu, ww));
-  vec3 rd = normalize(uv.x * uu + uv.y * vv + 1.65 * ww);
+  vec3 rd = normalize(uv.x * uu + uv.y * vv + 1.68 * ww);
 
   vec3 col = bgColor;
 
-  vec3 sphereCenter = vec3(uSculptureOffset.x, 0.0, uSculptureOffset.y);
-  float tBound = intersectBoundingSphere(ro - sphereCenter, rd, 3.35);
+  vec3 sphereCenter = scCenter;
+  float tBound = intersectBoundingSphere(ro - sphereCenter, rd, 3.45);
 
   if (tBound > -0.5) {
     float t = max(tBound - 0.02, 0.0);
@@ -264,8 +280,8 @@ void main() {
         hit = true;
         break;
       }
-      // Paso conservador 0.62 para cero cortes durante morphing y torsiones SDF
-      t += d * 0.62;
+      // Paso conservador 0.54 para cero cortes durante torsiones y morphing SDF
+      t += d * 0.54;
       if (t > MAX_DIST) break;
     }
 
@@ -350,8 +366,10 @@ void main() {
         surfaceCol = mix(surfaceCol, mix(surfaceCol * 0.42, wireCol * 1.35, wire), uEasterWireframe);
       }
 
-      float edgeFade = smoothstep(0.0, 0.16, max(dot(n, -rd), 0.0));
-      col = mix(bgColor, surfaceCol, mix(0.92, 1.0, edgeFade));
+      // En modo claro no mezclamos con paperBg (2.45) para eliminar cualquier halo blanco en la silueta
+      float edgeFade = smoothstep(0.0, 0.14, max(dot(n, -rd), 0.0));
+      float darkSilhouetteMix = mix(mix(0.92, 1.0, edgeFade), 1.0, uLightMode);
+      col = mix(bgColor, surfaceCol, darkSilhouetteMix);
     }
   }
 
