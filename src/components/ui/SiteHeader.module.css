@@ -10,7 +10,7 @@
   padding: clamp(1rem, 2.2vw, 1.55rem) var(--gutter);
   pointer-events: none;
   color: var(--ink-primary);
-  transition: color var(--dur-polar) var(--ease-in-out);
+  transition: color var(--dur-polar) var(--ease-out);
 }
 
 .header::before {
@@ -56,7 +56,7 @@
   height: 6px;
   border-radius: 999px;
   background-color: var(--ink-accent);
-  transition: background-color var(--dur-polar) var(--ease-in-out);
+  transition: background-color var(--dur-polar) var(--ease-out);
 }
 
 .actions {

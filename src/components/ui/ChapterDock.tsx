@@ -19,13 +19,12 @@ export function ChapterDock({ sections, reducedMotion }: ChapterDockProps) {
   const { activeSectionId } = useAtmosphere();
   const listRef = useRef<HTMLDivElement | null>(null);
   const buttonRefs = useRef<Record<string, HTMLButtonElement | null>>({});
-  const [clipInset, setClipInset] = useState<string>('inset(0 100% 0 0 round 999px)');
+  const [clipInset, setClipInset] = useState<string | null>(null);
 
   const updateClip = useCallback(() => {
     const listEl = listRef.current;
     const activeBtn = buttonRefs.current[activeSectionId];
     if (listEl === null || activeBtn === undefined || activeBtn === null) {
-      setClipInset('inset(0 100% 0 0 round 999px)');
       return;
     }
 
@@ -87,18 +86,20 @@ export function ChapterDock({ sections, reducedMotion }: ChapterDockProps) {
             );
           })}
 
-          <div
-            aria-hidden="true"
-            className={styles.activeOverlay}
-            style={{ clipPath: clipInset }}
-          >
-            {sections.map((section) => (
-              <span key={section.id} className={styles.tabClone}>
-                <span className={styles.tabIndex}>{section.index}</span>
-                <span>{section.navLabel[locale]}</span>
-              </span>
-            ))}
-          </div>
+          {clipInset !== null ? (
+            <div
+              aria-hidden="true"
+              className={styles.activeOverlay}
+              style={{ clipPath: clipInset }}
+            >
+              {sections.map((section) => (
+                <span key={section.id} className={styles.tabClone}>
+                  <span className={styles.tabIndex}>{section.index}</span>
+                  <span>{section.navLabel[locale]}</span>
+                </span>
+              ))}
+            </div>
+          ) : null}
         </div>
       </nav>
     </div>

@@ -18,8 +18,8 @@
   -webkit-backdrop-filter: blur(18px) saturate(165%);
   backdrop-filter: blur(18px) saturate(165%);
   transition:
-    background-color var(--dur-polar) var(--ease-in-out),
-    border-color var(--dur-polar) var(--ease-in-out);
+    background-color var(--dur-polar) var(--ease-out),
+    border-color var(--dur-polar) var(--ease-out);
   overflow-x: auto;
   scrollbar-width: none;
 }
@@ -45,10 +45,12 @@
   border-radius: 999px;
   background-color: var(--dock-active-bg);
   color: var(--dock-active-ink);
+  transform: translateZ(0);
+  will-change: clip-path;
   transition:
-    clip-path 260ms var(--ease-in-out),
-    background-color var(--dur-polar) var(--ease-in-out),
-    color var(--dur-polar) var(--ease-in-out);
+    clip-path 240ms var(--ease-out),
+    background-color var(--dur-polar) var(--ease-out),
+    color var(--dur-polar) var(--ease-out);
 }
 
 .tab,

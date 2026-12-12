@@ -46,13 +46,6 @@ float sdTorus(vec3 p, vec2 t) {
   return length(q) - t.y;
 }
 
-vec3 twistY(vec3 p, float amt) {
-  float c = cos(amt * p.y);
-  float s = sin(amt * p.y);
-  mat2 m = mat2(c, -s, s, c);
-  return vec3(m * p.xz, p.y).xzy;
-}
-
 float intersectBoundingSphere(vec3 ro, vec3 rd, float r) {
   float b = dot(ro, rd);
   float c = dot(ro, ro) - r * r;
@@ -86,17 +79,20 @@ float map(vec3 worldPos) {
   float w2 = clamp(1.0 - abs(uMorphShape - 2.0), 0.0, 1.0);
   float w3 = clamp(1.0 - abs(uMorphShape - 3.0), 0.0, 1.0);
 
-  // Estado 0 (Hero): Escultura fluida en cromo líquido / plata pulida con paso Lipschitz seguro
+  // Estado 0 (Hero): Cinta escultórica continua en cromo líquido (Lipschitz < 1, cero cortes) + gotas reactivas al cursor
   float d0 = 10.0;
   if (w0 > 0.001) {
-    vec3 tp = twistY(p, 0.92 + sin(uTime * 0.38) * 0.18);
-    float torus = sdTorus(tp, vec2(0.96, 0.24)) * 0.68;
-    vec3 dropA = p - vec3(sin(uTime * 0.68) * 0.98, cos(uTime * 0.54) * 0.62, sin(uTime * 0.42) * 0.46);
-    vec3 dropB = p - vec3(cos(uTime * 0.58) * 0.80, sin(uTime * 0.76) * 0.78, cos(uTime * 0.48) * 0.54);
-    vec3 cursorDrop = p - vec3(uPointer.x * 0.86, uPointer.y * 0.64, 0.36);
-    float blobs = sMin(sdSphere(dropA, 0.36), sdSphere(dropB, 0.30), 0.48);
-    blobs = sMin(blobs, sdSphere(cursorDrop, 0.26), 0.46);
-    d0 = sMin(torus, blobs, 0.40);
+    vec3 q0 = p;
+    q0.xy *= rot2(0.22 + sin(uTime * 0.24) * 0.08);
+    q0.y += sin(atan(q0.z, q0.x) * 2.0 + uTime * 0.42) * 0.20;
+    float torus = sdTorus(q0, vec2(0.96, 0.25)) * 0.76;
+
+    vec3 dropA = p - vec3(sin(uTime * 0.64) * 0.94, cos(uTime * 0.52) * 0.58, sin(uTime * 0.40) * 0.44);
+    vec3 dropB = p - vec3(cos(uTime * 0.56) * 0.78, sin(uTime * 0.72) * 0.74, cos(uTime * 0.46) * 0.50);
+    vec3 cursorDrop = p - vec3(uPointer.x * 0.84, uPointer.y * 0.62, 0.34);
+    float blobs = sMin(sdSphere(dropA, 0.34), sdSphere(dropB, 0.28), 0.44);
+    blobs = sMin(blobs, sdSphere(cursorDrop, 0.25), 0.44);
+    d0 = sMin(torus, blobs, 0.38);
   }
 
   // Estado 1 (Works): Doble bucle escultórico continuo fundido con núcleo suspendido
@@ -120,7 +116,7 @@ float map(vec3 worldPos) {
     float coreOrb = sdSphere(corePos, 0.42);
 
     float intertwined = sMin(outerLoop, innerLoop, 0.30);
-    d1 = sMin(intertwined, coreOrb, 0.36) * 0.84;
+    d1 = sMin(intertwined, coreOrb, 0.36) * 0.72;
   }
 
   // Estado 2 (Craft / About Stone): Orbe arquitectonico tallado por giroides

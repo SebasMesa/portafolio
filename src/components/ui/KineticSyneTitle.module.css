@@ -70,7 +70,7 @@
 
 @media (max-width: 639px) {
   .heading {
-    font-size: clamp(2.85rem, 13.4vw, 4.35rem);
+    font-size: clamp(2.55rem, 11.4vw, 4.1rem);
     line-height: 0.94;
     letter-spacing: -0.03em;
   }
