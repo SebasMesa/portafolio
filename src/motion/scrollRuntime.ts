@@ -22,7 +22,7 @@ function onTicker(timeSec: number): void {
   lastTickTimeSec = timeSec;
 
   if (lenisInstance !== null) {
-    lenisInstance.raf(timeSec * 1000);
+    lenisInstance.raf(performance.now());
   }
 
   // Amortigua velocidad del puntero y scroll sin asignaciones
@@ -79,6 +79,7 @@ function onNativeScroll(): void {
   );
   FRAME_INPUT.scrollY = window.scrollY;
   FRAME_INPUT.scrollProgress = Math.min(Math.max(window.scrollY / maxScroll, 0), 1);
+  ScrollTrigger.update();
 }
 
 /**
@@ -105,10 +106,11 @@ export function startScrollRuntime(reducedMotion: boolean): () => void {
     });
 
     lenisInstance = lenis;
-  } else {
-    window.addEventListener('scroll', onNativeScroll, { passive: true });
-    onNativeScroll();
   }
+
+  // Sincroniza también arrastre de scrollbar nativo o saltos por teclado/ancla
+  window.addEventListener('scroll', onNativeScroll, { passive: true });
+  onNativeScroll();
 
   window.addEventListener('pointermove', onPointerMove, { passive: true });
   document.addEventListener('pointerleave', onPointerLeave);

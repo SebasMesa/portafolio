@@ -1,6 +1,6 @@
 import { useCallback, useLayoutEffect, useRef, useState } from 'react';
 import { useI18n } from '../../i18n/useI18n.ts';
-import { useAtmosphere } from '../../motion/atmosphereStore.ts';
+import { setActiveChapter, useAtmosphere } from '../../motion/atmosphereStore.ts';
 import { scrollToSection } from '../../motion/scrollRuntime.ts';
 import type { SectionMeta } from '../../sections/registry.schema.ts';
 import styles from './ChapterDock.module.css';
@@ -95,6 +95,7 @@ export function ChapterDock({ sections, reducedMotion }: ChapterDockProps) {
                 className={styles.tab}
                 aria-current={isActive ? 'location' : undefined}
                 onClick={() => {
+                  setActiveChapter(section.id, section.polarity, section.mood);
                   scrollToSection(section.id, reducedMotion);
                 }}
               >
