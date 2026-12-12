@@ -78,6 +78,7 @@ float map(vec3 worldPos) {
   float w1 = clamp(1.0 - abs(uMorphShape - 1.0), 0.0, 1.0);
   float w2 = clamp(1.0 - abs(uMorphShape - 2.0), 0.0, 1.0);
   float w3 = clamp(1.0 - abs(uMorphShape - 3.0), 0.0, 1.0);
+  float w4 = clamp(1.0 - abs(uMorphShape - 4.0), 0.0, 1.0);
 
   // Estado 0 (Hero): Escultura orgánica Lipschitz-1 en plata/cromo líquido (doble anillo fluido + gotas reactivas)
   float d0 = 10.0;
@@ -133,20 +134,41 @@ float map(vec3 worldPos) {
     d2 = baseSphere + gyroid - 0.085;
   }
 
-  // Estado 3 (Contact Dusk): Orbe platino central con halo orbital inclinado
+  // Estado 3 (Formación): Trilogía ascendente de anillos fluidos fundidos con núcleo orbital (izquierda)
   float d3 = 10.0;
   if (w3 > 0.001) {
+    vec3 e1 = p - vec3(0.0, 0.38, 0.0);
+    e1.xy *= rot2(0.30 + sin(uTime * 0.24) * 0.08);
+    float topRing = sdTorus(e1, vec2(0.62, 0.12));
+
+    vec3 e2 = p;
+    e2.xy *= rot2(-0.22 + cos(uTime * 0.20) * 0.07);
+    e2.xz *= rot2(uTime * 0.16);
+    float midRing = sdTorus(e2, vec2(0.96, 0.155));
+
+    vec3 e3 = p - vec3(0.0, -0.40, 0.0);
+    e3.xy *= rot2(0.18 - sin(uTime * 0.22) * 0.06);
+    float baseRing = sdTorus(e3, vec2(1.16, 0.135));
+
+    float core = sdSphere(p - vec3(0.0, 0.06 + sin(uTime * 0.50) * 0.08, 0.0), 0.34);
+    float rings = sMin(sMin(topRing, midRing, 0.26), baseRing, 0.26);
+    d3 = sMin(rings, core, 0.30);
+  }
+
+  // Estado 4 (Contact Dusk): Orbe platino central con halo orbital inclinado
+  float d4 = 10.0;
+  if (w4 > 0.001) {
     float orb = sdSphere(p, 0.78);
     vec3 hp = p;
     hp.xy *= rot2(0.42);
     hp.yz *= rot2(0.32 + sin(uTime * 0.35) * 0.11);
     float halo = sdTorus(hp, vec2(1.36, 0.095));
     vec3 sat = p - vec3(cos(uTime * 0.88) * 1.32, sin(uTime * 0.88) * 0.32, sin(uTime * 0.88) * 0.94);
-    d3 = sMin(min(orb, halo), sdSphere(sat, 0.18), 0.24);
+    d4 = sMin(min(orb, halo), sdSphere(sat, 0.18), 0.24);
   }
 
-  float weightSum = max(w0 + w1 + w2 + w3, 0.001);
-  float resultD = (d0 * w0 + d1 * w1 + d2 * w2 + d3 * w3) / weightSum;
+  float weightSum = max(w0 + w1 + w2 + w3 + w4, 0.001);
+  float resultD = (d0 * w0 + d1 * w1 + d2 * w2 + d3 * w3 + d4 * w4) / weightSum;
   if (uEasterPulse > 0.001) {
     resultD += sin(length(p) * 9.5 - uTime * 15.0) * uEasterPulse * 0.11;
   }
@@ -315,11 +337,12 @@ void main() {
 
       float heroWeight = clamp(1.0 - abs(uMorphShape - 0.0), 0.0, 1.0);
       float worksWeight = clamp(1.0 - abs(uMorphShape - 1.0), 0.0, 1.0);
+      float eduWeight = clamp(1.0 - abs(uMorphShape - 3.0), 0.0, 1.0);
       vec3 metalDark = mix(uCoreColor * 0.25, env, 0.85) * iridTint * ao;
-      metalDark += diffKey * uSheenColor * (0.05 + worksWeight * 0.02);
+      metalDark += diffKey * uSheenColor * (0.05 + worksWeight * 0.02 + eduWeight * 0.03);
       metalDark += diffFill * uCoreColor * 0.14;
-      metalDark += specKey * uSheenColor * (0.72 - heroWeight * 0.14 - worksWeight * 0.34);
-      metalDark += specRim * uCausticColor * (0.48 + worksWeight * 0.12);
+      metalDark += specKey * uSheenColor * (0.72 - heroWeight * 0.14 - worksWeight * 0.34 - eduWeight * 0.16);
+      metalDark += specRim * uCausticColor * (0.48 + worksWeight * 0.12 + eduWeight * 0.18);
       metalDark = mix(metalDark, uCausticColor * 0.48 + uSheenColor * 0.22, fresnel * 0.54);
 
       if (uEasterOverdrive > 0.001) {
@@ -327,9 +350,11 @@ void main() {
         metalDark = mix(metalDark, prismCol * (0.42 + 0.85 * fresnel) * ao + specKey * vec3(1.0) * 0.95, uEasterOverdrive * 0.78);
       }
 
-      // Atenuacion obsidiana ahumada detras de Hero / Works / Contact para contraste nitido en texto
-      float backdropAtten = mix(clamp(0.14 + uMorphShape * 0.15, 0.14, 0.50), 0.66, worksWeight);
-      metalDark = mix(metalDark, bgColor, backdropAtten);
+      // Atenuacion obsidiana ahumada detras de Hero / Works / Education / Contact para contraste nitido en texto
+      float portraitAtten = getPortraitFactor() * eduWeight * 0.32;
+      float backdropAtten = mix(clamp(0.14 + uMorphShape * 0.11, 0.14, 0.46), 0.66, worksWeight);
+      backdropAtten = mix(backdropAtten, 0.38, eduWeight) + portraitAtten;
+      metalDark = mix(metalDark, bgColor, clamp(backdropAtten, 0.14, 0.74));
 
       // Escultura clara: en Stack/About (stone) alabastro tallado; en Hero (paper) plata/cromo líquido de alto contraste
       vec3 stoneAlabaster = mix(vec3(0.54, 0.53, 0.50), env, 0.62) * ao;
