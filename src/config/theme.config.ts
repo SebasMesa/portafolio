@@ -33,7 +33,7 @@ export interface OpticalMoodSpec {
 /**
  * Paleta arquitectónica calibrada en OKLCH con recorrido lumínico entre secciones:
  * - paper: Blanco puro de estudio (#FAFAF8) en la portada con tinta carbón (#0A0C10, >18:1) y esmeralda (#05694E)
- * - obsidian: Carbón profundo (#07080A) en Proyectos y Contacto con tinta alabastro (#F4F4F0, >17:1) y volt-mint (#4FFFB0)
+ * - obsidian: Carbón profundo (#07080A) en Proyectos y Contacto con tinta alabastro (#F4F4F0, >17:1) y verde salvia (#8EDCB9)
  * - stone: Piedra cálida de galería (#EDEAE2) en Stack y Sobre mí con tinta carbón (#0A0B0E, >15:1) y verde bosque (#065F46)
  */
 export const THEME_TOKENS: Readonly<Record<Polarity, PolaritySurfaceSpec>> = {
@@ -60,8 +60,8 @@ export const THEME_TOKENS: Readonly<Record<Polarity, PolaritySurfaceSpec>> = {
     hairline: 'rgba(244, 244, 240, 0.13)',
     ink: '#F4F4F0',
     inkMuted: '#989DA8',
-    accent: '#4FFFB0',
-    focus: '#4FFFB0',
+    accent: '#8EDCB9',
+    focus: '#8EDCB9',
     dockBg: 'rgba(16, 18, 22, 0.76)',
     dockBorder: 'rgba(244, 244, 240, 0.14)',
     dockActiveBg: '#F4F4F0',
@@ -135,11 +135,11 @@ export const OPTICAL_MOODS: Readonly<Record<OpticalMoodId, OpticalMoodSpec>> = {
   },
   education: {
     id: 'education',
-    core: [0.05, 0.09, 0.10],
-    caustic: [0.31, 0.95, 0.72],
-    sheen: [0.90, 0.94, 0.98],
+    core: [0.05, 0.06, 0.08],
+    caustic: [0.66, 0.72, 0.82],
+    sheen: [0.90, 0.92, 0.95],
     lightMode: 0,
-    iridescenceAmt: 0.28,
+    iridescenceAmt: 0.16,
     morphShape: 3.0,
     offsetX: -1.72,
     offsetZ: -0.82,

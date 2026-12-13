@@ -166,6 +166,27 @@ export function ContactSection({ sectionId, reducedMotion }: SectionComponentPro
               {feedbackText}
             </span>
           </div>
+
+          <div className={styles.directLinks}>
+            <a
+              href={`mailto:${AUTHOR_PROFILE.email}`}
+              className={styles.directLink}
+              data-cursor="visit"
+            >
+              {dict.contact.emailLinkLabel} ↗
+            </a>
+            {AUTHOR_PROFILE.whatsappNumber !== '' ? (
+              <a
+                href={`https://wa.me/${AUTHOR_PROFILE.whatsappNumber}`}
+                target="_blank"
+                rel="noopener noreferrer"
+                className={styles.directLink}
+                data-cursor="visit"
+              >
+                {dict.contact.whatsappLabel} ↗
+              </a>
+            ) : null}
+          </div>
         </div>
       </div>
 

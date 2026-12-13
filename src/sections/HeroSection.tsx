@@ -2,7 +2,8 @@ import { useRef } from 'react';
 import { useGSAP } from '@gsap/react';
 import { gsap } from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
-import { KineticSyneTitle } from '../components/ui/KineticSyneTitle.tsx';
+import { HeroName } from '../components/ui/HeroName.tsx';
+import { HeroStatus } from '../components/ui/HeroStatus.tsx';
 import { MagneticButton } from '../components/ui/MagneticButton.tsx';
 import { toggleOverdrive, triggerGravityPulse } from '../easterEggs/easterEggStore.ts';
 import { useI18n } from '../i18n/useI18n.ts';
@@ -16,7 +17,7 @@ gsap.registerPlugin(ScrollTrigger);
 /**
  * Portada editorial minimalista:
  * Escultura 3D en plata/cromo líquido sobre blanco de galería + 3 elementos exactos:
- * 1) Nombre cinético en Syne Variable, 2) frase clara de qué construyo, 3) acceso a proyectos.
+ * 1) Nombre en Cabinet Grotesk con entrada por máscara, 2) frase clara de qué construyo, 3) acceso a proyectos.
  */
 export function HeroSection({ sectionId, reducedMotion }: SectionComponentProps) {
   const { locale, dict } = useI18n();
@@ -94,8 +95,15 @@ export function HeroSection({ sectionId, reducedMotion }: SectionComponentProps)
       onPointerLeave={clearHoldTimer}
     >
       <div className={styles.inner}>
+        <HeroStatus
+          availability={dict.hero.availability}
+          locationLabel={dict.hero.locationLabel}
+          locale={locale}
+          revealReady={revealReady}
+        />
+
         <div data-hero-name="true" className={styles.nameTrack}>
-          <KineticSyneTitle
+          <HeroName
             firstName={dict.hero.firstName}
             lastName={dict.hero.lastName}
             reducedMotion={reducedMotion}

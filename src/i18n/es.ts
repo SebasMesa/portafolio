@@ -6,7 +6,7 @@ import type { Dictionary } from './types.ts';
  */
 export const ES_DICTIONARY: Dictionary = {
   localeCode: 'es',
-  htmlTitle: 'Sebastian Mesa · Desarrollador Full Stack', // COPY-GEN
+  htmlTitle: 'Sebastian Mesa · Desarrollo web y automatización', // COPY-GEN
   skipToContent: 'Saltar al contenido principal', // COPY-GEN
   header: {
     brandName: 'Sebastian Mesa',
@@ -16,6 +16,8 @@ export const ES_DICTIONARY: Dictionary = {
   },
   dock: {
     navAriaLabel: 'Secciones del portafolio', // COPY-GEN
+    menuOpenLabel: 'Abrir menú de secciones', // COPY-GEN
+    menuCloseLabel: 'Cerrar menú de secciones', // COPY-GEN
   },
   cursor: {
     open: 'Ver', // COPY-GEN
@@ -24,11 +26,13 @@ export const ES_DICTIONARY: Dictionary = {
     copy: 'Copiar', // COPY-GEN
   },
   hero: {
+    availability: 'Disponible para nuevos proyectos', // COPY-GEN
+    locationLabel: 'Medellín, CO',
     firstName: 'Sebastian',
     lastName: 'Mesa',
-    roleLead: 'Desarrollador Full Stack.', // COPY-GEN
+    roleLead: 'Desarrollo web para negocios.', // COPY-GEN
     statement:
-      'Construyo productos web completos, desde la base de datos hasta interfaces claras y memorables.', // COPY-GEN
+      'Sitios, aplicaciones y automatizaciones a la medida: desde la base de datos hasta una interfaz que tus clientes entienden a la primera.', // COPY-GEN
     exploreCta: 'Ver proyectos', // COPY-GEN
   },
   works: {
@@ -43,7 +47,7 @@ export const ES_DICTIONARY: Dictionary = {
     shortSummaries: {
       campus:
         'Plataforma interactiva para aprender programación web escribiendo código real en el navegador.', // COPY-GEN
-      bonco: 'Catálogo web y presencia digital para exhibir colecciones textiles.', // COPY-GEN
+      bonco: 'Sitio corporativo para una empresa de bondeados y laminados textiles.', // COPY-GEN
     },
     campusWorkbench: {
       statusLabel: 'Campus · Grados 10° y 11°', // COPY-GEN
@@ -101,7 +105,7 @@ export const ES_DICTIONARY: Dictionary = {
       ],
     },
     boncoBlueprint: {
-      statusLabel: 'Bonco S.A.S · Sitio web en vivo', // COPY-GEN
+      statusLabel: 'Bonco · Sitio web en vivo', // COPY-GEN
       layersHeading: 'Cómo funciona el sitio', // COPY-GEN
       flowHint: 'Recorre cada parte para ver qué resuelve en bonco.com.co:', // COPY-GEN
       detailsHint: 'La captura real del sitio se abre al ver detalles', // COPY-GEN
@@ -109,10 +113,10 @@ export const ES_DICTIONARY: Dictionary = {
         {
           id: 'frontend',
           index: '01',
-          label: 'Imagen y catálogo visual',
+          label: 'Imagen e interfaz',
           tech: 'TailwindCSS',
           description:
-            'Diseño limpio y adaptable a cualquier pantalla para mostrar colecciones textiles de moda íntima de forma ordenada y atractiva.', // COPY-GEN
+            'Diseño limpio y adaptable a cualquier pantalla que presenta los servicios de bondeado y laminado textil con claridad.', // COPY-GEN
         },
         {
           id: 'backend',
@@ -120,15 +124,15 @@ export const ES_DICTIONARY: Dictionary = {
           label: 'Construcción de cada página',
           tech: 'PHP',
           description:
-            'Se encarga de armar dinámicamente las vistas de cada colección para que todo cargue con claridad y rapidez.', // COPY-GEN
+            'Arma cada página del sitio (inicio, nosotros, servicios y contacto) para que todo cargue con claridad y rapidez.', // COPY-GEN
         },
         {
           id: 'database',
           index: '03',
-          label: 'Catálogo organizado',
+          label: 'Datos del sitio',
           tech: 'MySQL',
           description:
-            'Base de datos donde se guardan y estructuran los productos y categorías comerciales de Bonco S.A.S.', // COPY-GEN
+            'Base de datos que guarda y organiza el contenido del sitio de Bonco.', // COPY-GEN
         },
       ],
     },
@@ -163,6 +167,8 @@ export const ES_DICTIONARY: Dictionary = {
     copyErrorFeedback: 'Selecciona la dirección para copiarla manualmente', // COPY-GEN
     githubLabel: 'GitHub',
     instagramLabel: 'Instagram',
+    emailLinkLabel: 'Escribir un correo', // COPY-GEN
+    whatsappLabel: 'Escribir por WhatsApp', // COPY-GEN
     backToTop: 'Volver arriba', // COPY-GEN
   },
   caseStudy: {

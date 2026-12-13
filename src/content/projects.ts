@@ -109,30 +109,30 @@ const RAW_PROJECTS: readonly ProjectRecord[] = [
   },
   {
     slug: 'bonco',
-    title: 'Bonco S.A.S',
+    title: 'Bonco',
     featured: false,
     order: 1,
     opticalMood: 'bonco',
     visualKind: 'media',
     category: {
-      es: 'Catálogo Web & Presencia Digital',
-      en: 'Web Catalog & Digital Presence',
+      es: 'Sitio web corporativo',
+      en: 'Corporate website',
     },
     summary: {
-      es: 'Sitio web comercial y catálogo digital para una empresa textil. Ordena sus colecciones y productos en una experiencia clara, rápida y fácil de recorrer desde cualquier dispositivo.',
-      en: 'Commercial website and digital catalog for a textile company. Organizes fashion collections and products into a clear, fast, easy-to-browse experience on any device.',
+      es: 'Sitio web corporativo de Bondeados y Laminados Comerciales S.A., empresa textil con más de 20 años en bondeado y laminado para moda íntima. Presenta sus servicios con claridad y facilita el contacto desde cualquier dispositivo.',
+      en: 'Corporate website for Bondeados y Laminados Comerciales S.A., a textile company with over 20 years in bonding and laminating for intimate apparel. It presents their services clearly and makes it easy to get in touch from any device.',
     },
     stack: ['PHP', 'TailwindCSS', 'MySQL'],
     gallery: [
       {
         src: '/media/works/bonco-hero.webp',
         alt: {
-          es: 'Vista de la portada web de Bonco S.A.S con su barra superior de navegación y exhibición textil.',
-          en: 'Homepage view of the Bonco S.A.S website featuring its navigation bar and textile showcase.',
+          es: 'Portada del sitio web de Bonco con su barra de navegación y la presentación de sus servicios textiles.',
+          en: 'Bonco website homepage with its navigation bar and textile services showcase.',
         },
         caption: {
-          es: 'Portada institucional y exhibición del catálogo de textiles para moda íntima en bonco.com.co.',
-          en: 'Institutional homepage and textile catalog showcase captured from bonco.com.co.',
+          es: 'Portada institucional de bonco.com.co con sus servicios de bondeado y laminado textil.',
+          en: 'Institutional homepage of bonco.com.co presenting its textile bonding and laminating services.',
         },
         width: 1560,
         height: 638,

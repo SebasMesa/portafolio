@@ -31,6 +31,8 @@ export interface Dictionary {
   };
   readonly dock: {
     readonly navAriaLabel: string;
+    readonly menuOpenLabel: string;
+    readonly menuCloseLabel: string;
   };
   readonly cursor: {
     readonly open: string;
@@ -39,6 +41,8 @@ export interface Dictionary {
     readonly copy: string;
   };
   readonly hero: {
+    readonly availability: string;
+    readonly locationLabel: string;
     readonly firstName: string;
     readonly lastName: string;
     readonly roleLead: string;
@@ -105,6 +109,8 @@ export interface Dictionary {
     readonly copyErrorFeedback: string;
     readonly githubLabel: string;
     readonly instagramLabel: string;
+    readonly emailLinkLabel: string;
+    readonly whatsappLabel: string;
     readonly backToTop: string;
   };
   readonly caseStudy: {

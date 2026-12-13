@@ -63,13 +63,13 @@
   --surface-hairline: rgba(244, 244, 240, 0.13);
   --ink-primary: #F4F4F0;
   --ink-secondary: #989DA8;
-  --ink-accent: #4FFFB0;
-  --focus-ring: #4FFFB0;
+  --ink-accent: #8EDCB9;
+  --focus-ring: #8EDCB9;
   --dock-bg: rgba(16, 18, 22, 0.76);
   --dock-border: rgba(244, 244, 240, 0.14);
   --dock-active-bg: #F4F4F0;
   --dock-active-ink: #07080A;
-  --selection-bg: #4FFFB0;
+  --selection-bg: #8EDCB9;
   --selection-ink: #07080A;
 }
 

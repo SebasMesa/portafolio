@@ -1,4 +1,4 @@
-import { useCallback, useLayoutEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { useI18n } from '../../i18n/useI18n.ts';
 import { setActiveChapter, useAtmosphere } from '../../motion/atmosphereStore.ts';
 import { scrollToSection } from '../../motion/scrollRuntime.ts';
@@ -25,6 +25,34 @@ export function ChapterDock({ sections, reducedMotion }: ChapterDockProps) {
   const listRef = useRef<HTMLDivElement | null>(null);
   const buttonRefs = useRef<Record<string, HTMLButtonElement | null>>({});
   const [pillRect, setPillRect] = useState<PillRect | null>(null);
+  const [menuOpen, setMenuOpen] = useState<boolean>(false);
+  const mobileRef = useRef<HTMLDivElement | null>(null);
+
+  const activeSection = sections.find((section) => section.id === activeSectionId) ?? sections[0];
+
+  // Menú compacto de celular: se cierra con Escape o tocando fuera
+  useEffect(() => {
+    if (!menuOpen) return;
+    const handlePointer = (event: PointerEvent) => {
+      if (mobileRef.current !== null && !mobileRef.current.contains(event.target as Node)) {
+        setMenuOpen(false);
+      }
+    };
+    const handleKey = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') setMenuOpen(false);
+    };
+    document.addEventListener('pointerdown', handlePointer);
+    window.addEventListener('keydown', handleKey);
+    return () => {
+      document.removeEventListener('pointerdown', handlePointer);
+      window.removeEventListener('keydown', handleKey);
+    };
+  }, [menuOpen]);
+
+  const goTo = (section: SectionMeta) => {
+    setActiveChapter(section.id, section.polarity, section.mood);
+    scrollToSection(section.id, reducedMotion);
+  };
 
   const updatePill = useCallback(() => {
     const activeBtn = buttonRefs.current[activeSectionId];
@@ -70,7 +98,7 @@ export function ChapterDock({ sections, reducedMotion }: ChapterDockProps) {
 
   return (
     <div className={styles.dockWrap}>
-      <nav aria-label={dict.dock.navAriaLabel} className={styles.dock}>
+      <nav aria-label={dict.dock.navAriaLabel} className={[styles.dock, styles.desktopDock].join(' ')}>
         <div ref={listRef} className={styles.list}>
           {pillRect !== null ? (
             <span
@@ -95,8 +123,7 @@ export function ChapterDock({ sections, reducedMotion }: ChapterDockProps) {
                 className={styles.tab}
                 aria-current={isActive ? 'location' : undefined}
                 onClick={() => {
-                  setActiveChapter(section.id, section.polarity, section.mood);
-                  scrollToSection(section.id, reducedMotion);
+                  goTo(section);
                 }}
               >
                 <span className={styles.tabIndex}>{section.index}</span>
@@ -106,6 +133,63 @@ export function ChapterDock({ sections, reducedMotion }: ChapterDockProps) {
           })}
         </div>
       </nav>
+
+      <div
+        ref={mobileRef}
+        className={styles.mobileDock}
+        data-open={menuOpen ? 'true' : 'false'}
+      >
+        <nav
+          id="chapter-dock-mobile-menu"
+          aria-label={dict.dock.navAriaLabel}
+          className={styles.mobilePanel}
+          hidden={!menuOpen}
+        >
+          <ul className={styles.mobileList}>
+            {sections.map((section, i) => {
+              const isActive = section.id === activeSectionId;
+              return (
+                <li key={section.id} style={{ '--i': String(i) } as React.CSSProperties}>
+                  <button
+                    type="button"
+                    className={styles.mobileItem}
+                    aria-current={isActive ? 'location' : undefined}
+                    onClick={() => {
+                      setMenuOpen(false);
+                      goTo(section);
+                    }}
+                  >
+                    <span className={styles.mobileIndex}>{section.index}</span>
+                    <span className={styles.mobileLabel}>{section.navLabel[locale]}</span>
+                  </button>
+                </li>
+              );
+            })}
+          </ul>
+        </nav>
+
+        <button
+          type="button"
+          className={[styles.dock, styles.mobileTrigger].join(' ')}
+          aria-expanded={menuOpen}
+          aria-controls="chapter-dock-mobile-menu"
+          aria-label={menuOpen ? dict.dock.menuCloseLabel : dict.dock.menuOpenLabel}
+          onClick={() => {
+            setMenuOpen((open) => !open);
+          }}
+        >
+          <span className={styles.triggerCurrent}>
+            <span className={styles.mobileIndex}>{activeSection?.index}</span>
+            <span key={activeSection?.id} className={styles.triggerLabel}>
+              {activeSection?.navLabel[locale]}
+            </span>
+          </span>
+          <span aria-hidden="true" className={styles.burger}>
+            <span />
+            <span />
+          </span>
+        </button>
+      </div>
     </div>
   );
 }

@@ -84,8 +84,6 @@ export function AboutSection({ sectionId, reducedMotion }: SectionComponentProps
               <p className={styles.blockBody}>{block.body[locale]}</p>
             </article>
           ))}
-
-          <p className={styles.extensionNote}>{dict.about.extensionNote}</p>
         </div>
       </div>
     </section>

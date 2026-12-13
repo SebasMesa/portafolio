@@ -5,7 +5,7 @@ import type { Dictionary } from './types.ts';
  */
 export const EN_DICTIONARY: Dictionary = {
   localeCode: 'en',
-  htmlTitle: 'Sebastian Mesa · Full Stack Developer', // COPY-GEN
+  htmlTitle: 'Sebastian Mesa · Web development & automation', // COPY-GEN
   skipToContent: 'Skip to main content', // COPY-GEN
   header: {
     brandName: 'Sebastian Mesa',
@@ -15,6 +15,8 @@ export const EN_DICTIONARY: Dictionary = {
   },
   dock: {
     navAriaLabel: 'Portfolio sections', // COPY-GEN
+    menuOpenLabel: 'Open sections menu', // COPY-GEN
+    menuCloseLabel: 'Close sections menu', // COPY-GEN
   },
   cursor: {
     open: 'View', // COPY-GEN
@@ -23,11 +25,13 @@ export const EN_DICTIONARY: Dictionary = {
     copy: 'Copy', // COPY-GEN
   },
   hero: {
+    availability: 'Available for new projects', // COPY-GEN
+    locationLabel: 'Medellín, CO',
     firstName: 'Sebastian',
     lastName: 'Mesa',
-    roleLead: 'Full Stack Developer.', // COPY-GEN
+    roleLead: 'Web development for businesses.', // COPY-GEN
     statement:
-      'I build complete web products, from database architecture to clear, memorable interfaces.', // COPY-GEN
+      'Custom websites, apps and automations: from the database to an interface your customers understand at first glance.', // COPY-GEN
     exploreCta: 'View projects', // COPY-GEN
   },
   works: {
@@ -42,7 +46,7 @@ export const EN_DICTIONARY: Dictionary = {
     shortSummaries: {
       campus:
         'Interactive platform to learn web development by writing real code in the browser.', // COPY-GEN
-      bonco: 'Digital catalog and web presence built to showcase textile collections.', // COPY-GEN
+      bonco: 'Corporate website for a textile bonding and laminating company.', // COPY-GEN
     },
     campusWorkbench: {
       statusLabel: 'Campus · Grades 10 & 11', // COPY-GEN
@@ -100,7 +104,7 @@ export const EN_DICTIONARY: Dictionary = {
       ],
     },
     boncoBlueprint: {
-      statusLabel: 'Bonco S.A.S · Live website', // COPY-GEN
+      statusLabel: 'Bonco · Live website', // COPY-GEN
       layersHeading: 'How the site works', // COPY-GEN
       flowHint: 'Explore each part to see what powers bonco.com.co:', // COPY-GEN
       detailsHint: 'Full site screenshot opens in project details', // COPY-GEN
@@ -108,10 +112,10 @@ export const EN_DICTIONARY: Dictionary = {
         {
           id: 'frontend',
           index: '01',
-          label: 'Visual storefront',
+          label: 'Look and interface',
           tech: 'TailwindCSS',
           description:
-            'Clean, mobile-friendly presentation crafted so visitors browse intimate fashion textile collections smoothly.', // COPY-GEN
+            'Clean, mobile-friendly design that presents the company\'s textile bonding and laminating services clearly.', // COPY-GEN
         },
         {
           id: 'backend',
@@ -119,15 +123,15 @@ export const EN_DICTIONARY: Dictionary = {
           label: 'Dynamic page rendering',
           tech: 'PHP',
           description:
-            'Server logic organizing and serving each product collection page cleanly and reliably.', // COPY-GEN
+            'Builds every page of the site (home, about, services and contact) so it loads clearly and quickly.', // COPY-GEN
         },
         {
           id: 'database',
           index: '03',
-          label: 'Structured product catalog',
+          label: 'Site data',
           tech: 'MySQL',
           description:
-            'Relational database storing Bonco S.A.S products, categories, and catalog entries cleanly.', // COPY-GEN
+            'Database that stores and organizes the Bonco website content.', // COPY-GEN
         },
       ],
     },
@@ -162,6 +166,8 @@ export const EN_DICTIONARY: Dictionary = {
     copyErrorFeedback: 'Select the address to copy manually', // COPY-GEN
     githubLabel: 'GitHub',
     instagramLabel: 'Instagram',
+    emailLinkLabel: 'Send an email', // COPY-GEN
+    whatsappLabel: 'Message on WhatsApp', // COPY-GEN
     backToTop: 'Back to top', // COPY-GEN
   },
   caseStudy: {

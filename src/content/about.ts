@@ -28,13 +28,15 @@ export const AUTHOR_PROFILE = {
   githubHandle: '@SebasMesa',
   instagramUrl: 'https://instagram.com/lefiamma',
   instagramHandle: '@lefiamma',
+  /** Número en formato internacional sin '+' ni espacios (ej. 573001234567). Vacío = no se muestra. */
+  whatsappNumber: '' as string,
 } as const;
 
 const RAW_ABOUT_FACTS: readonly AboutFact[] = [
   {
     key: 'practice',
     label: { es: 'Rol', en: 'Role' }, // COPY-GEN
-    value: { es: 'Desarrollador Full Stack', en: 'Full Stack Developer' },
+    value: { es: 'Desarrollo web y automatización', en: 'Web development & automation' },
   },
   {
     key: 'location',

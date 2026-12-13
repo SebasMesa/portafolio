@@ -10,7 +10,7 @@ describe('projects Zod schema & factual catalog curation', () => {
   it('validates the full curated catalog (Campus & Bonco S.A.S) in exact order', () => {
     expect(PROJECTS.map((project) => project.slug)).toEqual(['campus', 'bonco']);
     expect(PROJECTS[0]?.title).toBe('Campus');
-    expect(PROJECTS[1]?.title).toBe('Bonco S.A.S');
+    expect(PROJECTS[1]?.title).toBe('Bonco');
   });
 
   it('validates Campus with complete modular architecture and omits empty gallery/links/year/role', () => {

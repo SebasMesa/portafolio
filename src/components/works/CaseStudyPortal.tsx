@@ -138,7 +138,7 @@ export function CaseStudyPortal({
             </MagneticButton>
           </div>
 
-          <div ref={scrollAreaRef} className={styles.scrollArea}>
+          <div ref={scrollAreaRef} className={styles.scrollArea} data-lenis-prevent>
             <div className={styles.container}>
               {project === undefined || flags === null ? (
                 <header className={styles.heroHeader}>
