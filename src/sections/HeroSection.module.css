@@ -110,6 +110,12 @@
     gap: 1.55rem;
   }
 
+  /* En celular la línea de estado baja bajo el botón, lejos de la escultura 3D */
+  .statusSlot {
+    order: 1;
+    padding-top: 0.35rem;
+  }
+
   .pitch {
     font-size: 1.04rem;
     max-inline-size: 30ch;

@@ -95,12 +95,14 @@ export function HeroSection({ sectionId, reducedMotion }: SectionComponentProps)
       onPointerLeave={clearHoldTimer}
     >
       <div className={styles.inner}>
-        <HeroStatus
-          availability={dict.hero.availability}
-          locationLabel={dict.hero.locationLabel}
-          locale={locale}
-          revealReady={revealReady}
-        />
+        <div className={styles.statusSlot}>
+          <HeroStatus
+            availability={dict.hero.availability}
+            locationLabel={dict.hero.locationLabel}
+            locale={locale}
+            revealReady={revealReady}
+          />
+        </div>
 
         <div data-hero-name="true" className={styles.nameTrack}>
           <HeroName

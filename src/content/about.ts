@@ -29,7 +29,7 @@ export const AUTHOR_PROFILE = {
   instagramUrl: 'https://instagram.com/lefiamma',
   instagramHandle: '@lefiamma',
   /** Número en formato internacional sin '+' ni espacios (ej. 573001234567). Vacío = no se muestra. */
-  whatsappNumber: '' as string,
+  whatsappNumber: '573127490977' as string,
 } as const;
 
 const RAW_ABOUT_FACTS: readonly AboutFact[] = [
