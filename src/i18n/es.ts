@@ -10,14 +10,17 @@ export const ES_DICTIONARY: Dictionary = {
   skipToContent: 'Saltar al contenido principal', // COPY-GEN
   header: {
     brandName: 'Sebastian Mesa',
-    languageSwitchLabel: 'Cambiar idioma', // COPY-GEN
-    languageChangedTo: 'Idioma cambiado a español', // COPY-GEN
-    contactAction: 'Contacto', // COPY-GEN
+    languageSwitchLabel: 'Cambiar idioma',
+    languageChangedTo: 'Idioma cambiado a español',
+    contactAction: 'Escríbeme',
   },
-  dock: {
-    navAriaLabel: 'Secciones del portafolio', // COPY-GEN
-    menuOpenLabel: 'Abrir menú de secciones', // COPY-GEN
-    menuCloseLabel: 'Cerrar menú de secciones', // COPY-GEN
+  nav: {
+    primaryNavLabel: 'Navegación principal',
+    indexButton: 'Índice',
+    indexTitle: 'Índice del portafolio',
+    closeIndex: 'Cerrar',
+    sectionsGroup: 'Secciones',
+    projectsGroup: 'Proyectos',
   },
   cursor: {
     open: 'Ver', // COPY-GEN
@@ -26,14 +29,17 @@ export const ES_DICTIONARY: Dictionary = {
     copy: 'Copiar', // COPY-GEN
   },
   hero: {
-    availability: 'Disponible para nuevos proyectos', // COPY-GEN
-    locationLabel: 'Medellín, CO',
+    availability: 'Disponible para nuevos proyectos',
+    locationLabel: 'Medellín',
     firstName: 'Sebastian',
     lastName: 'Mesa',
-    roleLead: 'Desarrollo web para negocios.', // COPY-GEN
-    statement:
-      'Sitios, aplicaciones y automatizaciones a la medida: desde la base de datos hasta una interfaz que tus clientes entienden a la primera.', // COPY-GEN
-    exploreCta: 'Ver proyectos', // COPY-GEN
+    offer: 'Hago sitios web y sistemas para negocios.',
+    support:
+      'Páginas, inventarios, facturación y automatizaciones. Sólidos por dentro, cuidados por fuera.',
+    whatsappCta: 'Escríbeme por WhatsApp',
+    whatsappDefaultMessage:
+      'Hola Sebastian, vi tu portafolio y quiero hablar sobre un proyecto para mi negocio.',
+    exploreCta: 'Ver proyectos',
   },
   works: {
     titleRegular: 'Proyectos', // COPY-GEN

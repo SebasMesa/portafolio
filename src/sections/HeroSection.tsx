@@ -5,9 +5,9 @@ import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { HeroName } from '../components/ui/HeroName.tsx';
 import { HeroStatus } from '../components/ui/HeroStatus.tsx';
 import { MagneticButton } from '../components/ui/MagneticButton.tsx';
+import { AUTHOR_PROFILE } from '../content/about.ts';
 import { toggleOverdrive, triggerGravityPulse } from '../easterEggs/easterEggStore.ts';
 import { useI18n } from '../i18n/useI18n.ts';
-import { useAtmosphere } from '../motion/atmosphereStore.ts';
 import { scrollToSection } from '../motion/scrollRuntime.ts';
 import type { SectionComponentProps } from './sectionTypes.ts';
 import styles from './HeroSection.module.css';
@@ -15,13 +15,13 @@ import styles from './HeroSection.module.css';
 gsap.registerPlugin(ScrollTrigger);
 
 /**
- * Portada editorial minimalista:
- * Escultura 3D en plata/cromo líquido sobre blanco de galería + 3 elementos exactos:
- * 1) Nombre en Cabinet Grotesk con entrada por máscara, 2) frase clara de qué construyo, 3) acceso a proyectos.
+ * Portada de cinco segundos (sección 4.1):
+ * Orden de lectura: nombre -> qué hace (oferta) -> apoyo -> escribirle por WhatsApp / ver proyectos.
+ * A 360 x 740 todo entra sin desplazarse; la escultura vive arriba sin cruzar ningún texto.
+ * Legible desde el primer cuadro (sin opacity: 0 bloqueante).
  */
 export function HeroSection({ sectionId, reducedMotion }: SectionComponentProps) {
   const { locale, dict } = useI18n();
-  const { introComplete } = useAtmosphere();
   const sectionRef = useRef<HTMLElement | null>(null);
   const nameTapRef = useRef<{ count: number; lastAt: number }>({ count: 0, lastAt: 0 });
   const holdTimerRef = useRef<number>(0);
@@ -32,8 +32,8 @@ export function HeroSection({ sectionId, reducedMotion }: SectionComponentProps)
       if (root === null || reducedMotion) return;
 
       gsap.to('[data-hero-name]', {
-        yPercent: -8,
-        opacity: 0.25,
+        yPercent: -6,
+        opacity: 0.35,
         ease: 'none',
         scrollTrigger: {
           trigger: root,
@@ -45,8 +45,6 @@ export function HeroSection({ sectionId, reducedMotion }: SectionComponentProps)
     },
     { scope: sectionRef, dependencies: [reducedMotion] },
   );
-
-  const revealReady = introComplete || reducedMotion;
 
   const handleNameTap = () => {
     const now = performance.now();
@@ -70,6 +68,8 @@ export function HeroSection({ sectionId, reducedMotion }: SectionComponentProps)
     if (!(target instanceof Element)) return false;
     return target.closest('button, a, [data-hero-name]') !== null;
   };
+
+  const whatsappHref = `https://wa.me/${AUTHOR_PROFILE.whatsappNumber}?text=${encodeURIComponent(dict.hero.whatsappDefaultMessage)}`;
 
   return (
     <section
@@ -95,44 +95,57 @@ export function HeroSection({ sectionId, reducedMotion }: SectionComponentProps)
       onPointerLeave={clearHoldTimer}
     >
       <div className={styles.inner}>
-        <div className={styles.statusSlot}>
-          <HeroStatus
-            availability={dict.hero.availability}
-            locationLabel={dict.hero.locationLabel}
-            locale={locale}
-            revealReady={revealReady}
-          />
-        </div>
+        <div className={styles.contentColumn}>
+          <div className={styles.statusSlot}>
+            <HeroStatus
+              availability={dict.hero.availability}
+              locationLabel={dict.hero.locationLabel}
+              locale={locale}
+              revealReady
+            />
+          </div>
 
-        <div data-hero-name="true" className={styles.nameTrack}>
-          <HeroName
-            firstName={dict.hero.firstName}
-            lastName={dict.hero.lastName}
-            reducedMotion={reducedMotion}
-            revealReady={revealReady}
-            onTitleClick={handleNameTap}
-          />
-        </div>
+          <div data-hero-name="true" className={styles.nameTrack}>
+            <HeroName
+              firstName={dict.hero.firstName}
+              lastName={dict.hero.lastName}
+              offer={dict.hero.offer}
+              reducedMotion={reducedMotion}
+              onTitleClick={handleNameTap}
+            />
+          </div>
 
-        <div className={styles.footerCluster} data-ready={revealReady ? 'true' : 'false'}>
-          <p className={styles.pitch}>
-            <strong className={styles.roleLead}>{dict.hero.roleLead}</strong>{' '}
-            <span>{dict.hero.statement}</span>
-          </p>
+          <p className={styles.support}>{dict.hero.support}</p>
 
-          <MagneticButton
-            className={styles.exploreCta}
-            strength={0.28}
-            cursorKind="interact"
-            onClick={() => {
-              scrollToSection('works', reducedMotion);
-            }}
-          >
-            <span>{dict.hero.exploreCta}</span>
-            <span aria-hidden="true" className={styles.ctaArrow}>
-              ↓
-            </span>
-          </MagneticButton>
+          <div className={styles.ctaCluster}>
+            <MagneticButton
+              href={whatsappHref}
+              target="_blank"
+              rel="noopener noreferrer"
+              className={styles.whatsappCta}
+              strength={0.24}
+              cursorKind="visit"
+            >
+              <span id="hero-whatsapp-cta">{dict.hero.whatsappCta}</span>
+              <span aria-hidden="true" className={styles.ctaGlyph}>
+                ↗
+              </span>
+            </MagneticButton>
+
+            <MagneticButton
+              className={styles.projectsCta}
+              strength={0.24}
+              cursorKind="interact"
+              onClick={() => {
+                scrollToSection('works', reducedMotion);
+              }}
+            >
+              <span>{dict.hero.exploreCta}</span>
+              <span aria-hidden="true" className={styles.ctaArrow}>
+                ↓
+              </span>
+            </MagneticButton>
+          </div>
         </div>
       </div>
     </section>

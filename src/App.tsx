@@ -17,6 +17,7 @@ import {
   subscribeQuality,
   syncClientQuality,
 } from './config/quality.config.ts';
+import { PROJECTS } from './content/projects.ts';
 import {
   hydrateEasterEggsFromSession,
   useEasterEggState,
@@ -28,14 +29,16 @@ import type { Dictionary, Locale } from './i18n/types.ts';
 import {
   setActiveChapter,
   setActiveWorkSlug,
+  setIndexOpen,
   useAtmosphere,
 } from './motion/atmosphereStore.ts';
 import { refreshScrollTriggers, startScrollRuntime } from './motion/scrollRuntime.ts';
 import { OpticalCanvas } from './webgl/OpticalCanvas.tsx';
-import { ArchitecturalFrameHud } from './components/ui/ArchitecturalFrameHud.tsx';
 import { SiteHeader } from './components/ui/SiteHeader.tsx';
-import { ChapterDock } from './components/ui/ChapterDock.tsx';
+import { IndexPanel } from './components/ui/IndexPanel.tsx';
+import { MobileWhatsAppBar } from './components/ui/MobileWhatsAppBar.tsx';
 import { getRegisteredSections } from './sections/registry.tsx';
+import { getPrimaryNavSections } from './sections/sectionsMeta.ts';
 import styles from './App.module.css';
 
 gsap.registerPlugin(ScrollTrigger);
@@ -80,10 +83,12 @@ function PortfolioShell() {
     getServerQualitySnapshot,
   );
   const { dict } = useI18n();
-  const { activeWorkSlug } = useAtmosphere();
+  const { activeWorkSlug, indexOpen } = useAtmosphere();
   const { terminalOpen, toast } = useEasterEggState();
   const mainRef = useRef<HTMLElement | null>(null);
+  const indexTriggerRef = useRef<HTMLButtonElement | null>(null);
   const sections = useMemo(() => getRegisteredSections(), []);
+  const primarySections = useMemo(() => getPrimaryNavSections(), []);
   const [cursorEligible, setCursorEligible] = useState<boolean>(false);
 
   const labMode = useSyncExternalStore(
@@ -176,6 +181,16 @@ function PortfolioShell() {
     setActiveWorkSlug(null);
   }, []);
 
+  const handleToggleIndex = useCallback(() => {
+    setIndexOpen(!indexOpen);
+  }, [indexOpen]);
+
+  const handleCloseIndex = useCallback(() => {
+    setIndexOpen(false);
+  }, []);
+
+  const hasBlockingOverlay = indexOpen || activeWorkSlug !== null || terminalOpen;
+
   return (
     <div className={styles.shell}>
       <a href="#main-content" className="skip-link">
@@ -195,25 +210,42 @@ function PortfolioShell() {
             </Suspense>
           ) : null}
 
-          <SiteHeader reducedMotion={quality.reducedMotion} />
-          <ArchitecturalFrameHud reducedMotion={quality.reducedMotion} />
+          <div inert={hasBlockingOverlay}>
+            <SiteHeader
+              primarySections={primarySections}
+              reducedMotion={quality.reducedMotion}
+              indexOpen={indexOpen}
+              onToggleIndex={handleToggleIndex}
+              indexTriggerRef={indexTriggerRef}
+            />
 
-          <main ref={mainRef} id="main-content" className={styles.main}>
-            {sections.map((section) => {
-              const SectionComponent = section.Component;
-              return (
-                <div key={section.id} className={styles.sectionFrame}>
-                  <SectionComponent
-                    sectionId={section.id}
-                    reducedMotion={quality.reducedMotion}
-                    onOpenWork={handleOpenWork}
-                  />
-                </div>
-              );
-            })}
-          </main>
+            <main ref={mainRef} id="main-content" className={styles.main}>
+              {sections.map((section) => {
+                const SectionComponent = section.Component;
+                return (
+                  <div key={section.id} className={styles.sectionFrame}>
+                    <SectionComponent
+                      sectionId={section.id}
+                      reducedMotion={quality.reducedMotion}
+                      onOpenWork={handleOpenWork}
+                    />
+                  </div>
+                );
+              })}
+            </main>
 
-          <ChapterDock sections={sections} reducedMotion={quality.reducedMotion} />
+            <MobileWhatsAppBar hiddenByOverlay={hasBlockingOverlay} />
+          </div>
+
+          <IndexPanel
+            open={indexOpen}
+            sections={sections}
+            projects={PROJECTS}
+            reducedMotion={quality.reducedMotion}
+            onClose={handleCloseIndex}
+            onOpenWork={handleOpenWork}
+            returnFocusRef={indexTriggerRef}
+          />
 
           {activeWorkSlug !== null ? (
             <Suspense fallback={null}>

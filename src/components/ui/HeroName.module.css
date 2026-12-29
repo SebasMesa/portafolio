@@ -1,21 +1,28 @@
 .stage {
   position: relative;
   max-width: 100%;
-  user-select: none;
 }
 
 .heading {
   display: flex;
   flex-direction: column;
   align-items: flex-start;
+  gap: clamp(0.75rem, 1.8vh, 1.35rem);
   margin: 0;
+  color: var(--ink-primary);
+}
+
+.nameBlock {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
   font-family: var(--font-display);
-  font-size: clamp(4rem, 12.4vw, 12.75rem);
+  font-size: clamp(2.9rem, 8.2vw, 8rem);
   font-weight: 760;
   font-variation-settings: 'wght' 760;
-  line-height: 0.84;
-  letter-spacing: -0.055em;
-  color: var(--ink-primary);
+  line-height: 0.88;
+  letter-spacing: -0.05em;
+  user-select: none;
   cursor: default;
 }
 
@@ -25,29 +32,34 @@
   white-space: nowrap;
 }
 
-/* La máscara recorta la entrada y el giro de cada letra */
 .mask {
   display: inline-block;
   overflow: hidden;
-  padding-block: 0.06em 0.1em;
-  margin-block: -0.06em -0.1em;
+  padding-block: 0.05em 0.08em;
+  margin-block: -0.05em -0.08em;
   vertical-align: bottom;
 }
 
+/* Legible desde el primer cuadro: solo micro-asentamiento transform <= 520 ms, nunca oculto con opacity: 0 */
 .rise {
   display: inline-block;
-  transform: translate3d(0, 108%, 0);
-  transition: transform 1100ms cubic-bezier(0.16, 1, 0.3, 1) calc(var(--i, 0) * 32ms);
+  animation: charSettle 520ms var(--ease-out) both;
+  animation-delay: calc(var(--i, 0) * 16ms);
 }
 
-.stage[data-ready='true'] .rise {
-  transform: translate3d(0, 0, 0);
+@keyframes charSettle {
+  from {
+    transform: translate3d(0, 14%, 0);
+  }
+  to {
+    transform: translate3d(0, 0, 0);
+  }
 }
 
 .roll {
   position: relative;
   display: inline-block;
-  transition: transform 520ms cubic-bezier(0.65, 0, 0.35, 1);
+  transition: transform 460ms cubic-bezier(0.65, 0, 0.35, 1);
 }
 
 .face {
@@ -66,6 +78,18 @@
   margin-left: 0.02em;
 }
 
+.offerLine {
+  display: block;
+  font-family: var(--font-display);
+  font-size: clamp(1.5rem, 2.6vw, 2.6rem);
+  font-weight: 600;
+  line-height: 1.1;
+  letter-spacing: -0.03em;
+  color: var(--ink-primary);
+  max-inline-size: 24ch;
+  text-wrap: balance;
+}
+
 @media (hover: hover) and (pointer: fine) {
   .stage[data-motion='full'] .mask:hover .roll {
     transform: translate3d(0, -1.3em, 0);
@@ -74,15 +98,25 @@
 
 @media (max-width: 639px) {
   .heading {
-    font-size: clamp(3.4rem, 17.5vw, 5.6rem);
-    letter-spacing: -0.05em;
+    gap: 0.55rem;
+  }
+
+  .nameBlock {
+    font-size: clamp(2.9rem, 13.5vw, 4.1rem);
+    line-height: 0.88;
+    letter-spacing: -0.045em;
+  }
+
+  .offerLine {
+    font-size: clamp(1.42rem, 5.8vw, 1.85rem);
+    line-height: 1.12;
   }
 }
 
 @media (prefers-reduced-motion: reduce) {
   .rise {
+    animation: none;
     transform: none;
-    transition: none;
   }
 
   .roll {

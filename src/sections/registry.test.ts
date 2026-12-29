@@ -1,41 +1,49 @@
 import { describe, expect, it } from 'vitest';
-import { parseSectionsMeta } from './registry.schema.ts';
-import { SECTIONS_META, getEnabledSectionsMeta } from './sectionsMeta.ts';
+import { MAX_PRIMARY_NAV_ITEMS, parseSectionsMeta } from './registry.schema.ts';
+import {
+  SECTIONS_META,
+  getEnabledSectionsMeta,
+  getPrimaryNavSections,
+} from './sectionsMeta.ts';
 
-describe('sections registry Zod schema & extensibility', () => {
-  it('registers the 6 core chapters in exact order with alternating polarities and moods', () => {
-    expect(SECTIONS_META.map((s) => s.id)).toEqual([
-      'hero',
-      'works',
-      'craft',
-      'education',
-      'about',
-      'contact',
-    ]);
-    expect(getEnabledSectionsMeta()).toHaveLength(6);
-    expect(SECTIONS_META[0]?.polarity).toBe('paper');
-    expect(SECTIONS_META[1]?.polarity).toBe('obsidian');
-    expect(SECTIONS_META[2]?.polarity).toBe('stone');
-    expect(SECTIONS_META[3]?.polarity).toBe('obsidian');
-    expect(SECTIONS_META[3]?.mood).toBe('education');
-    expect(SECTIONS_META[4]?.polarity).toBe('stone');
-    expect(SECTIONS_META[5]?.polarity).toBe('obsidian');
+describe('sections registry Zod schema & navigation scalability', () => {
+  it('enforces at most 3 primary nav items so the header never overflows', () => {
+    const primary = getPrimaryNavSections();
+    expect(primary.length).toBeLessThanOrEqual(MAX_PRIMARY_NAV_ITEMS);
+    expect(primary.map((s) => s.id)).toEqual(['works', 'craft', 'about']);
+    expect(getEnabledSectionsMeta().length).toBeGreaterThanOrEqual(6);
   });
 
-  it('supports plugging in future personal sections cleanly without breaking schema', () => {
-    const extended = parseSectionsMeta([
-      ...SECTIONS_META,
-      {
-        id: 'notes',
-        index: '07',
-        polarity: 'stone',
-        mood: 'stone',
-        enabled: true,
-        navLabel: { es: 'Notas', en: 'Notes' },
-      },
-    ]);
-    expect(extended).toHaveLength(7);
-    expect(extended[6]?.id).toBe('notes');
+  it('throws if more than 3 sections are marked as primary nav', () => {
+    expect(() =>
+      parseSectionsMeta([
+        ...SECTIONS_META,
+        {
+          id: 'extra-primary',
+          index: '07',
+          polarity: 'stone',
+          mood: 'stone',
+          nav: 'primary',
+          enabled: true,
+          navLabel: { es: 'Extra', en: 'Extra' },
+        },
+      ]),
+    ).toThrow(/Navigation budget exceeded/);
+  });
+
+  it('scales cleanly to 12 sections when extra sections live in the index panel', () => {
+    const extra = Array.from({ length: 6 }, (_, idx) => ({
+      id: `section-extra-${String(idx + 1)}`,
+      index: String(idx + 7).padStart(2, '0'),
+      polarity: idx % 2 === 0 ? ('paper' as const) : ('obsidian' as const),
+      mood: 'stone' as const,
+      nav: 'index' as const,
+      enabled: true,
+      navLabel: { es: `Sección ${String(idx + 7)}`, en: `Section ${String(idx + 7)}` },
+    }));
+    const extended = parseSectionsMeta([...SECTIONS_META, ...extra]);
+    expect(extended).toHaveLength(12);
+    expect(extended.filter((s) => s.nav === 'primary')).toHaveLength(3);
   });
 
   it('rejects duplicate ids or indices', () => {

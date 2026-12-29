@@ -9,9 +9,9 @@
 @font-face {
   font-family: 'Cabinet Fallback';
   src: local('Segoe UI Semibold'), local('Helvetica Neue'), local('Arial');
-  size-adjust: 100%;
-  ascent-override: 94%;
-  descent-override: 22%;
+  size-adjust: 95%;
+  ascent-override: 92%;
+  descent-override: 20%;
   line-gap-override: 0%;
 }
 

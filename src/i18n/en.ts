@@ -9,14 +9,17 @@ export const EN_DICTIONARY: Dictionary = {
   skipToContent: 'Skip to main content', // COPY-GEN
   header: {
     brandName: 'Sebastian Mesa',
-    languageSwitchLabel: 'Switch language', // COPY-GEN
-    languageChangedTo: 'Language switched to English', // COPY-GEN
-    contactAction: 'Contact', // COPY-GEN
+    languageSwitchLabel: 'Switch language',
+    languageChangedTo: 'Language switched to English',
+    contactAction: 'Get in touch',
   },
-  dock: {
-    navAriaLabel: 'Portfolio sections', // COPY-GEN
-    menuOpenLabel: 'Open sections menu', // COPY-GEN
-    menuCloseLabel: 'Close sections menu', // COPY-GEN
+  nav: {
+    primaryNavLabel: 'Primary navigation',
+    indexButton: 'Index',
+    indexTitle: 'Portfolio index',
+    closeIndex: 'Close',
+    sectionsGroup: 'Sections',
+    projectsGroup: 'Projects',
   },
   cursor: {
     open: 'View', // COPY-GEN
@@ -25,14 +28,17 @@ export const EN_DICTIONARY: Dictionary = {
     copy: 'Copy', // COPY-GEN
   },
   hero: {
-    availability: 'Available for new projects', // COPY-GEN
-    locationLabel: 'Medellín, CO',
+    availability: 'Available for new projects',
+    locationLabel: 'Medellín',
     firstName: 'Sebastian',
     lastName: 'Mesa',
-    roleLead: 'Web development for businesses.', // COPY-GEN
-    statement:
-      'Custom websites, apps and automations: from the database to an interface your customers understand at first glance.', // COPY-GEN
-    exploreCta: 'View projects', // COPY-GEN
+    offer: 'I build websites and business systems.',
+    support:
+      'Websites, inventory, invoicing and automation. Solid on the inside, polished on the outside.',
+    whatsappCta: 'Message me on WhatsApp',
+    whatsappDefaultMessage:
+      'Hi Sebastian, I saw your portfolio and would like to talk about a project for my business.',
+    exploreCta: 'See projects',
   },
   works: {
     titleRegular: 'Featured', // COPY-GEN

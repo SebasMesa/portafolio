@@ -80,10 +80,10 @@
 /* En celular la escultura vive en el tercio superior y nunca detrás del texto de portada */
 @media (max-width: 899px) {
   .sculptureAnchor {
-    top: 3.75rem;
+    top: 3.6rem;
     right: auto;
     left: 50%;
-    width: min(64vw, 240px);
+    width: min(50vw, 180px);
     transform: translate3d(-50%, 0, 0);
   }
 
@@ -93,10 +93,11 @@
 
   .fallbackStage[data-section='works'] .sculptureAnchor,
   .fallbackStage[data-section='services'] .sculptureAnchor,
+  .fallbackStage[data-section='process'] .sculptureAnchor,
   .fallbackStage[data-section='craft'] .sculptureAnchor,
   .fallbackStage[data-section='about'] .sculptureAnchor,
   .fallbackStage[data-section='contact'] .sculptureAnchor {
-    opacity: 0.42;
+    opacity: 0.34;
   }
 }
 

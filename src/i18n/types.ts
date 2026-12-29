@@ -29,10 +29,13 @@ export interface Dictionary {
     readonly languageChangedTo: string;
     readonly contactAction: string;
   };
-  readonly dock: {
-    readonly navAriaLabel: string;
-    readonly menuOpenLabel: string;
-    readonly menuCloseLabel: string;
+  readonly nav: {
+    readonly primaryNavLabel: string;
+    readonly indexButton: string;
+    readonly indexTitle: string;
+    readonly closeIndex: string;
+    readonly sectionsGroup: string;
+    readonly projectsGroup: string;
   };
   readonly cursor: {
     readonly open: string;
@@ -45,8 +48,10 @@ export interface Dictionary {
     readonly locationLabel: string;
     readonly firstName: string;
     readonly lastName: string;
-    readonly roleLead: string;
-    readonly statement: string;
+    readonly offer: string;
+    readonly support: string;
+    readonly whatsappCta: string;
+    readonly whatsappDefaultMessage: string;
     readonly exploreCta: string;
   };
   readonly works: {

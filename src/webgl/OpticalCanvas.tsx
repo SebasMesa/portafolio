@@ -90,7 +90,9 @@ export function OpticalCanvas({ quality }: OpticalCanvasProps) {
   const atmosphere = useAtmosphere();
   const effectiveMood = atmosphere.hoverMoodOverride ?? atmosphere.baseMood;
   const shouldUseWebGL = quality.spec.enableWebGL && !quality.reducedMotion && !glFailed;
-  const isOverlayCovering = atmosphere.activeWorkSlug !== null || atmosphere.indexOpen;
+  const isOverlayCovering =
+    atmosphere.activeWorkSlug !== null ||
+    (atmosphere.indexOpen && quality.isMobileViewport);
 
   useEffect(() => {
     pausedRef.current = isOverlayCovering;
