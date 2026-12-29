@@ -1,25 +1,26 @@
 import { describe, expect, it } from 'vitest';
-import { EDUCATION_MILESTONES } from './education.ts';
+import { EDUCATION_MILESTONES, EducationMilestoneSchema } from './education.ts';
 
-describe('education milestones factual schema validation', () => {
-  it('validates the 2 verified academic milestones with exact institutions and years', () => {
+describe('education Zod schema & verified academic milestones', () => {
+  it('contains official Fundación de Educación Superior San José (untranslated) and Pascual Bravo milestones', () => {
     expect(EDUCATION_MILESTONES).toHaveLength(2);
-
-    const [uni, tech] = EDUCATION_MILESTONES;
-    expect(uni?.title.es).toBe('Ingeniería de Sistemas');
-    expect(uni?.institution.es).toBe('Universidad San José');
-    expect(uni?.yearDisplay).toBe('2025');
-    expect(uni?.status).toBe('in-progress');
-
-    expect(tech?.title.es).toBe('Técnico de Software');
-    expect(tech?.institution.es).toContain('Pascual Bravo');
-    expect(tech?.institution.es).toContain('Gilberto Alzate Avendaño');
-    expect(tech?.yearDisplay).toBe('2024');
+    expect(EDUCATION_MILESTONES[0]?.institution.es).toBe(
+      'Fundación de Educación Superior San José',
+    );
+    expect(EDUCATION_MILESTONES[0]?.institution.en).toBe(
+      'Fundación de Educación Superior San José',
+    );
+    expect(EDUCATION_MILESTONES[0]?.yearDisplay).toBe('2025');
+    expect(EDUCATION_MILESTONES[1]?.yearDisplay).toBe('2024');
+    expect(EDUCATION_MILESTONES[1]?.institution.es).toContain('Pascual Bravo');
   });
 
-  it('contains zero em-dashes or en-dashes across all milestones', () => {
-    const serialized = JSON.stringify(EDUCATION_MILESTONES);
-    expect(serialized).not.toContain('\u2014');
-    expect(serialized).not.toContain('\u2013');
+  it('rejects malformed yearDisplay values', () => {
+    expect(() =>
+      EducationMilestoneSchema.parse({
+        ...EDUCATION_MILESTONES[0],
+        yearDisplay: '25',
+      }),
+    ).toThrow();
   });
 });

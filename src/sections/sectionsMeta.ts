@@ -14,13 +14,13 @@ const RAW_SECTIONS_META: readonly SectionMeta[] = [
     id: 'works',
     index: '02',
     polarity: 'obsidian',
-    mood: 'campus',
+    mood: 'bodega',
     nav: 'primary',
     enabled: true,
     navLabel: { es: 'Proyectos', en: 'Projects' },
   },
   {
-    id: 'craft',
+    id: 'services',
     index: '03',
     polarity: 'stone',
     mood: 'stone',
@@ -29,8 +29,17 @@ const RAW_SECTIONS_META: readonly SectionMeta[] = [
     navLabel: { es: 'Servicios', en: 'Services' },
   },
   {
-    id: 'education',
+    id: 'process',
     index: '04',
+    polarity: 'paper',
+    mood: 'process',
+    nav: 'index',
+    enabled: true,
+    navLabel: { es: 'Cómo trabajo', en: 'How I work' },
+  },
+  {
+    id: 'education',
+    index: '05',
     polarity: 'obsidian',
     mood: 'education',
     nav: 'index',
@@ -39,7 +48,7 @@ const RAW_SECTIONS_META: readonly SectionMeta[] = [
   },
   {
     id: 'about',
-    index: '05',
+    index: '06',
     polarity: 'stone',
     mood: 'stone',
     nav: 'primary',
@@ -48,7 +57,7 @@ const RAW_SECTIONS_META: readonly SectionMeta[] = [
   },
   {
     id: 'contact',
-    index: '06',
+    index: '07',
     polarity: 'obsidian',
     mood: 'dusk',
     nav: 'index',
@@ -57,7 +66,11 @@ const RAW_SECTIONS_META: readonly SectionMeta[] = [
   },
 ];
 
-export const SECTIONS_META: readonly SectionMeta[] = parseSectionsMeta(RAW_SECTIONS_META);
+const SHOULD_VALIDATE = import.meta.env.DEV || import.meta.env.SSR || import.meta.env.MODE === 'test';
+
+export const SECTIONS_META: readonly SectionMeta[] = SHOULD_VALIDATE
+  ? parseSectionsMeta(RAW_SECTIONS_META)
+  : RAW_SECTIONS_META;
 
 export function getEnabledSectionsMeta(): readonly SectionMeta[] {
   return SECTIONS_META.filter((section) => section.enabled);

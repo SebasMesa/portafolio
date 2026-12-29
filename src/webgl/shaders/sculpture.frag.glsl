@@ -276,7 +276,8 @@ void main() {
       exp(-abs(length(uv) - (1.0 - uEasterPulse) * 1.15) * 8.5) * uEasterPulse * 0.42
     );
   }
-  vec3 lightBg = mix(stoneBg, paperBg, heroFactor);
+  float paperWeight = max(heroFactor, smoothstep(0.88, 0.95, uCoreColor.r));
+  vec3 lightBg = mix(stoneBg, paperBg, paperWeight);
   // Curva perceptual unificada para que paper y stone transicionen al unísono con CSS obsidian (#07080A)
   float bgLightCurve = pow(clamp(uLightMode, 0.0, 1.0), 2.25);
   vec3 bgColor = mix(darkBg, lightBg, bgLightCurve);
@@ -354,16 +355,16 @@ void main() {
       }
 
       // Atenuacion obsidiana ahumada detras de Hero / Works / Education / Contact para contraste nitido en texto
-      float portraitAtten = getPortraitFactor() * eduWeight * 0.26;
+      float portraitAtten = getPortraitFactor() * eduWeight * 0.42;
       float backdropAtten = mix(clamp(0.14 + uMorphShape * 0.11, 0.14, 0.46), 0.66, worksWeight);
       backdropAtten = mix(backdropAtten, 0.50, eduWeight) + portraitAtten;
-      metalDark = mix(metalDark, bgColor, clamp(backdropAtten, 0.14, 0.78));
+      metalDark = mix(metalDark, bgColor, clamp(backdropAtten, 0.14, 0.82));
 
-      // Escultura clara: en Stack/About (stone) alabastro tallado; en Hero (paper) plata/cromo líquido de alto contraste
+      // Escultura clara: en Servicios/Proceso/Sobre mí alabastro translúcido; en Hero plata/cromo líquido
       vec3 stoneAlabaster = mix(vec3(0.54, 0.53, 0.50), env, 0.62) * ao;
       stoneAlabaster += specKey * vec3(1.0) * 0.45;
       stoneAlabaster = mix(stoneAlabaster, uCausticColor * 0.35 + vec3(0.78), fresnel * 0.28);
-      stoneAlabaster = mix(stoneAlabaster, stoneBg, 0.34);
+      stoneAlabaster = mix(stoneAlabaster, lightBg, 0.54);
 
       // Hero Liquid Silver Chrome: reflejo metálico nítido con contorno grafito oscuro que recorta sobre blanco puro
       float ndv = max(dot(n, -rd), 0.0);
@@ -413,10 +414,14 @@ void main() {
         vec3 wireLightCol = vec3(0.005, 0.155, 0.088);
         vec3 wireCol = mix(wireDarkCol, wireLightCol, uLightMode);
 
-        // Atenúa el cromo al revelar el interior para que la malla domine con elegancia técnica
-        vec3 dimmedBody = mix(surfaceCol * 0.36, mix(surfaceCol * 0.62, vec3(0.11, 0.13, 0.14), 0.22), uLightMode);
-        vec3 insideCol = mix(dimmedBody, wireCol, wire * mix(0.86, 0.92, uLightMode));
-        insideCol += wireCol * (fresnel * 0.26 + scanGlow) * (1.0 - uLightMode * 0.55);
+        // En oscuro: cuerpo obsidiana profundo con malla verde salvia (#8EDCB9).
+        // En claro: cuerpo alabastro translúcido con retícula fina esmeralda (#05694E) sin oscurecer el texto.
+        vec3 dimmedDark = surfaceCol * 0.36;
+        vec3 dimmedLight = mix(lightBg, surfaceCol, 0.38);
+        vec3 dimmedBody = mix(dimmedDark, dimmedLight, uLightMode);
+        float wireStrength = mix(0.86, 0.46, uLightMode);
+        vec3 insideCol = mix(dimmedBody, wireCol, wire * wireStrength);
+        insideCol += wireCol * (fresnel * 0.26 + scanGlow) * (1.0 - uLightMode * 0.65);
 
         surfaceCol = mix(surfaceCol, insideCol, wireMix);
       }

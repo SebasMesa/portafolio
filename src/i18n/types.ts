@@ -19,6 +19,12 @@ export interface BoncoLayerSpec {
   readonly description: string;
 }
 
+export interface WhatsappNeedOption {
+  readonly id: string;
+  readonly label: string;
+  readonly template: string;
+}
+
 export interface Dictionary {
   readonly localeCode: Locale;
   readonly htmlTitle: string;
@@ -86,12 +92,18 @@ export interface Dictionary {
       readonly layers: readonly BoncoLayerSpec[];
     };
   };
-  readonly craft: {
+  readonly services: {
+    readonly titleRegular: string;
+    readonly titleHighlight: string;
+    readonly outsideHint: string;
+    readonly insideHint: string;
+    readonly switchLegend: string;
+    readonly fullStackLabel: string;
+    readonly hideStackLabel: string;
+  };
+  readonly process: {
     readonly titleRegular: string;
     readonly titleLight: string;
-    readonly manifesto: string;
-    readonly expandLabel: string;
-    readonly collapseLabel: string;
   };
   readonly education: {
     readonly titleRegular: string;
@@ -100,11 +112,15 @@ export interface Dictionary {
   readonly about: {
     readonly titleRegular: string;
     readonly titleLight: string;
-    readonly extensionNote: string;
   };
   readonly contact: {
     readonly titleRegular: string;
     readonly titleLight: string;
+    readonly needPrompt: string;
+    readonly whatsappNeeds: readonly WhatsappNeedOption[];
+    readonly messageFieldLabel: string;
+    readonly openWhatsappCta: string;
+    readonly privacyNote: string;
     readonly orbCopy: string;
     readonly orbCopied: string;
     readonly orbCopiedAgain: string;
@@ -113,10 +129,22 @@ export interface Dictionary {
     readonly copiedFeedback: string;
     readonly copyErrorFeedback: string;
     readonly githubLabel: string;
-    readonly instagramLabel: string;
     readonly emailLinkLabel: string;
     readonly whatsappLabel: string;
     readonly backToTop: string;
+  };
+  readonly xray: {
+    readonly title: string;
+    readonly subtitle: string;
+    readonly switchLegend: string;
+    readonly outsideLine: string;
+    readonly outsideHint: string;
+    readonly insideHeading: string;
+    readonly lcpLabel: string;
+    readonly transferLabel: string;
+    readonly cachedLabel: string;
+    readonly fpsLabel: string;
+    readonly sourceCodeCta: string;
   };
   readonly caseStudy: {
     readonly closeLabel: string;

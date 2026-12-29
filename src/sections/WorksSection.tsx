@@ -1,7 +1,4 @@
-import { useRef, useState, useSyncExternalStore } from 'react';
-import { useGSAP } from '@gsap/react';
-import { gsap } from 'gsap';
-import { ScrollTrigger } from 'gsap/ScrollTrigger';
+import { useEffect, useRef, useState, useSyncExternalStore } from 'react';
 import { KineticHeadline } from '../components/ui/KineticHeadline.tsx';
 import { TwoSidedPiece } from '../components/ui/TwoSidedPiece.tsx';
 import type { PieceFace } from '../components/ui/FlipSwitch.tsx';
@@ -16,8 +13,6 @@ import { useI18n } from '../i18n/useI18n.ts';
 import { setHoverMoodOverride } from '../motion/atmosphereStore.ts';
 import type { SectionComponentProps } from './sectionTypes.ts';
 import styles from './WorksSection.module.css';
-
-gsap.registerPlugin(ScrollTrigger);
 
 function readInitialFaceFromUrl(): PieceFace {
   if (typeof window === 'undefined') return 'outside';
@@ -46,22 +41,23 @@ export function WorksSection({
     () => 'outside',
   );
 
-  useGSAP(
-    () => {
-      const root = rootRef.current;
-      if (root === null || reducedMotion) return;
-
-      ScrollTrigger.create({
-        trigger: root,
-        start: 'top 90%',
-        once: true,
-        onEnter: () => {
+  useEffect(() => {
+    const root = rootRef.current;
+    if (root === null || reducedMotion || typeof IntersectionObserver === 'undefined') return;
+    const observer = new IntersectionObserver(
+      (entries) => {
+        if (entries[0]?.isIntersecting) {
           setHeadingVisible(true);
-        },
-      });
-    },
-    { scope: rootRef, dependencies: [reducedMotion] },
-  );
+          observer.disconnect();
+        }
+      },
+      { threshold: 0.08 },
+    );
+    observer.observe(root);
+    return () => {
+      observer.disconnect();
+    };
+  }, [reducedMotion]);
 
   const renderProjectFaces = (project: ProjectRecord) => {
     const openDetails = () => {

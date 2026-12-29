@@ -29,7 +29,8 @@ export function evaluateCenteredPieceInside(viewportHeightOverride?: number): bo
     const el = entry.getElement();
     if (el === null) continue;
     const rect = el.getBoundingClientRect();
-    // Debe estar visible en el viewport con al menos 12% o 60px en pantalla
+    // Debe ocupar la banda central de lectura (28%..72% del viewport) para gobernar la escultura
+    if (rect.top >= vh * 0.72 || rect.bottom <= vh * 0.28) continue;
     const visibleTop = Math.max(rect.top, 0);
     const visibleBottom = Math.min(rect.bottom, vh);
     const visibleHeight = visibleBottom - visibleTop;

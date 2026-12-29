@@ -25,7 +25,7 @@ function createFakeElement(top: number, bottom: number): HTMLElement {
 describe('insideCoordinator', () => {
   it('activates sculpture inside state only when the most centered visible piece is inside', () => {
     const elA = createFakeElement(220, 620); // center 420 (dist 20 from 400)
-    const elB = createFakeElement(700, 1100); // center 900 (dist 500)
+    const elB = createFakeElement(500, 900); // spans central reading band (< 576 and > 224), center 700
 
     const unregA = registerFlippablePiece('a', () => elA, false);
     const unregB = registerFlippablePiece('b', () => elB, true);
@@ -39,7 +39,7 @@ describe('insideCoordinator', () => {
     expect(getAtmosphereState().sculptureInside).toBe(true);
 
     unregA();
-    // B still visible (700..800 = 100px visible >= 60px) and inside
+    // B occupies the central reading band and is inside
     expect(evaluateCenteredPieceInside(800)).toBe(true);
     expect(FRAME_INPUT.inside).toBe(1);
 
@@ -47,6 +47,16 @@ describe('insideCoordinator', () => {
     expect(evaluateCenteredPieceInside(800)).toBe(false);
     expect(FRAME_INPUT.inside).toBe(0);
     expect(getAtmosphereState().sculptureInside).toBe(false);
+  });
+
+  it('ignores an inside piece that only peeks at the very top or bottom edge of the viewport', () => {
+    const peekingTop = createFakeElement(-420, 120); // bottom 120 <= 224 (28% of 800)
+    const unreg = registerFlippablePiece('peek', () => peekingTop, true);
+
+    expect(evaluateCenteredPieceInside(800)).toBe(false);
+    expect(FRAME_INPUT.inside).toBe(0);
+
+    unreg();
   });
 
   it('drops sculpture inside state when an inside piece scrolls offscreen', () => {

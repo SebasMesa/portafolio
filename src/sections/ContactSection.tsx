@@ -1,9 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
-import { useGSAP } from '@gsap/react';
-import { gsap } from 'gsap';
-import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { KineticHeadline } from '../components/ui/KineticHeadline.tsx';
 import { MagneticButton } from '../components/ui/MagneticButton.tsx';
+import { SiteXrayPiece } from '../components/ui/SiteXrayPiece.tsx';
 import { AUTHOR_PROFILE } from '../content/about.ts';
 import { recordCopyStreak } from '../easterEggs/easterEggStore.ts';
 import { useI18n } from '../i18n/useI18n.ts';
@@ -11,10 +9,12 @@ import { scrollToSection } from '../motion/scrollRuntime.ts';
 import type { SectionComponentProps } from './sectionTypes.ts';
 import styles from './ContactSection.module.css';
 
-gsap.registerPlugin(ScrollTrigger);
-
 type CopyStatus = 'idle' | 'copied' | 'error';
 
+/**
+ * Sección 4.7 (Contacto con generador de mensaje WhatsApp editable + correo + GitHub sin Instagram)
+ * y Sección 4.8 (El cierre: voltear esta página para ver telemetría real medida en el dispositivo).
+ */
 export function ContactSection({ sectionId, reducedMotion }: SectionComponentProps) {
   const { locale, dict } = useI18n();
   const rootRef = useRef<HTMLElement | null>(null);
@@ -24,22 +24,30 @@ export function ContactSection({ sectionId, reducedMotion }: SectionComponentPro
   const [copyStreak, setCopyStreak] = useState<number>(0);
   const [blurring, setBlurring] = useState<boolean>(false);
 
-  useGSAP(
-    () => {
-      const root = rootRef.current;
-      if (root === null || reducedMotion) return;
+  const [selectedNeedIdx, setSelectedNeedIdx] = useState<number>(1);
+  const [customMessage, setCustomMessage] = useState<string | null>(null);
 
-      ScrollTrigger.create({
-        trigger: root,
-        start: 'top 76%',
-        once: true,
-        onEnter: () => {
+  const selectedOption =
+    dict.contact.whatsappNeeds[selectedNeedIdx] ?? dict.contact.whatsappNeeds[0];
+  const messageText = customMessage ?? selectedOption?.template ?? '';
+
+  useEffect(() => {
+    const root = rootRef.current;
+    if (root === null || reducedMotion || typeof IntersectionObserver === 'undefined') return;
+    const observer = new IntersectionObserver(
+      (entries) => {
+        if (entries[0]?.isIntersecting) {
           setHeadingVisible(true);
-        },
-      });
-    },
-    { scope: rootRef, dependencies: [reducedMotion] },
-  );
+          observer.disconnect();
+        }
+      },
+      { threshold: 0.12 },
+    );
+    observer.observe(root);
+    return () => {
+      observer.disconnect();
+    };
+  }, [reducedMotion]);
 
   useEffect(() => {
     if (copyStatus === 'idle') return;
@@ -94,6 +102,8 @@ export function ContactSection({ sectionId, reducedMotion }: SectionComponentPro
         ? dict.contact.copyErrorFeedback
         : dict.contact.copyPrompt;
 
+  const whatsappUrl = `https://wa.me/${AUTHOR_PROFILE.whatsappNumber}?text=${encodeURIComponent(messageText)}`;
+
   return (
     <section
       ref={rootRef}
@@ -101,12 +111,6 @@ export function ContactSection({ sectionId, reducedMotion }: SectionComponentPro
       aria-labelledby="contact-heading"
       className={styles.contact}
     >
-      <div aria-hidden="true" className={styles.archDivider}>
-        <svg viewBox="0 0 1200 44" preserveAspectRatio="none" className={styles.archSvg}>
-          <path d="M0,2 Q600,44 1200,2" className={styles.archPath} />
-        </svg>
-      </div>
-
       <div className={styles.inner}>
         <div className={styles.topCluster}>
           <div id="contact-heading">
@@ -130,21 +134,75 @@ export function ContactSection({ sectionId, reducedMotion }: SectionComponentPro
 
           <MagneticButton
             className={styles.copyOrb}
-            strength={0.38}
+            strength={0.32}
             ariaLabel={dict.contact.orbCopy}
             onClick={() => {
               void handleCopyEmail();
             }}
           >
-            <span
-              className={styles.orbLabel}
-              data-blur={blurring ? 'true' : 'false'}
-            >
+            <span className={styles.orbLabel} data-blur={blurring ? 'true' : 'false'}>
               {copyStatus === 'copied' ? orbCopiedText : dict.contact.orbCopy}
             </span>
           </MagneticButton>
         </div>
 
+        {/* Ayuda para iniciar conversación por WhatsApp (el sitio no envía ni guarda nada) */}
+        <div className={styles.whatsappComposer}>
+          <fieldset className={styles.needsFieldset}>
+            <legend className={styles.needsLegend}>{dict.contact.needPrompt}</legend>
+            <div className={styles.needsRow}>
+              {dict.contact.whatsappNeeds.map((option, idx) => {
+                const isSelected = idx === selectedNeedIdx;
+                return (
+                  <button
+                    key={option.id}
+                    type="button"
+                    aria-pressed={isSelected}
+                    className={styles.needBtn}
+                    data-active={isSelected ? 'true' : 'false'}
+                    onClick={() => {
+                      setSelectedNeedIdx(idx);
+                      setCustomMessage(null);
+                    }}
+                  >
+                    {option.label}
+                  </button>
+                );
+              })}
+            </div>
+          </fieldset>
+
+          <div className={styles.messageField}>
+            <label htmlFor="contact-whatsapp-message" className={styles.messageLabel}>
+              {dict.contact.messageFieldLabel}
+            </label>
+            <textarea
+              id="contact-whatsapp-message"
+              rows={3}
+              value={messageText}
+              onChange={(event) => {
+                setCustomMessage(event.target.value);
+              }}
+              className={styles.messageTextarea}
+            />
+          </div>
+
+          <div className={styles.whatsappFooter}>
+            <a
+              href={whatsappUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              className={styles.whatsappPrimaryBtn}
+              data-cursor="visit"
+            >
+              <span>{dict.contact.openWhatsappCta}</span>
+              <span aria-hidden="true">↗</span>
+            </a>
+            <p className={styles.privacyNote}>{dict.contact.privacyNote}</p>
+          </div>
+        </div>
+
+        {/* Correo con copiar y enviar */}
         <div className={styles.emailWrap}>
           <button
             type="button"
@@ -175,19 +233,21 @@ export function ContactSection({ sectionId, reducedMotion }: SectionComponentPro
             >
               {dict.contact.emailLinkLabel} ↗
             </a>
-            {AUTHOR_PROFILE.whatsappNumber !== '' ? (
-              <a
-                href={`https://wa.me/${AUTHOR_PROFILE.whatsappNumber}`}
-                target="_blank"
-                rel="noopener noreferrer"
-                className={styles.directLink}
-                data-cursor="visit"
-              >
-                {dict.contact.whatsappLabel} ↗
-              </a>
-            ) : null}
+            <button
+              type="button"
+              className={styles.directLink}
+              data-cursor="copy"
+              onClick={() => {
+                void handleCopyEmail();
+              }}
+            >
+              {copyStatus === 'copied' ? orbCopiedText : dict.contact.orbCopy}
+            </button>
           </div>
         </div>
+
+        {/* Sección 4.8: Última pieza con el mismo control "Por fuera | Por dentro": esta página */}
+        <SiteXrayPiece reducedMotion={reducedMotion} />
       </div>
 
       <footer className={styles.footerRow}>
@@ -202,19 +262,19 @@ export function ContactSection({ sectionId, reducedMotion }: SectionComponentPro
             {dict.contact.githubLabel} ({AUTHOR_PROFILE.githubHandle}) ↗
           </a>
           <a
-            href={AUTHOR_PROFILE.instagramUrl}
+            href={AUTHOR_PROFILE.portfolioRepoUrl}
             target="_blank"
             rel="noopener noreferrer"
             className={styles.socialLink}
             data-cursor="visit"
           >
-            {dict.contact.instagramLabel} ({AUTHOR_PROFILE.instagramHandle}) ↗
+            {dict.xray.sourceCodeCta} ↗
           </a>
         </div>
 
         <MagneticButton
           className={styles.topButton}
-          strength={0.26}
+          strength={0.22}
           onClick={() => {
             scrollToSection('hero', reducedMotion);
           }}

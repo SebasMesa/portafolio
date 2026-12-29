@@ -140,13 +140,18 @@ export const ES_DICTIONARY: Dictionary = {
       ],
     },
   },
-  craft: {
-    titleRegular: 'Stack', // COPY-GEN
-    titleLight: 'técnico', // COPY-GEN
-    manifesto:
-      'Desarrollo Full Stack de punta a punta: desde el diseño de bases de datos hasta interfaces rápidas y bien cuidadas.', // COPY-GEN
-    expandLabel: 'Ver más', // COPY-GEN
-    collapseLabel: 'Ocultar', // COPY-GEN
+  services: {
+    titleRegular: 'Qué puedo hacer',
+    titleHighlight: 'por tu negocio',
+    outsideHint: 'Lo que recibe tu negocio',
+    insideHint: 'Con qué se construye',
+    switchLegend: 'Cambiar vista de servicios entre resultado y tecnología',
+    fullStackLabel: 'Ver todo el stack',
+    hideStackLabel: 'Ocultar el stack',
+  },
+  process: {
+    titleRegular: 'Cómo',
+    titleLight: 'trabajo',
   },
   education: {
     titleRegular: 'Formación', // COPY-GEN
@@ -155,12 +160,40 @@ export const ES_DICTIONARY: Dictionary = {
   about: {
     titleRegular: 'Sobre', // COPY-GEN
     titleLight: 'mí', // COPY-GEN
-    extensionNote:
-      'Estructura modular lista para ir sumando más proyectos, notas técnicas y experimentos.', // COPY-GEN
   },
   contact: {
     titleRegular: '¿Trabajamos', // COPY-GEN
     titleLight: 'juntos?', // COPY-GEN
+    needPrompt: '¿Qué necesitas?',
+    whatsappNeeds: [
+      {
+        id: 'website',
+        label: 'Sitio web',
+        template:
+          'Hola Sebastian, vi tu portafolio. Necesito un sitio web para mostrar mi negocio y recibir consultas.',
+      },
+      {
+        id: 'custom-system',
+        label: 'Sistema a la medida',
+        template:
+          'Hola Sebastian, vi tu portafolio. Necesito un sistema a la medida para mi negocio.',
+      },
+      {
+        id: 'automation',
+        label: 'Automatización',
+        template:
+          'Hola Sebastian, vi tu portafolio. Quiero automatizar tareas repetitivas en mi negocio.',
+      },
+      {
+        id: 'fix',
+        label: 'Arreglar algo',
+        template:
+          'Hola Sebastian, vi tu portafolio. Necesito arreglar o mejorar una página o sistema que ya tenemos.',
+      },
+    ],
+    messageFieldLabel: 'Mensaje que se abrirá en WhatsApp (puedes editarlo)',
+    openWhatsappCta: 'Abrir WhatsApp',
+    privacyNote: 'El sitio no envía ni guarda nada.',
     orbCopy: 'Copiar correo', // COPY-GEN
     orbCopied: '¡Copiado!', // COPY-GEN
     orbCopiedAgain: '¡Otra vez!', // COPY-GEN
@@ -169,10 +202,23 @@ export const ES_DICTIONARY: Dictionary = {
     copiedFeedback: 'sebasmesadev@gmail.com copiado al portapapeles', // COPY-GEN
     copyErrorFeedback: 'Selecciona la dirección para copiarla manualmente', // COPY-GEN
     githubLabel: 'GitHub',
-    instagramLabel: 'Instagram',
     emailLinkLabel: 'Escribir un correo', // COPY-GEN
     whatsappLabel: 'Escribir por WhatsApp', // COPY-GEN
     backToTop: 'Volver arriba', // COPY-GEN
+  },
+  xray: {
+    title: 'Esta página',
+    subtitle: 'Transparencia técnica',
+    switchLegend: 'Voltear esta página para ver sus mediciones en vivo',
+    outsideLine: 'Este sitio también tiene un lado de adentro.',
+    outsideHint:
+      'Gira esta pieza para ver cuánto tardó en cargar en tu dispositivo y revisar el código fuente.',
+    insideHeading: 'Medido en tu dispositivo, ahora mismo.',
+    lcpLabel: 'Tiempo hasta ver el contenido principal',
+    transferLabel: 'Datos descargados',
+    cachedLabel: 'Ya estaba guardada en tu dispositivo',
+    fpsLabel: 'Cuadros por segundo de la escultura',
+    sourceCodeCta: 'Ver código en GitHub',
   },
   caseStudy: {
     closeLabel: 'Cerrar', // COPY-GEN

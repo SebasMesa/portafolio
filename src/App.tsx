@@ -8,9 +8,6 @@ import {
   useState,
   useSyncExternalStore,
 } from 'react';
-import { useGSAP } from '@gsap/react';
-import { gsap } from 'gsap';
-import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import {
   getQualitySnapshot,
   getServerQualitySnapshot,
@@ -32,7 +29,7 @@ import {
   setIndexOpen,
   useAtmosphere,
 } from './motion/atmosphereStore.ts';
-import { refreshScrollTriggers, startScrollRuntime } from './motion/scrollRuntime.ts';
+import { startScrollRuntime } from './motion/scrollRuntime.ts';
 import { OpticalCanvas } from './webgl/OpticalCanvas.tsx';
 import { SiteHeader } from './components/ui/SiteHeader.tsx';
 import { IndexPanel } from './components/ui/IndexPanel.tsx';
@@ -40,8 +37,6 @@ import { MobileWhatsAppBar } from './components/ui/MobileWhatsAppBar.tsx';
 import { getRegisteredSections } from './sections/registry.tsx';
 import { getPrimaryNavSections } from './sections/sectionsMeta.ts';
 import styles from './App.module.css';
-
-gsap.registerPlugin(ScrollTrigger);
 
 const LazyOpticalCursor = lazy(() =>
   import('./components/ui/OpticalCursor.tsx').then((m) => ({ default: m.OpticalCursor })),
@@ -127,32 +122,39 @@ function PortfolioShell() {
     };
   }, []);
 
-  useGSAP(
-    () => {
-      const container = mainRef.current;
-      if (container === null) return;
-
-      for (const section of sections) {
-        const el = document.getElementById(section.id);
-        if (el === null) continue;
-
-        ScrollTrigger.create({
-          trigger: el,
-          start: 'top 48%',
-          end: 'bottom 48%',
-          onEnter: () => {
-            setActiveChapter(section.id, section.polarity, section.mood);
-          },
-          onEnterBack: () => {
-            setActiveChapter(section.id, section.polarity, section.mood);
-          },
-        });
+  // Observador de sección activa sin ScrollTrigger: cruza la línea central del viewport (48%)
+  useEffect(() => {
+    if (typeof IntersectionObserver === 'undefined') return;
+    const sectionMap = new Map<Element, (typeof sections)[number]>();
+    for (const section of sections) {
+      const el = document.getElementById(section.id);
+      if (el !== null) {
+        sectionMap.set(el, section);
       }
+    }
+    if (sectionMap.size === 0) return;
 
-      refreshScrollTriggers();
-    },
-    { scope: mainRef, dependencies: [sections] },
-  );
+    const observer = new IntersectionObserver(
+      (entries) => {
+        for (const entry of entries) {
+          if (!entry.isIntersecting) continue;
+          const matched = sectionMap.get(entry.target);
+          if (matched !== undefined) {
+            setActiveChapter(matched.id, matched.polarity, matched.mood);
+          }
+        }
+      },
+      { rootMargin: '-48% 0px -48% 0px', threshold: 0 },
+    );
+
+    for (const el of sectionMap.keys()) {
+      observer.observe(el);
+    }
+
+    return () => {
+      observer.disconnect();
+    };
+  }, [sections]);
 
   const handleOpenWork = useCallback((slug: string) => {
     const targetHash = `${WORK_HASH_PREFIX}${encodeURIComponent(slug)}`;

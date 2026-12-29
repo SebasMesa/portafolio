@@ -8,6 +8,7 @@ export const SectionMoodSchema = z.enum([
   'campus',
   'bonco',
   'stone',
+  'process',
   'education',
   'dusk',
 ]);

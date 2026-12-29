@@ -262,7 +262,11 @@ const RAW_PROJECTS: readonly ProjectRecord[] = [
   },
 ];
 
-export const PROJECTS: readonly ProjectRecord[] = parseProjectsCatalog(RAW_PROJECTS);
+const SHOULD_VALIDATE = import.meta.env.DEV || import.meta.env.SSR || import.meta.env.MODE === 'test';
+
+export const PROJECTS: readonly ProjectRecord[] = SHOULD_VALIDATE
+  ? parseProjectsCatalog(RAW_PROJECTS)
+  : RAW_PROJECTS;
 
 export function getProjectBySlug(slug: string): ProjectRecord | undefined {
   return PROJECTS.find((project) => project.slug === slug);

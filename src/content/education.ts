@@ -22,7 +22,8 @@ export type EducationMilestone = z.output<typeof EducationMilestoneSchema>;
 
 /**
  * Recorrido académico verificado de Sebastian Mesa.
- * Hechos estrictamente confirmados por el autor (cero datos o métricas inventadas).
+ * Nombre oficial de la institución universitaria confirmado por el autor:
+ * Fundación de Educación Superior San José (sin traducir en inglés).
  */
 const RAW_EDUCATION_MILESTONES: readonly EducationMilestone[] = [
   {
@@ -37,23 +38,23 @@ const RAW_EDUCATION_MILESTONES: readonly EducationMilestone[] = [
     statusLabel: {
       es: 'En curso',
       en: 'In progress',
-    }, // COPY-GEN
+    },
     title: {
       es: 'Ingeniería de Sistemas',
       en: 'Systems Engineering',
     },
     institution: {
-      es: 'Universidad San José',
-      en: 'Universidad San José',
+      es: 'Fundación de Educación Superior San José',
+      en: 'Fundación de Educación Superior San José',
     },
     stageLabel: {
       es: 'Pregrado universitario',
       en: 'Undergraduate degree',
-    }, // COPY-GEN
+    },
     summary: {
       es: 'Formación universitaria en curso, iniciada en 2025, enfocada en fundamentos de ingeniería, diseño de software y arquitectura de sistemas.',
       en: 'Ongoing university degree started in 2025, focused on engineering fundamentals, software design, and systems architecture.',
-    }, // COPY-GEN
+    },
   },
   {
     id: 'software-technician-pascual-bravo',
@@ -67,7 +68,7 @@ const RAW_EDUCATION_MILESTONES: readonly EducationMilestone[] = [
     statusLabel: {
       es: 'Graduado',
       en: 'Completed',
-    }, // COPY-GEN
+    },
     title: {
       es: 'Técnico de Software',
       en: 'Software Technician',
@@ -79,14 +80,16 @@ const RAW_EDUCATION_MILESTONES: readonly EducationMilestone[] = [
     stageLabel: {
       es: 'Media técnica en secundaria',
       en: 'High school technical track',
-    }, // COPY-GEN
+    },
     summary: {
       es: 'Programa de media técnica cursado durante la secundaria en articulación con Pascual Bravo, construyendo mis bases formales en programación.',
       en: 'Technical software program completed during secondary school in partnership with Pascual Bravo, establishing my formal foundation in programming.',
-    }, // COPY-GEN
+    },
   },
 ];
 
-export const EDUCATION_MILESTONES: readonly EducationMilestone[] = RAW_EDUCATION_MILESTONES.map(
-  (milestone) => EducationMilestoneSchema.parse(milestone),
-);
+const SHOULD_VALIDATE = import.meta.env.DEV || import.meta.env.SSR || import.meta.env.MODE === 'test';
+
+export const EDUCATION_MILESTONES: readonly EducationMilestone[] = SHOULD_VALIDATE
+  ? RAW_EDUCATION_MILESTONES.map((milestone) => EducationMilestoneSchema.parse(milestone))
+  : RAW_EDUCATION_MILESTONES;

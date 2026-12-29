@@ -1,9 +1,6 @@
 import type LenisType from 'lenis';
 import { gsap } from 'gsap';
-import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { FRAME_INPUT } from './atmosphereStore.ts';
-
-gsap.registerPlugin(ScrollTrigger);
 
 export type RenderTickCallback = (elapsedSec: number, dtSec: number) => void;
 
@@ -80,7 +77,6 @@ function onNativeScroll(): void {
   );
   FRAME_INPUT.scrollY = window.scrollY;
   FRAME_INPUT.scrollProgress = Math.min(Math.max(window.scrollY / maxScroll, 0), 1);
-  ScrollTrigger.update();
 }
 
 function isFineDesktopPointer(): boolean {
@@ -117,7 +113,6 @@ export function startScrollRuntime(reducedMotion: boolean): () => void {
         FRAME_INPUT.scrollY = instance.scroll;
         FRAME_INPUT.scrollProgress = instance.progress;
         FRAME_INPUT.scrollVelocity = Math.min(Math.max(instance.velocity * 0.05, -2), 2);
-        ScrollTrigger.update();
       });
 
       lenisInstance = lenis;
@@ -192,8 +187,4 @@ export function scrollToSection(sectionId: string, reducedMotion: boolean): void
     duration: 1.0,
     easing: (t: number) => 1 - Math.pow(1 - t, 4),
   });
-}
-
-export function refreshScrollTriggers(): void {
-  ScrollTrigger.refresh();
 }

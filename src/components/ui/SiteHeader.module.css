@@ -5,7 +5,7 @@
   right: 0;
   z-index: 400;
   color: var(--ink-primary);
-  background-color: color-mix(in srgb, var(--surface-bg) 90%, transparent);
+  background-color: color-mix(in srgb, var(--surface-bg) 97%, transparent);
   border-bottom: 1px solid var(--surface-hairline);
   transition:
     background-color var(--dur-polar) var(--ease-in-out),

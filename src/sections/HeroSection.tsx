@@ -1,18 +1,14 @@
-import { useRef } from 'react';
-import { useGSAP } from '@gsap/react';
-import { gsap } from 'gsap';
-import { ScrollTrigger } from 'gsap/ScrollTrigger';
+import { useEffect, useRef } from 'react';
 import { HeroName } from '../components/ui/HeroName.tsx';
 import { HeroStatus } from '../components/ui/HeroStatus.tsx';
 import { MagneticButton } from '../components/ui/MagneticButton.tsx';
 import { AUTHOR_PROFILE } from '../content/about.ts';
 import { toggleOverdrive, triggerGravityPulse } from '../easterEggs/easterEggStore.ts';
 import { useI18n } from '../i18n/useI18n.ts';
-import { scrollToSection } from '../motion/scrollRuntime.ts';
+import { FRAME_INPUT } from '../motion/atmosphereStore.ts';
+import { registerHeroTitleCallback, scrollToSection } from '../motion/scrollRuntime.ts';
 import type { SectionComponentProps } from './sectionTypes.ts';
 import styles from './HeroSection.module.css';
-
-gsap.registerPlugin(ScrollTrigger);
 
 /**
  * Portada de cinco segundos (sección 4.1):
@@ -23,28 +19,38 @@ gsap.registerPlugin(ScrollTrigger);
 export function HeroSection({ sectionId, reducedMotion }: SectionComponentProps) {
   const { locale, dict } = useI18n();
   const sectionRef = useRef<HTMLElement | null>(null);
+  const nameTrackRef = useRef<HTMLDivElement | null>(null);
   const nameTapRef = useRef<{ count: number; lastAt: number }>({ count: 0, lastAt: 0 });
   const holdTimerRef = useRef<number>(0);
 
-  useGSAP(
-    () => {
-      const root = sectionRef.current;
-      if (root === null || reducedMotion) return;
+  useEffect(() => {
+    const track = nameTrackRef.current;
+    if (track === null || reducedMotion) {
+      if (track !== null) {
+        track.style.transform = '';
+        track.style.opacity = '';
+      }
+      return;
+    }
 
-      gsap.to('[data-hero-name]', {
-        yPercent: -6,
-        opacity: 0.35,
-        ease: 'none',
-        scrollTrigger: {
-          trigger: root,
-          start: 'top top',
-          end: 'bottom top',
-          scrub: true,
-        },
-      });
-    },
-    { scope: sectionRef, dependencies: [reducedMotion] },
-  );
+    let lastProgress = -1;
+    registerHeroTitleCallback(() => {
+      const root = sectionRef.current;
+      const el = nameTrackRef.current;
+      if (root === null || el === null) return;
+      const height = Math.max(root.offsetHeight, 1);
+      const progress = Math.min(Math.max(FRAME_INPUT.scrollY / height, 0), 1);
+      if (Math.abs(progress - lastProgress) < 0.002) return;
+      lastProgress = progress;
+      el.style.transform =
+        progress <= 0.001 ? '' : `translate3d(0, ${(-progress * 6).toFixed(2)}%, 0)`;
+      el.style.opacity = progress <= 0.001 ? '' : (1 - progress * 0.65).toFixed(3);
+    });
+
+    return () => {
+      registerHeroTitleCallback(null);
+    };
+  }, [reducedMotion]);
 
   const handleNameTap = () => {
     const now = performance.now();
@@ -105,7 +111,7 @@ export function HeroSection({ sectionId, reducedMotion }: SectionComponentProps)
             />
           </div>
 
-          <div data-hero-name="true" className={styles.nameTrack}>
+          <div ref={nameTrackRef} data-hero-name="true" className={styles.nameTrack}>
             <HeroName
               firstName={dict.hero.firstName}
               lastName={dict.hero.lastName}

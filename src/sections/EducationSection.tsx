@@ -1,14 +1,9 @@
-import { useRef, useState } from 'react';
-import { useGSAP } from '@gsap/react';
-import { gsap } from 'gsap';
-import { ScrollTrigger } from 'gsap/ScrollTrigger';
+import { useEffect, useRef, useState } from 'react';
 import { KineticHeadline } from '../components/ui/KineticHeadline.tsx';
 import { EDUCATION_MILESTONES } from '../content/education.ts';
 import { useI18n } from '../i18n/useI18n.ts';
 import type { SectionComponentProps } from './sectionTypes.ts';
 import styles from './EducationSection.module.css';
-
-gsap.registerPlugin(ScrollTrigger);
 
 /**
  * Recorrido académico con composición editorial asimétrica:
@@ -22,22 +17,23 @@ export function EducationSection({ sectionId, reducedMotion }: SectionComponentP
   const [selectedId, setSelectedId] = useState<string>(EDUCATION_MILESTONES[0]?.id ?? '');
   const [hoveredId, setHoveredId] = useState<string | null>(null);
 
-  useGSAP(
-    () => {
-      const root = rootRef.current;
-      if (root === null || reducedMotion) return;
-
-      ScrollTrigger.create({
-        trigger: root,
-        start: 'top 80%',
-        once: true,
-        onEnter: () => {
+  useEffect(() => {
+    const root = rootRef.current;
+    if (root === null || reducedMotion || typeof IntersectionObserver === 'undefined') return;
+    const observer = new IntersectionObserver(
+      (entries) => {
+        if (entries[0]?.isIntersecting) {
           setHeadingVisible(true);
-        },
-      });
-    },
-    { scope: rootRef, dependencies: [reducedMotion] },
-  );
+          observer.disconnect();
+        }
+      },
+      { threshold: 0.14 },
+    );
+    observer.observe(root);
+    return () => {
+      observer.disconnect();
+    };
+  }, [reducedMotion]);
 
   const activeId = hoveredId ?? selectedId;
   const activeMilestone =

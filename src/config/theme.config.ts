@@ -6,6 +6,7 @@ export type OpticalMoodId =
   | 'campus'
   | 'bonco'
   | 'stone'
+  | 'process'
   | 'education'
   | 'dusk';
 
@@ -148,8 +149,19 @@ export const OPTICAL_MOODS: Readonly<Record<OpticalMoodId, OpticalMoodSpec>> = {
     lightMode: 1,
     iridescenceAmt: 0.16,
     morphShape: 2.0,
-    offsetX: 1.15,
-    offsetZ: 1.1,
+    offsetX: 1.56,
+    offsetZ: -0.78,
+  },
+  process: {
+    id: 'process',
+    core: [0.96, 0.96, 0.95],
+    caustic: [0.06, 0.54, 0.42],
+    sheen: [0.98, 0.99, 1.0],
+    lightMode: 1,
+    iridescenceAmt: 0.12,
+    morphShape: 2.0,
+    offsetX: 1.72,
+    offsetZ: -1.35,
   },
   education: {
     id: 'education',

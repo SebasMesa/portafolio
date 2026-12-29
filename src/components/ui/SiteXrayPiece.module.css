@@ -1,0 +1,125 @@
+.pieceOverride {
+  margin-top: clamp(1rem, 3vh, 2rem);
+}
+
+.outsideFace,
+.insideFace {
+  padding: clamp(1.35rem, 2.8vw, 2.25rem);
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 1.15rem;
+}
+
+.outsideLead {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: clamp(1.35rem, 2.4vw, 2rem);
+  font-weight: 500;
+  line-height: 1.15;
+  letter-spacing: -0.025em;
+  color: var(--ink-primary);
+}
+
+.outsideHint {
+  margin: 0;
+  font-family: var(--font-body);
+  font-size: var(--text-body);
+  color: var(--ink-secondary);
+  max-inline-size: 50ch;
+}
+
+.insideHeader {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0.75rem 1.5rem;
+}
+
+.insideTitle {
+  margin: 0;
+  font-family: var(--font-mono);
+  font-size: var(--text-mono);
+  font-weight: 500;
+  color: var(--ink-accent);
+}
+
+.repoLink {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  min-height: 44px;
+  padding: 0 1rem;
+  border-radius: 999px;
+  border: 1px solid var(--surface-hairline);
+  color: var(--ink-primary);
+  font-family: var(--font-mono);
+  font-size: var(--text-mono);
+  text-decoration: none;
+  white-space: nowrap;
+  transition:
+    background-color var(--dur-ui) ease,
+    border-color var(--dur-ui) ease,
+    color var(--dur-ui) ease,
+    transform var(--dur-press) var(--ease-out);
+}
+
+.repoLink:active {
+  transform: scale(0.97);
+}
+
+.metricsGrid {
+  margin: 0;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(12rem, 1fr));
+  gap: 1rem 1.75rem;
+  padding-top: 0.75rem;
+  border-top: 1px solid var(--surface-hairline);
+}
+
+.metricItem {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+  padding-left: 0.85rem;
+  border-left: 1px solid var(--surface-hairline);
+}
+
+.metricLabel {
+  font-family: var(--font-mono);
+  font-size: 0.74rem;
+  color: var(--ink-secondary);
+}
+
+.metricValue {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: clamp(1.25rem, 2.2vw, 1.85rem);
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.025em;
+  color: var(--ink-primary);
+}
+
+.fallbackNote {
+  margin: 0;
+  font-family: var(--font-body);
+  font-size: 0.92rem;
+  color: var(--ink-secondary);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .repoLink:hover {
+    background-color: var(--ink-primary);
+    border-color: var(--ink-primary);
+    color: var(--surface-bg);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .repoLink:active {
+    transform: none;
+  }
+}

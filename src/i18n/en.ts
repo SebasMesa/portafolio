@@ -139,13 +139,18 @@ export const EN_DICTIONARY: Dictionary = {
       ],
     },
   },
-  craft: {
-    titleRegular: 'Tech', // COPY-GEN
-    titleLight: 'stack', // COPY-GEN
-    manifesto:
-      'End-to-end Full Stack engineering: from relational databases to fast, well-crafted interfaces.', // COPY-GEN
-    expandLabel: 'Details', // COPY-GEN
-    collapseLabel: 'Hide', // COPY-GEN
+  services: {
+    titleRegular: 'What I can build',
+    titleHighlight: 'for your business',
+    outsideHint: 'What your business gets',
+    insideHint: 'What powers it under the hood',
+    switchLegend: 'Switch services view between client outcome and technology stack',
+    fullStackLabel: 'View full stack',
+    hideStackLabel: 'Hide full stack',
+  },
+  process: {
+    titleRegular: 'How I',
+    titleLight: 'work',
   },
   education: {
     titleRegular: 'Academic', // COPY-GEN
@@ -154,12 +159,40 @@ export const EN_DICTIONARY: Dictionary = {
   about: {
     titleRegular: 'About', // COPY-GEN
     titleLight: 'me', // COPY-GEN
-    extensionNote:
-      'Modular codebase ready to add more projects, technical notes, and experiments.', // COPY-GEN
   },
   contact: {
     titleRegular: 'Let’s work', // COPY-GEN
     titleLight: 'together', // COPY-GEN
+    needPrompt: 'What do you need?',
+    whatsappNeeds: [
+      {
+        id: 'website',
+        label: 'Website',
+        template:
+          'Hi Sebastian, I saw your portfolio. I need a website to present my business and receive inquiries.',
+      },
+      {
+        id: 'custom-system',
+        label: 'Custom system',
+        template:
+          'Hi Sebastian, I saw your portfolio. I need a custom business system for my team.',
+      },
+      {
+        id: 'automation',
+        label: 'Automation',
+        template:
+          'Hi Sebastian, I saw your portfolio. I want to automate repetitive tasks in my business.',
+      },
+      {
+        id: 'fix',
+        label: 'Fix something',
+        template:
+          'Hi Sebastian, I saw your portfolio. I need help fixing or improving an existing website or system.',
+      },
+    ],
+    messageFieldLabel: 'Message that will open in WhatsApp (editable)',
+    openWhatsappCta: 'Open WhatsApp',
+    privacyNote: 'This site does not send or store anything.',
     orbCopy: 'Copy email', // COPY-GEN
     orbCopied: 'Copied!', // COPY-GEN
     orbCopiedAgain: 'Again!', // COPY-GEN
@@ -168,10 +201,23 @@ export const EN_DICTIONARY: Dictionary = {
     copiedFeedback: 'sebasmesadev@gmail.com copied to clipboard', // COPY-GEN
     copyErrorFeedback: 'Select the address to copy manually', // COPY-GEN
     githubLabel: 'GitHub',
-    instagramLabel: 'Instagram',
     emailLinkLabel: 'Send an email', // COPY-GEN
     whatsappLabel: 'Message on WhatsApp', // COPY-GEN
     backToTop: 'Back to top', // COPY-GEN
+  },
+  xray: {
+    title: 'This page',
+    subtitle: 'Technical transparency',
+    switchLegend: 'Flip this page piece to view live measurements on your device',
+    outsideLine: 'This site also has an inside.',
+    outsideHint:
+      'Flip this piece to inspect how fast it loaded on your device and view the source code.',
+    insideHeading: 'Measured on your device, right now.',
+    lcpLabel: 'Time to main content',
+    transferLabel: 'Data downloaded',
+    cachedLabel: 'Already cached on your device',
+    fpsLabel: 'Sculpture frames per second',
+    sourceCodeCta: 'View code on GitHub',
   },
   caseStudy: {
     closeLabel: 'Close', // COPY-GEN

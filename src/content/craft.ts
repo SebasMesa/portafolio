@@ -99,6 +99,8 @@ const RAW_CRAFT_BANDS: readonly CraftBand[] = [
   },
 ];
 
-export const CRAFT_BANDS: readonly CraftBand[] = RAW_CRAFT_BANDS.map((band) =>
-  CraftBandSchema.parse(band),
-);
+const SHOULD_VALIDATE = import.meta.env.DEV || import.meta.env.SSR || import.meta.env.MODE === 'test';
+
+export const CRAFT_BANDS: readonly CraftBand[] = SHOULD_VALIDATE
+  ? RAW_CRAFT_BANDS.map((band) => CraftBandSchema.parse(band))
+  : RAW_CRAFT_BANDS;

@@ -108,13 +108,6 @@
   max-inline-size: var(--read-measure);
 }
 
-.extensionNote {
-  font-family: var(--font-mono);
-  font-size: var(--text-mono);
-  color: var(--ink-secondary);
-  max-inline-size: 56ch;
-}
-
 @media (max-width: 900px) {
   .inner {
     grid-template-columns: minmax(0, 1fr);

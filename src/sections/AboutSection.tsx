@@ -1,7 +1,4 @@
-import { useRef, useState } from 'react';
-import { useGSAP } from '@gsap/react';
-import { gsap } from 'gsap';
-import { ScrollTrigger } from 'gsap/ScrollTrigger';
+import { useEffect, useRef, useState } from 'react';
 import { KineticHeadline } from '../components/ui/KineticHeadline.tsx';
 import { ABOUT_BLOCKS, ABOUT_FACTS } from '../content/about.ts';
 import { useI18n } from '../i18n/useI18n.ts';
@@ -9,31 +6,30 @@ import { SECTIONS_META } from './sectionsMeta.ts';
 import type { SectionComponentProps } from './sectionTypes.ts';
 import styles from './AboutSection.module.css';
 
-gsap.registerPlugin(ScrollTrigger);
-
 export function AboutSection({ sectionId, reducedMotion }: SectionComponentProps) {
   const { locale, dict } = useI18n();
   const rootRef = useRef<HTMLElement | null>(null);
   const [headingVisible, setHeadingVisible] = useState<boolean>(reducedMotion);
 
-  useGSAP(
-    () => {
-      const root = rootRef.current;
-      if (root === null || reducedMotion) return;
-
-      ScrollTrigger.create({
-        trigger: root,
-        start: 'top 76%',
-        once: true,
-        onEnter: () => {
+  useEffect(() => {
+    const root = rootRef.current;
+    if (root === null || reducedMotion || typeof IntersectionObserver === 'undefined') return;
+    const observer = new IntersectionObserver(
+      (entries) => {
+        if (entries[0]?.isIntersecting) {
           setHeadingVisible(true);
-        },
-      });
-    },
-    { scope: rootRef, dependencies: [reducedMotion] },
-  );
+          observer.disconnect();
+        }
+      },
+      { threshold: 0.16 },
+    );
+    observer.observe(root);
+    return () => {
+      observer.disconnect();
+    };
+  }, [reducedMotion]);
 
-  const sectionIndex = SECTIONS_META.find((s) => s.id === sectionId)?.index ?? '05';
+  const sectionIndex = SECTIONS_META.find((s) => s.id === sectionId)?.index ?? '06';
 
   return (
     <section
