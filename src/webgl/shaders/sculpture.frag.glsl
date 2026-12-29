@@ -19,6 +19,8 @@ uniform float uLightMode;
 uniform float uIridescenceAmt;
 uniform float uMorphShape;
 uniform vec2 uSculptureOffset;
+uniform float uInside;
+uniform float uAlphaMode;
 uniform float uEasterOverdrive;
 uniform float uEasterWireframe;
 uniform float uEasterPulse;
@@ -61,9 +63,9 @@ float getPortraitFactor() {
 vec3 getSculptureCenter() {
   float heroFactor = clamp(1.0 - abs(uMorphShape - 0.0), 0.0, 1.0);
   float portrait = getPortraitFactor() * heroFactor;
-  float cx = mix(uSculptureOffset.x, 0.04, portrait);
-  float cy = mix(0.06, 1.28, portrait);
-  float cz = uSculptureOffset.y - portrait * 1.15;
+  float cx = mix(uSculptureOffset.x, 0.02, portrait);
+  float cy = mix(0.06, 1.62, portrait);
+  float cz = uSculptureOffset.y - portrait * 1.68;
   return vec3(cx, cy, cz);
 }
 
@@ -287,6 +289,7 @@ void main() {
   vec3 rd = normalize(uv.x * uu + uv.y * vv + 1.68 * ww);
 
   vec3 col = bgColor;
+  float hitAlpha = 0.0;
 
   vec3 sphereCenter = scCenter;
   float tBound = intersectBoundingSphere(ro - sphereCenter, rd, 3.45);
@@ -385,27 +388,60 @@ void main() {
       vec3 metalLight = mix(stoneAlabaster, chromeHero, heroWeight);
       vec3 surfaceCol = mix(metalDark, metalLight, uLightMode);
 
-      if (uEasterWireframe > 0.001) {
-        vec3 grid = abs(fract(pos * 4.5) - 0.5);
-        float lineDist = min(min(grid.x, grid.y), grid.z);
-        float wire = 1.0 - smoothstep(0.012, 0.055, lineDist);
-        vec3 wireCol = mix(vec3(0.31, 1.0, 0.69), vec3(0.02, 0.37, 0.27), uLightMode);
-        surfaceCol = mix(surfaceCol, mix(surfaceCol * 0.42, wireCol * 1.35, wire), uEasterWireframe);
+      float wireMix = clamp(max(uInside, uEasterWireframe), 0.0, 1.0);
+      if (wireMix > 0.001) {
+        // Malla estructural calibrada en coordenadas locales de la escultura (fwidth antialias quirúrgico)
+        vec3 localP = pos - scCenter;
+        vec3 scaledP = localP * 3.85;
+        vec3 grid = abs(fract(scaledP - 0.5) - 0.5) / max(fwidth(scaledP), vec3(0.004));
+        float majorLine = 1.0 - clamp(min(min(grid.x, grid.y), grid.z) - 0.12, 0.0, 1.0);
+
+        // Sub-retícula técnica fina en ángulos rasantes (profundidad CAD)
+        vec3 subScaled = localP * 7.7;
+        vec3 subGrid = abs(fract(subScaled - 0.5) - 0.5) / max(fwidth(subScaled), vec3(0.004));
+        float minorLine = (1.0 - clamp(min(min(subGrid.x, subGrid.y), subGrid.z) - 0.02, 0.0, 1.0)) * 0.28;
+
+        float wire = clamp(majorLine + minorLine, 0.0, 1.0);
+
+        // Barrido luminoso sutil durante el tránsito 0 -> 1 (se apaga al asentarse)
+        float transit = smoothstep(0.02, 0.25, wireMix) * (1.0 - smoothstep(0.75, 0.98, wireMix));
+        float scanPos = mix(-1.45, 1.45, wireMix);
+        float scanGlow = exp(-abs(localP.y - scanPos) * 7.5) * transit * 0.55;
+
+        // Calibrado para rendir #05694E en claro y #8EDCB9 en oscuro tras ACES + gamma 2.2
+        vec3 wireDarkCol = vec3(0.27, 0.84, 0.50);
+        vec3 wireLightCol = vec3(0.005, 0.155, 0.088);
+        vec3 wireCol = mix(wireDarkCol, wireLightCol, uLightMode);
+
+        // Atenúa el cromo al revelar el interior para que la malla domine con elegancia técnica
+        vec3 dimmedBody = mix(surfaceCol * 0.36, mix(surfaceCol * 0.62, vec3(0.11, 0.13, 0.14), 0.22), uLightMode);
+        vec3 insideCol = mix(dimmedBody, wireCol, wire * mix(0.86, 0.92, uLightMode));
+        insideCol += wireCol * (fresnel * 0.26 + scanGlow) * (1.0 - uLightMode * 0.55);
+
+        surfaceCol = mix(surfaceCol, insideCol, wireMix);
       }
 
       // En modo claro no mezclamos con paperBg (2.45) para eliminar cualquier halo blanco en la silueta
       float edgeFade = smoothstep(0.0, 0.14, max(dot(n, -rd), 0.0));
       float darkSilhouetteMix = mix(mix(0.92, 1.0, edgeFade), 1.0, uLightMode);
       col = mix(bgColor, surfaceCol, darkSilhouetteMix);
+      hitAlpha = mix(edgeFade, 1.0, 0.35);
+      if (uAlphaMode > 0.5) {
+        col = surfaceCol;
+      }
     }
   }
 
   col = acesFilmic(col);
   col = pow(col, vec3(1.0 / 2.2));
 
-  float grainAmp = mix(0.012, 0.005, uLightMode);
+  float grainAmp = mix(0.012, 0.005, uLightMode) * (1.0 - uAlphaMode);
   float grain = (hash12(gl_FragCoord.xy + fract(uTime) * 120.0) - 0.5) * grainAmp;
   col = clamp(col + grain, 0.0, 1.0);
 
-  fragColor = vec4(col, 1.0);
+  if (uAlphaMode > 0.5) {
+    fragColor = vec4(col, hitAlpha);
+  } else {
+    fragColor = vec4(col, 1.0);
+  }
 }

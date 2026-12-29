@@ -1,0 +1,143 @@
+.fieldset {
+  border: 0;
+  margin: 0;
+  padding: 0;
+  min-width: 0;
+  display: inline-flex;
+  flex-shrink: 0;
+}
+
+.track {
+  position: relative;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  align-items: stretch;
+  min-height: 44px;
+  padding: 3px;
+  border-radius: 999px;
+  border: 1px solid var(--surface-hairline);
+  background-color: var(--surface-card);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.04);
+  isolation: isolate;
+}
+
+.track:focus-within {
+  outline: 2px solid var(--focus-ring);
+  outline-offset: 3px;
+}
+
+.thumb {
+  position: absolute;
+  top: 3px;
+  bottom: 3px;
+  left: 3px;
+  width: calc(50% - 3px);
+  border-radius: 999px;
+  background-color: var(--ink-primary);
+  transform: translate3d(0, 0, 0);
+  transition: transform var(--dur-ui) var(--ease-out);
+  pointer-events: none;
+  z-index: 0;
+}
+
+.thumb[data-position='inside'] {
+  transform: translate3d(100%, 0, 0);
+}
+
+.option {
+  position: relative;
+  z-index: 1;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 38px;
+  padding: 0 1.05rem;
+  border-radius: 999px;
+  cursor: pointer;
+  user-select: none;
+  font-family: var(--font-mono);
+  font-size: var(--text-mono);
+  font-weight: 500;
+  letter-spacing: 0.01em;
+  white-space: nowrap;
+  color: var(--ink-secondary);
+  transition:
+    color var(--dur-ui) ease,
+    transform var(--dur-press) var(--ease-out);
+}
+
+.option:active {
+  transform: scale(0.97);
+}
+
+.option[data-active='true'] {
+  color: var(--surface-bg);
+}
+
+.radio {
+  position: absolute;
+  inset: 0;
+  margin: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+
+.radio:focus-visible {
+  outline: none;
+}
+
+.optionText {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  pointer-events: none;
+}
+
+/* Símbolo mínimo de precisión: punto sólido (fuera) vs retícula técnica (dentro) */
+.dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 999px;
+  background-color: currentColor;
+  opacity: 0.55;
+  transition: opacity var(--dur-ui) ease;
+}
+
+.option[data-active='true'] .dot {
+  opacity: 1;
+}
+
+.gridGlyph {
+  width: 8px;
+  height: 8px;
+  border: 1px solid currentColor;
+  border-radius: 1.5px;
+  opacity: 0.58;
+  background-image:
+    linear-gradient(to right, currentColor 1px, transparent 1px),
+    linear-gradient(to bottom, currentColor 1px, transparent 1px);
+  background-size: 4px 4px;
+  background-position: 2px 2px;
+  transition: opacity var(--dur-ui) ease;
+}
+
+.option[data-active='true'] .gridGlyph {
+  opacity: 1;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .option[data-active='false']:hover {
+    color: var(--ink-primary);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .thumb,
+  .option {
+    transition: none;
+  }
+
+  .option:active {
+    transform: none;
+  }
+}

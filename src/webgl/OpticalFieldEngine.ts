@@ -12,6 +12,7 @@ export interface OpticalFrameInput {
   readonly pointerVx: number;
   readonly pointerVy: number;
   readonly pointerActive: boolean;
+  readonly inside: number;
   readonly easterOverdrive: number;
   readonly easterWireframe: number;
   readonly easterPulse: number;
@@ -114,6 +115,8 @@ export class OpticalFieldEngine {
   private curPointerY = 0;
   private curOverdrive = 0;
   private curWireframe = 0;
+  private curInside = 0;
+  private alphaMode = 0;
 
   private readonly onContextLostBound: (e: Event) => void;
   private readonly onContextRestoredBound: () => void;
@@ -135,14 +138,21 @@ export class OpticalFieldEngine {
     this.canvas.addEventListener('webglcontextrestored', this.onContextRestoredBound);
   }
 
-  public init(): { ok: boolean; fboFormat: FboFormat; gl: WebGL2RenderingContext | null } {
+  public init(options?: { readonly alpha?: boolean }): {
+    ok: boolean;
+    fboFormat: FboFormat;
+    gl: WebGL2RenderingContext | null;
+  } {
+    const useAlpha = options?.alpha === true;
+    this.alphaMode = useAlpha ? 1 : 0;
     const gl = this.canvas.getContext('webgl2', {
-      alpha: false,
+      alpha: useAlpha,
+      premultipliedAlpha: false,
       antialias: false,
       depth: false,
       stencil: false,
       powerPreference: 'high-performance',
-      preserveDrawingBuffer: false,
+      preserveDrawingBuffer: useAlpha,
     });
     if (gl === null) {
       return { ok: false, fboFormat: 'css-fallback', gl: null };
@@ -183,6 +193,8 @@ export class OpticalFieldEngine {
       'uIridescenceAmt',
       'uMorphShape',
       'uSculptureOffset',
+      'uInside',
+      'uAlphaMode',
       'uEasterOverdrive',
       'uEasterWireframe',
       'uEasterPulse',
@@ -264,6 +276,7 @@ export class OpticalFieldEngine {
     this.curOffsetZ = expDecay(this.curOffsetZ, mood.offsetZ, shapeLambda, safeDt);
     this.curOverdrive = expDecay(this.curOverdrive, input.easterOverdrive, 3.6, safeDt);
     this.curWireframe = expDecay(this.curWireframe, input.easterWireframe, 4.2, safeDt);
+    this.curInside = expDecay(this.curInside, input.inside, 6.4, safeDt);
 
     const targetPtrX = input.pointerActive ? (input.pointerX - 0.5) * 2.0 : 0.0;
     const targetPtrY = input.pointerActive ? (0.5 - input.pointerY) * 2.0 : 0.0;
@@ -298,9 +311,16 @@ export class OpticalFieldEngine {
     gl.uniform1f(u['uIridescenceAmt'] ?? null, this.curIridescenceAmt);
     gl.uniform1f(u['uMorphShape'] ?? null, this.curMorphShape);
     gl.uniform2f(u['uSculptureOffset'] ?? null, this.curOffsetX, this.curOffsetZ);
+    gl.uniform1f(u['uInside'] ?? null, this.curInside);
+    gl.uniform1f(u['uAlphaMode'] ?? null, this.alphaMode);
     gl.uniform1f(u['uEasterOverdrive'] ?? null, this.curOverdrive);
     gl.uniform1f(u['uEasterWireframe'] ?? null, this.curWireframe);
     gl.uniform1f(u['uEasterPulse'] ?? null, input.easterPulse);
+
+    if (this.alphaMode > 0.5) {
+      gl.clearColor(0, 0, 0, 0);
+      gl.clear(gl.COLOR_BUFFER_BIT);
+    }
 
     gl.drawArrays(gl.TRIANGLES, 0, 3);
     gl.bindVertexArray(null);

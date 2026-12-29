@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useRef, useSyncExternalStore } from 'react';
+import { lazy, Suspense, useCallback, useEffect, useMemo, useRef, useSyncExternalStore } from 'react';
 import { MotionConfig } from 'motion/react';
 import { useGSAP } from '@gsap/react';
 import { gsap } from 'gsap';
@@ -27,6 +27,10 @@ import { useEasterEggs } from './easterEggs/useEasterEggs.ts';
 import { getRegisteredSections } from './sections/registry.tsx';
 import styles from './App.module.css';
 
+const LazySignatureLabB1 = lazy(() =>
+  import('./lab/SignatureLabB1.tsx').then((m) => ({ default: m.SignatureLabB1 })),
+);
+
 gsap.registerPlugin(ScrollTrigger);
 
 const WORK_HASH_PREFIX = '#proyecto/';
@@ -53,6 +57,11 @@ function PortfolioShell() {
   const { activeWorkSlug } = useAtmosphere();
   const mainRef = useRef<HTMLElement | null>(null);
   const sections = useMemo(() => getRegisteredSections(), []);
+  const labMode = useSyncExternalStore(
+    () => () => {},
+    () => new URLSearchParams(window.location.search).get('lab'),
+    () => null,
+  );
 
   useEffect(() => {
     const stopRuntime = startScrollRuntime(quality.reducedMotion);
@@ -124,38 +133,46 @@ function PortfolioShell() {
       </a>
 
       <OpticalCanvas quality={quality} />
-      <CurvedPreloader skip={quality.reducedMotion || quality.noIntro} />
-      <OpticalCursor disabled={quality.reducedMotion} />
-      <SiteHeader reducedMotion={quality.reducedMotion} />
-      <ArchitecturalFrameHud reducedMotion={quality.reducedMotion} />
+      {labMode === 'b1' ? (
+        <Suspense fallback={null}>
+          <LazySignatureLabB1 reducedMotion={quality.reducedMotion} />
+        </Suspense>
+      ) : (
+        <>
+          <CurvedPreloader skip={quality.reducedMotion || quality.noIntro} />
+          <OpticalCursor disabled={quality.reducedMotion} />
+          <SiteHeader reducedMotion={quality.reducedMotion} />
+          <ArchitecturalFrameHud reducedMotion={quality.reducedMotion} />
 
-      <main ref={mainRef} id="main-content" className={styles.main}>
-        {sections.map((section) => {
-          const SectionComponent = section.Component;
-          return (
-            <div key={section.id} className={styles.sectionFrame}>
-              <SectionComponent
-                sectionId={section.id}
-                reducedMotion={quality.reducedMotion}
-                onOpenWork={handleOpenWork}
-              />
-            </div>
-          );
-        })}
-      </main>
+          <main ref={mainRef} id="main-content" className={styles.main}>
+            {sections.map((section) => {
+              const SectionComponent = section.Component;
+              return (
+                <div key={section.id} className={styles.sectionFrame}>
+                  <SectionComponent
+                    sectionId={section.id}
+                    reducedMotion={quality.reducedMotion}
+                    onOpenWork={handleOpenWork}
+                  />
+                </div>
+              );
+            })}
+          </main>
 
-      <ChapterDock sections={sections} reducedMotion={quality.reducedMotion} />
-      <CaseStudyPortal
-        slug={activeWorkSlug}
-        reducedMotion={quality.reducedMotion}
-        onClose={handleCloseWork}
-        onOpenWork={handleOpenWork}
-      />
-      <SecretToast reducedMotion={quality.reducedMotion} />
-      <SecretTerminal
-        reducedMotion={quality.reducedMotion}
-        onOpenWork={handleOpenWork}
-      />
+          <ChapterDock sections={sections} reducedMotion={quality.reducedMotion} />
+          <CaseStudyPortal
+            slug={activeWorkSlug}
+            reducedMotion={quality.reducedMotion}
+            onClose={handleCloseWork}
+            onOpenWork={handleOpenWork}
+          />
+          <SecretToast reducedMotion={quality.reducedMotion} />
+          <SecretTerminal
+            reducedMotion={quality.reducedMotion}
+            onOpenWork={handleOpenWork}
+          />
+        </>
+      )}
       <DebugHud quality={quality} />
     </div>
   );

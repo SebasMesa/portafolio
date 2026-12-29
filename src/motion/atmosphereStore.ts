@@ -8,6 +8,8 @@ export interface AtmosphereState {
   readonly hoverMoodOverride: OpticalMoodId | null;
   readonly activeWorkSlug: string | null;
   readonly introComplete: boolean;
+  readonly sculptureInside: boolean;
+  readonly indexOpen: boolean;
 }
 
 export interface MutableFrameInput {
@@ -19,6 +21,7 @@ export interface MutableFrameInput {
   pointerVx: number;
   pointerVy: number;
   pointerActive: boolean;
+  inside: number;
   easterOverdrive: number;
   easterWireframe: number;
   easterPulse: number;
@@ -37,19 +40,24 @@ export const FRAME_INPUT: MutableFrameInput = {
   pointerVx: 0,
   pointerVy: 0,
   pointerActive: false,
+  inside: 0,
   easterOverdrive: 0,
   easterWireframe: 0,
   easterPulse: 0,
 };
 
-let state: AtmosphereState = {
+const SERVER_SNAPSHOT: AtmosphereState = {
   activeSectionId: 'hero',
   polarity: 'paper',
   baseMood: 'mineral',
   hoverMoodOverride: null,
   activeWorkSlug: null,
-  introComplete: false,
+  introComplete: true,
+  sculptureInside: false,
+  indexOpen: false,
 };
+
+let state: AtmosphereState = { ...SERVER_SNAPSHOT };
 
 const listeners = new Set<() => void>();
 
@@ -61,6 +69,10 @@ function emit(): void {
 
 export function getAtmosphereState(): AtmosphereState {
   return state;
+}
+
+export function getServerAtmosphereState(): AtmosphereState {
+  return SERVER_SNAPSHOT;
 }
 
 export function getEffectiveOpticalMood(): OpticalMoodId {
@@ -75,7 +87,11 @@ export function subscribeAtmosphere(listener: () => void): () => void {
 }
 
 export function useAtmosphere(): AtmosphereState {
-  return useSyncExternalStore(subscribeAtmosphere, getAtmosphereState, getAtmosphereState);
+  return useSyncExternalStore(
+    subscribeAtmosphere,
+    getAtmosphereState,
+    getServerAtmosphereState,
+  );
 }
 
 export function setActiveChapter(
@@ -125,6 +141,25 @@ export function markIntroComplete(): void {
   state = {
     ...state,
     introComplete: true,
+  };
+  emit();
+}
+
+export function setSculptureInside(isInside: boolean): void {
+  FRAME_INPUT.inside = isInside ? 1 : 0;
+  if (state.sculptureInside === isInside) return;
+  state = {
+    ...state,
+    sculptureInside: isInside,
+  };
+  emit();
+}
+
+export function setIndexOpen(isOpen: boolean): void {
+  if (state.indexOpen === isOpen) return;
+  state = {
+    ...state,
+    indexOpen: isOpen,
   };
   emit();
 }
