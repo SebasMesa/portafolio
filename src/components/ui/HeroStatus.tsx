@@ -20,19 +20,24 @@ function formatLocalTime(locale: 'es' | 'en'): string {
   }
 }
 
-/** Línea de estado sobre el nombre: disponibilidad + hora local de Medellín. */
+/**
+ * Línea de estado: disponibilidad + Medellín + hora local.
+ * SSR-safe: la hora de Medellín se calcula tras montar en cliente para evitar warnings de hidratación.
+ */
 export function HeroStatus({ availability, locationLabel, locale, revealReady }: HeroStatusProps) {
-  const [, setTick] = useState<number>(0);
-  const time = formatLocalTime(locale);
+  const [time, setTime] = useState<string>('');
 
   useEffect(() => {
-    const id = window.setInterval(() => {
-      setTick((n) => n + 1);
-    }, 20_000);
+    const update = () => {
+      setTime(formatLocalTime(locale));
+    };
+    const rafId = window.requestAnimationFrame(update);
+    const id = window.setInterval(update, 20_000);
     return () => {
+      window.cancelAnimationFrame(rafId);
       window.clearInterval(id);
     };
-  }, []);
+  }, [locale]);
 
   return (
     <p className={styles.status} data-ready={revealReady ? 'true' : 'false'}>
@@ -42,8 +47,10 @@ export function HeroStatus({ availability, locationLabel, locale, revealReady }:
       </span>
       <span aria-hidden="true" className={styles.sep} />
       <span className={styles.where}>
-        {locationLabel}
-        {time !== '' ? <time className={styles.time}>{time}</time> : null}
+        <span>{locationLabel}</span>
+        <time className={styles.time} aria-hidden={time === ''}>
+          {time !== '' ? time : '\u00A0'}
+        </time>
       </span>
     </p>
   );

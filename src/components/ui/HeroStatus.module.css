@@ -52,11 +52,14 @@
 
 .where {
   display: inline-flex;
+  align-items: baseline;
   gap: 0.5rem;
+  white-space: nowrap;
 }
 
 .time {
   font-variant-numeric: tabular-nums;
+  min-width: 5.5ch;
 }
 
 @keyframes ping {

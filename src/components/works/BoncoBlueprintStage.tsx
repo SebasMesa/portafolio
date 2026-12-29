@@ -1,5 +1,4 @@
 import { useState } from 'react';
-import { AnimatePresence, motion } from 'motion/react';
 import { useI18n } from '../../i18n/useI18n.ts';
 import styles from './BoncoBlueprintStage.module.css';
 
@@ -52,20 +51,11 @@ export function BoncoBlueprintStage({ openLabel, onOpenDetails }: BoncoBlueprint
                   <span className={styles.layerTechBadge}>{layer.tech}</span>
                 </button>
 
-                <AnimatePresence initial={false}>
-                  {isOpen ? (
-                    <motion.div
-                      key={`${layer.id}-panel`}
-                      initial={{ opacity: 0, y: -4 }}
-                      animate={{ opacity: 1, y: 0 }}
-                      exit={{ opacity: 0, y: -4 }}
-                      transition={{ duration: 0.2, ease: [0.23, 1, 0.32, 1] }}
-                      className={styles.layerPanel}
-                    >
-                      <p className={styles.layerDesc}>{layer.description}</p>
-                    </motion.div>
-                  ) : null}
-                </AnimatePresence>
+                {isOpen ? (
+                  <div className={styles.layerPanel}>
+                    <p className={styles.layerDesc}>{layer.description}</p>
+                  </div>
+                ) : null}
               </li>
             );
           })}

@@ -1,5 +1,4 @@
 import { useRef, useState } from 'react';
-import { AnimatePresence, motion } from 'motion/react';
 import { useGSAP } from '@gsap/react';
 import { gsap } from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
@@ -97,27 +96,18 @@ export function CraftSection({ sectionId, reducedMotion }: SectionComponentProps
                   </span>
                 </button>
 
-                <AnimatePresence initial={false}>
-                  {isOpen ? (
-                    <motion.div
-                      key={`${band.id}-detail`}
-                      initial={reducedMotion ? { opacity: 0 } : { opacity: 0, y: -6 }}
-                      animate={{ opacity: 1, y: 0 }}
-                      exit={reducedMotion ? { opacity: 0 } : { opacity: 0, y: -6 }}
-                      transition={{ type: 'spring', bounce: 0, duration: 0.28 }}
-                      className={styles.bandDetail}
-                    >
-                      <p className={styles.bandDesc}>{band.description[locale]}</p>
-                      <ul className={styles.techRow}>
-                        {band.technologies.map((tech) => {
-                          const label = typeof tech === 'string' ? tech : tech[locale];
-                          const key = typeof tech === 'string' ? tech : tech.es;
-                          return <li key={key}>{label}</li>;
-                        })}
-                      </ul>
-                    </motion.div>
-                  ) : null}
-                </AnimatePresence>
+                {isOpen ? (
+                  <div className={styles.bandDetail}>
+                    <p className={styles.bandDesc}>{band.description[locale]}</p>
+                    <ul className={styles.techRow}>
+                      {band.technologies.map((tech) => {
+                        const label = typeof tech === 'string' ? tech : tech[locale];
+                        const key = typeof tech === 'string' ? tech : tech.es;
+                        return <li key={key}>{label}</li>;
+                      })}
+                    </ul>
+                  </div>
+                ) : null}
               </li>
             );
           })}

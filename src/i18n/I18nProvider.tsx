@@ -1,7 +1,7 @@
-import { useCallback, useEffect, useMemo, useState, type ReactNode } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { I18nContext, type I18nContextValue } from './i18nContext.ts';
 import type { Dictionary, Locale } from './types.ts';
-import { loadDictionary, persistLocale } from './loadDictionary.ts';
+import { loadDictionary, persistLocale, resolveInitialLocale } from './loadDictionary.ts';
 
 interface I18nProviderProps {
   readonly initialLocale: Locale;
@@ -17,11 +17,27 @@ export function I18nProvider({
   const [locale, setLocaleState] = useState<Locale>(initialLocale);
   const [dict, setDict] = useState<Dictionary>(initialDict);
   const [announcement, setAnnouncement] = useState<string>('');
+  const hydratedRef = useRef<boolean>(false);
+
+  // Sincroniza ?lang=en o idioma guardado en cliente tras hidratar SSR sin desajustes
+  useEffect(() => {
+    if (hydratedRef.current) return;
+    hydratedRef.current = true;
+    const desired = resolveInitialLocale();
+    if (desired !== initialLocale) {
+      void loadDictionary(desired).then((nextDict) => {
+        setDict(nextDict);
+        setLocaleState(desired);
+      });
+    }
+  }, [initialLocale]);
 
   useEffect(() => {
     document.documentElement.lang = locale;
     document.title = dict.htmlTitle;
-    persistLocale(locale);
+    if (hydratedRef.current) {
+      persistLocale(locale);
+    }
   }, [dict.htmlTitle, locale]);
 
   const setLocale = useCallback((next: Locale) => {

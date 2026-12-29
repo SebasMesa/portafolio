@@ -1,5 +1,4 @@
 import { useRef, useState } from 'react';
-import { AnimatePresence, motion } from 'motion/react';
 import { useGSAP } from '@gsap/react';
 import { gsap } from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
@@ -84,18 +83,9 @@ export function EducationSection({ sectionId, reducedMotion }: SectionComponentP
           {activeMilestone !== undefined ? (
             <div className={styles.yearSpotlight} aria-live="polite">
               <div className={styles.yearMask}>
-                <AnimatePresence mode="wait" initial={false}>
-                  <motion.span
-                    key={activeMilestone.yearDisplay}
-                    className={styles.yearMonument}
-                    initial={reducedMotion ? { opacity: 0 } : { opacity: 0, y: 14 }}
-                    animate={{ opacity: 1, y: 0 }}
-                    exit={reducedMotion ? { opacity: 0 } : { opacity: 0, y: -14 }}
-                    transition={{ duration: 0.16, ease: [0.23, 1, 0.32, 1] }}
-                  >
-                    {activeMilestone.yearDisplay}
-                  </motion.span>
-                </AnimatePresence>
+                <span key={activeMilestone.yearDisplay} className={styles.yearMonument}>
+                  {activeMilestone.yearDisplay}
+                </span>
               </div>
 
               <div className={styles.spotlightCaption}>

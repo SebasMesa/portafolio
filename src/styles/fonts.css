@@ -32,12 +32,14 @@
   line-gap-override: 0%;
 }
 
+/* Recorte de Syne a solo cifras (0-9, wght 700, ~2.4 KB) para el año monumental de Formación */
 @font-face {
   font-family: 'Syne';
-  src: url('/fonts/Syne-Variable.woff2') format('woff2');
-  font-weight: 400 800;
+  src: url('/fonts/Syne-Digits.woff2') format('woff2');
+  font-weight: 700;
   font-style: normal;
   font-display: swap;
+  unicode-range: U+0030-0039;
 }
 
 @font-face {

@@ -1,5 +1,4 @@
 import { useEffect, useRef, useState } from 'react';
-import { AnimatePresence, motion } from 'motion/react';
 import { PROJECTS } from '../content/projects.ts';
 import { AUTHOR_PROFILE } from '../content/about.ts';
 import { useI18n } from '../i18n/useI18n.ts';
@@ -192,30 +191,22 @@ export function SecretTerminal({ reducedMotion, onOpenWork }: SecretTerminalProp
     ]);
   };
 
+  if (!terminalOpen) return null;
+
   return (
-    <AnimatePresence>
-      {terminalOpen ? (
-        <motion.div
-          key="secret-terminal-backdrop"
-          className={styles.backdrop}
-          initial={{ opacity: 0 }}
-          animate={{ opacity: 1 }}
-          exit={{ opacity: 0 }}
-          transition={{ duration: 0.2 }}
-          onClick={(e) => {
-            if (e.target === e.currentTarget) closeTerminal();
-          }}
-        >
-          <motion.div
-            role="dialog"
-            aria-modal="true"
-            aria-label="Dev Shell"
-            className={styles.window}
-            initial={reducedMotion ? { opacity: 0 } : { opacity: 0, y: 14, scale: 0.97 }}
-            animate={reducedMotion ? { opacity: 1 } : { opacity: 1, y: 0, scale: 1 }}
-            exit={reducedMotion ? { opacity: 0 } : { opacity: 0, y: 10, scale: 0.97 }}
-            transition={{ type: 'spring', bounce: 0, duration: 0.28 }}
-          >
+    <div
+      className={styles.backdrop}
+      onClick={(e) => {
+        if (e.target === e.currentTarget) closeTerminal();
+      }}
+    >
+      <div
+        role="dialog"
+        aria-modal="true"
+        aria-label="Dev Shell"
+        className={styles.window}
+        data-reduced={reducedMotion ? 'true' : 'false'}
+      >
             <div className={styles.titleBar}>
               <span className={styles.titleLabel}>
                 <span aria-hidden="true" className={styles.led} />
@@ -279,9 +270,7 @@ export function SecretTerminal({ reducedMotion, onOpenWork }: SecretTerminalProp
                 }}
               />
             </form>
-          </motion.div>
-        </motion.div>
-      ) : null}
-    </AnimatePresence>
+          </div>
+        </div>
   );
 }

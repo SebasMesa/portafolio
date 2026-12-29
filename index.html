@@ -3,26 +3,81 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Sebastian Mesa · Desarrollo web y automatización</title>
+    <title>Sebastian Mesa · Sitios web y sistemas para negocios</title>
     <link rel="icon" type="image/svg+xml" href="__FAVICON_URI__" />
+    <link rel="canonical" href="https://sebasmesa.github.io/portafolio/" />
     <meta
       name="description"
-      content="Portafolio de Sebastian Mesa, desarrollador web en Medellín. Sitios, aplicaciones y automatizaciones a la medida para negocios."
+      content="Sebastian Mesa, desarrollador en Medellín. Hago sitios web, inventarios, facturación y automatizaciones para negocios. Sólidos por dentro, cuidados por fuera."
     />
     <meta name="theme-color" content="#FAFAF8" />
-    <link
-      rel="preload"
-      href="/fonts/CabinetGrotesk-Variable.woff2"
-      as="font"
-      type="font/woff2"
-      crossorigin
+
+    <!-- Open Graph / WhatsApp -->
+    <meta property="og:type" content="website" />
+    <meta property="og:locale" content="es_CO" />
+    <meta property="og:locale:alternate" content="en_US" />
+    <meta property="og:site_name" content="Sebastian Mesa" />
+    <meta property="og:title" content="Sebastian Mesa · Hago sitios web y sistemas para negocios" />
+    <meta
+      property="og:description"
+      content="Páginas, inventarios, facturación y automatizaciones. Sólidos por dentro, cuidados por fuera."
     />
+    <meta property="og:url" content="https://sebasmesa.github.io/portafolio/" />
+    <meta property="og:image" content="https://sebasmesa.github.io/portafolio/og-image.png" />
+    <meta property="og:image:type" content="image/png" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta
+      property="og:image:alt"
+      content="Portafolio de Sebastian Mesa: escultura cromada mitad superficie exterior y mitad malla estructural interior."
+    />
+
+    <!-- Twitter / X -->
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content="Sebastian Mesa · Hago sitios web y sistemas para negocios" />
+    <meta
+      name="twitter:description"
+      content="Páginas, inventarios, facturación y automatizaciones. Sólidos por dentro, cuidados por fuera."
+    />
+    <meta name="twitter:image" content="https://sebasmesa.github.io/portafolio/og-image.png" />
+
+    <!-- Datos estructurados verificados (JSON-LD Person) -->
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@type": "Person",
+        "name": "Sebastian Mesa",
+        "url": "https://sebasmesa.github.io/portafolio/",
+        "image": "https://sebasmesa.github.io/portafolio/og-image.png",
+        "email": "mailto:sebasmesadev@gmail.com",
+        "jobTitle": "Desarrollador web",
+        "address": {
+          "@type": "PostalAddress",
+          "addressLocality": "Medellín",
+          "addressCountry": "CO"
+        },
+        "alumniOf": [
+          {
+            "@type": "EducationalOrganization",
+            "name": "Fundación de Educación Superior San José"
+          },
+          {
+            "@type": "EducationalOrganization",
+            "name": "Institución Universitaria Pascual Bravo"
+          }
+        ],
+        "sameAs": [
+          "https://github.com/SebasMesa"
+        ]
+      }
+    </script>
+
     <link
       rel="preload"
-      href="/fonts/Satoshi-Variable.woff2"
-      as="font"
-      type="font/woff2"
-      crossorigin
+      href="__BASE_PATH__media/sculpture/paper-outside.webp"
+      as="image"
+      type="image/webp"
+      fetchpriority="high"
     />
     <style id="theme-bootstrap-vars">
       :root {

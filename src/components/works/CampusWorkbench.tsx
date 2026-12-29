@@ -1,5 +1,4 @@
 import { useState } from 'react';
-import { AnimatePresence, motion } from 'motion/react';
 import type { ProjectArchitectureModule } from '../../content/projects.schema.ts';
 import { useI18n } from '../../i18n/useI18n.ts';
 import styles from './CampusWorkbench.module.css';
@@ -66,16 +65,8 @@ export function CampusWorkbench({ modules }: CampusWorkbenchProps) {
       </div>
 
       <div className={styles.stageBody}>
-        <AnimatePresence mode="wait" initial={false}>
-          {mode === 'practice' ? (
-            <motion.div
-              key="mode-practice"
-              initial={{ opacity: 0, y: 6 }}
-              animate={{ opacity: 1, y: 0 }}
-              exit={{ opacity: 0, y: -6 }}
-              transition={{ duration: 0.18, ease: [0.23, 1, 0.32, 1] }}
-              className={styles.practiceLayout}
-            >
+        {mode === 'practice' ? (
+          <div className={styles.practiceLayout}>
               <div className={styles.stepsCol}>
                 <p className={styles.hintText}>{wb.stepsHint}</p>
 
@@ -144,16 +135,9 @@ export function CampusWorkbench({ modules }: CampusWorkbenchProps) {
                   <span>{activeLesson.checkLabel}</span>
                 </div>
               </div>
-            </motion.div>
-          ) : (
-            <motion.div
-              key="mode-structure"
-              initial={{ opacity: 0, y: 6 }}
-              animate={{ opacity: 1, y: 0 }}
-              exit={{ opacity: 0, y: -6 }}
-              transition={{ duration: 0.18, ease: [0.23, 1, 0.32, 1] }}
-              className={styles.structureLayout}
-            >
+          </div>
+        ) : (
+          <div className={styles.structureLayout}>
               <p className={styles.hintText}>{wb.architectureIntro}</p>
 
               <ol className={styles.modulesLedger}>
@@ -187,10 +171,9 @@ export function CampusWorkbench({ modules }: CampusWorkbenchProps) {
                     </li>
                   );
                 })}
-              </ol>
-            </motion.div>
-          )}
-        </AnimatePresence>
+            </ol>
+          </div>
+        )}
       </div>
     </div>
   );

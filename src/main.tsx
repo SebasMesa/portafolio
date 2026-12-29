@@ -1,5 +1,5 @@
 import { StrictMode } from 'react';
-import { createRoot } from 'react-dom/client';
+import { createRoot, hydrateRoot } from 'react-dom/client';
 import './styles/reset.css';
 import './styles/fonts.css';
 import './styles/tokens.css';
@@ -12,6 +12,19 @@ async function mountApp(): Promise<void> {
   const rootEl = document.getElementById('root');
   if (rootEl === null) {
     throw new Error('Root mount element #root was not found.');
+  }
+
+  const hasPrerenderedHtml = rootEl.firstElementChild !== null;
+  if (hasPrerenderedHtml) {
+    // Hidratación 1:1 con el HTML pre-renderizado en español (cero avisos de hidratación).
+    // Si el visitante pidió ?lang=en o tenía EN guardado, I18nProvider cambia el idioma tras hidratar.
+    hydrateRoot(
+      rootEl,
+      <StrictMode>
+        <App initialLocale="es" initialDict={ES_DICTIONARY} />
+      </StrictMode>,
+    );
+    return;
   }
 
   const locale = resolveInitialLocale();

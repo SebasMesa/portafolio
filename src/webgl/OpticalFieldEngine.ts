@@ -155,13 +155,13 @@ export class OpticalFieldEngine {
       preserveDrawingBuffer: useAlpha,
     });
     if (gl === null) {
-      return { ok: false, fboFormat: 'css-fallback', gl: null };
+      return { ok: false, fboFormat: 'image-fallback', gl: null };
     }
     this.gl = gl;
     const ready = this.initGlResources();
     if (!ready) {
       this.disposeGlOnly();
-      return { ok: false, fboFormat: 'css-fallback', gl: null };
+      return { ok: false, fboFormat: 'image-fallback', gl: null };
     }
     return {
       ok: true,
@@ -232,7 +232,7 @@ export class OpticalFieldEngine {
   }
 
   public getFboFormat(): FboFormat {
-    if (this.gl === null || this.sculptureProg === null) return 'css-fallback';
+    if (this.gl === null || this.sculptureProg === null) return 'image-fallback';
     return 'RAYMARCH-3D';
   }
 

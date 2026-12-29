@@ -1,5 +1,4 @@
 import { useEffect, useRef } from 'react';
-import { AnimatePresence, motion } from 'motion/react';
 import { PROJECTS, getProjectBySlug } from '../../content/projects.ts';
 import { getDossierRenderFlags } from '../../content/projects.schema.ts';
 import { useI18n } from '../../i18n/useI18n.ts';
@@ -89,37 +88,17 @@ export function CaseStudyPortal({
     }
   }, [slug]);
 
+  if (!isOpen) return null;
+
   return (
-    <AnimatePresence>
-      {isOpen ? (
-        <motion.div
-          key="case-study-portal"
-          ref={portalRef}
-          role="dialog"
-          aria-modal="true"
-          aria-labelledby="case-study-title"
-          className={styles.portal}
-          initial={
-            reducedMotion
-              ? { opacity: 0 }
-              : { clipPath: 'inset(100% 0% 0% 0%)', opacity: 1 }
-          }
-          animate={
-            reducedMotion
-              ? { opacity: 1 }
-              : { clipPath: 'inset(0% 0% 0% 0%)', opacity: 1 }
-          }
-          exit={
-            reducedMotion
-              ? { opacity: 0 }
-              : { clipPath: 'inset(100% 0% 0% 0%)', opacity: 1 }
-          }
-          transition={
-            reducedMotion
-              ? { duration: 0.18, ease: 'easeOut' }
-              : { duration: 0.56, ease: [0.32, 0.72, 0, 1] }
-          }
-        >
+    <div
+      ref={portalRef}
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="case-study-title"
+      className={styles.portal}
+      data-reduced={reducedMotion ? 'true' : 'false'}
+    >
           <div className={styles.topBar}>
             <div className={styles.barMeta}>
               <span>
@@ -305,8 +284,6 @@ export function CaseStudyPortal({
               )}
             </div>
           </div>
-        </motion.div>
-      ) : null}
-    </AnimatePresence>
+        </div>
   );
 }

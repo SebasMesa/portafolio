@@ -1,4 +1,4 @@
-import Lenis from 'lenis';
+import type LenisType from 'lenis';
 import { gsap } from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { FRAME_INPUT } from './atmosphereStore.ts';
@@ -7,7 +7,7 @@ gsap.registerPlugin(ScrollTrigger);
 
 export type RenderTickCallback = (elapsedSec: number, dtSec: number) => void;
 
-let lenisInstance: Lenis | null = null;
+let lenisInstance: LenisType | null = null;
 let renderCallback: RenderTickCallback | null = null;
 let heroTitleCallback: RenderTickCallback | null = null;
 let cursorTickCallback: RenderTickCallback | null = null;
@@ -18,7 +18,8 @@ let hasPointerSample = false;
 let lastTickTimeSec = 0;
 
 function onTicker(timeSec: number): void {
-  const dtSec = lastTickTimeSec > 0 ? Math.min(Math.max(timeSec - lastTickTimeSec, 0.001), 0.05) : 0.016;
+  const dtSec =
+    lastTickTimeSec > 0 ? Math.min(Math.max(timeSec - lastTickTimeSec, 0.001), 0.05) : 0.016;
   lastTickTimeSec = timeSec;
 
   if (lenisInstance !== null) {
@@ -82,33 +83,47 @@ function onNativeScroll(): void {
   ScrollTrigger.update();
 }
 
+function isFineDesktopPointer(): boolean {
+  if (typeof window === 'undefined' || typeof window.matchMedia !== 'function') return false;
+  return (
+    window.matchMedia('(hover: hover) and (pointer: fine)').matches &&
+    !window.matchMedia('(pointer: coarse)').matches &&
+    window.innerWidth >= 900
+  );
+}
+
 /**
- * Inicializa el único reloj rAF del sitio (gsap.ticker) coordinando Lenis + ScrollTrigger + WebGL2.
+ * Inicializa el reloj único rAF del sitio (`gsap.ticker`).
+ * En pantallas táctiles o menores de 900 px, Lenis queda apagado (desplazamiento nativo)
+ * y solo se carga de forma diferida en escritorios con puntero fino.
  */
 export function startScrollRuntime(reducedMotion: boolean): () => void {
   if (typeof window === 'undefined') {
     return () => {};
   }
 
-  if (!reducedMotion && lenisInstance === null) {
-    const lenis = new Lenis({
-      autoRaf: false,
-      lerp: 0.095,
-      smoothWheel: true,
-      touchMultiplier: 1.35,
-    });
+  let disposed = false;
 
-    lenis.on('scroll', (instance: Lenis) => {
-      FRAME_INPUT.scrollY = instance.scroll;
-      FRAME_INPUT.scrollProgress = instance.progress;
-      FRAME_INPUT.scrollVelocity = Math.min(Math.max(instance.velocity * 0.05, -2), 2);
-      ScrollTrigger.update();
-    });
+  if (!reducedMotion && isFineDesktopPointer() && lenisInstance === null) {
+    void import('lenis').then(({ default: Lenis }) => {
+      if (disposed || lenisInstance !== null) return;
+      const lenis = new Lenis({
+        autoRaf: false,
+        lerp: 0.095,
+        smoothWheel: true,
+      });
 
-    lenisInstance = lenis;
+      lenis.on('scroll', (instance: LenisType) => {
+        FRAME_INPUT.scrollY = instance.scroll;
+        FRAME_INPUT.scrollProgress = instance.progress;
+        FRAME_INPUT.scrollVelocity = Math.min(Math.max(instance.velocity * 0.05, -2), 2);
+        ScrollTrigger.update();
+      });
+
+      lenisInstance = lenis;
+    });
   }
 
-  // Sincroniza también arrastre de scrollbar nativo o saltos por teclado/ancla
   window.addEventListener('scroll', onNativeScroll, { passive: true });
   onNativeScroll();
 
@@ -123,6 +138,7 @@ export function startScrollRuntime(reducedMotion: boolean): () => void {
   }
 
   return () => {
+    disposed = true;
     window.removeEventListener('pointermove', onPointerMove);
     document.removeEventListener('pointerleave', onPointerLeave);
     window.removeEventListener('scroll', onNativeScroll);
@@ -168,12 +184,12 @@ export function scrollToSection(sectionId: string, reducedMotion: boolean): void
   if (target === null) return;
 
   if (reducedMotion || lenisInstance === null) {
-    target.scrollIntoView({ behavior: 'auto', block: 'start' });
+    target.scrollIntoView({ behavior: reducedMotion ? 'auto' : 'smooth', block: 'start' });
     return;
   }
 
   lenisInstance.scrollTo(target, {
-    duration: 1.1,
+    duration: 1.0,
     easing: (t: number) => 1 - Math.pow(1 - t, 4),
   });
 }

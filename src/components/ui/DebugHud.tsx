@@ -1,5 +1,6 @@
 import { useSyncExternalStore } from 'react';
 import {
+  getServerTelemetrySnapshot,
   getTelemetrySnapshot,
   subscribeTelemetry,
   type QualitySnapshot,
@@ -15,7 +16,7 @@ export function DebugHud({ quality }: DebugHudProps) {
   const telemetry = useSyncExternalStore(
     subscribeTelemetry,
     getTelemetrySnapshot,
-    getTelemetrySnapshot,
+    getServerTelemetrySnapshot,
   );
   const atmosphere = useAtmosphere();
 

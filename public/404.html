@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>404 · Sebastian Mesa</title>
+    <meta name="robots" content="noindex" />
+    <style>
+      :root {
+        --bg: #FAFAF8;
+        --ink: #0A0C10;
+        --muted: #525763;
+        --accent: #05694E;
+        --hairline: rgba(10, 12, 16, 0.14);
+      }
+      * { box-sizing: border-box; }
+      html, body {
+        margin: 0;
+        min-height: 100%;
+        background: var(--bg);
+        color: var(--ink);
+        font-family: 'Satoshi', system-ui, -apple-system, sans-serif;
+        -webkit-font-smoothing: antialiased;
+      }
+      main {
+        min-height: 100svh;
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+        max-width: 760px;
+        margin: 0 auto;
+        padding: 3rem clamp(1.25rem, 5vw, 3.5rem);
+        gap: 1.4rem;
+      }
+      .code {
+        font-family: 'JetBrains Mono', ui-monospace, monospace;
+        font-size: 0.85rem;
+        color: var(--accent);
+        letter-spacing: 0.04em;
+      }
+      h1 {
+        margin: 0;
+        font-family: 'Cabinet Grotesk', system-ui, sans-serif;
+        font-size: clamp(2.4rem, 6vw, 4.4rem);
+        font-weight: 700;
+        line-height: 0.96;
+        letter-spacing: -0.04em;
+      }
+      p {
+        margin: 0;
+        font-size: 1.05rem;
+        line-height: 1.55;
+        color: var(--muted);
+        max-width: 42ch;
+      }
+      a {
+        align-self: flex-start;
+        display: inline-flex;
+        align-items: center;
+        gap: 0.5rem;
+        min-height: 44px;
+        padding: 0.65rem 1.35rem;
+        border-radius: 999px;
+        background: var(--ink);
+        color: var(--bg);
+        text-decoration: none;
+        font-weight: 500;
+        transition: background-color 180ms ease;
+      }
+      a:hover { background: var(--accent); }
+      a:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
+    </style>
+  </head>
+  <body>
+    <main>
+      <span class="code">404 · RUTA NO ENCONTRADA</span>
+      <h1>Esta página no existe.</h1>
+      <p>El enlace que abriste no corresponde a ninguna sección del portafolio de Sebastian Mesa.</p>
+      <a href="/portafolio/">Volver al inicio →</a>
+    </main>
+  </body>
+</html>

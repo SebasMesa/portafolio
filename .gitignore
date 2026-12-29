@@ -1,6 +1,7 @@
 # Dependencies & build
 node_modules/
 dist/
+dist-ssr/
 .vite/
 
 # Local artifacts, evidencias & repomix snapshots

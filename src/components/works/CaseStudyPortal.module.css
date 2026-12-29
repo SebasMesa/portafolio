@@ -7,6 +7,29 @@
   display: flex;
   flex-direction: column;
   overflow: hidden;
+  animation: portalEnter 420ms var(--ease-drawer) both;
+}
+
+.portal[data-reduced='true'] {
+  animation: portalFade 160ms ease both;
+}
+
+@keyframes portalEnter {
+  from {
+    clip-path: inset(100% 0% 0% 0%);
+  }
+  to {
+    clip-path: inset(0% 0% 0% 0%);
+  }
+}
+
+@keyframes portalFade {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
 }
 
 .topBar {

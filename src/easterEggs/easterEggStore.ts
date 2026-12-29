@@ -56,13 +56,15 @@ function writePersistedDiscovered(ids: readonly EasterEggId[]): void {
   }
 }
 
-let state: EasterEggState = {
+const SERVER_EASTER_STATE: EasterEggState = {
   overdrive: false,
   wireframe: false,
   terminalOpen: false,
-  discovered: readPersistedDiscovered(),
+  discovered: [],
   toast: null,
 };
+
+let state: EasterEggState = { ...SERVER_EASTER_STATE };
 
 let toastSeq = 0;
 let consoleGreeted = false;
@@ -105,8 +107,26 @@ export function subscribeEasterEggs(listener: () => void): () => void {
   };
 }
 
+export function getServerEasterEggState(): EasterEggState {
+  return SERVER_EASTER_STATE;
+}
+
+export function hydrateEasterEggsFromSession(): void {
+  const discovered = readPersistedDiscovered();
+  if (discovered.length === 0) return;
+  state = {
+    ...state,
+    discovered,
+  };
+  emit();
+}
+
 export function useEasterEggState(): EasterEggState {
-  return useSyncExternalStore(subscribeEasterEggs, getEasterEggState, getEasterEggState);
+  return useSyncExternalStore(
+    subscribeEasterEggs,
+    getEasterEggState,
+    getServerEasterEggState,
+  );
 }
 
 export function toggleOverdrive(locale: Locale): boolean {

@@ -2,16 +2,20 @@ import { defineConfig, type Plugin } from 'vite';
 import react from '@vitejs/plugin-react';
 import { THEME_TOKENS } from './src/config/theme.config.ts';
 
+const rawBasePath = process.env['VITE_BASE_PATH'] ?? '/';
+const normalizedBasePath = rawBasePath.endsWith('/') ? rawBasePath : `${rawBasePath}/`;
+
 function injectBootstrapThemePlugin(): Plugin {
   return {
     name: 'portfolio-art-theme-bootstrap',
     transformIndexHtml(html) {
       const { paper } = THEME_TOKENS;
-      const faviconSvg = `<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='6' fill='${paper.ink}'/><circle cx='16' cy='16' r='5' fill='#4FFFB0'/></svg>`;
+      const faviconSvg = `<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='6' fill='${paper.ink}'/><circle cx='16' cy='16' r='5' fill='#8EDCB9'/></svg>`;
       const encodedFavicon = `data:image/svg+xml,${encodeURIComponent(faviconSvg)}`;
 
       return html
         .replace('<html lang="es">', '<html lang="es" data-polarity="paper">')
+        .replaceAll('__BASE_PATH__', normalizedBasePath)
         .replace('__FAVICON_URI__', encodedFavicon)
         .replace(
           /<style id="theme-bootstrap-vars">[\s\S]*?<\/style>/,
@@ -44,6 +48,19 @@ function injectBootstrapThemePlugin(): Plugin {
   };
 }
 
+function rewritePublicFontBasePathPlugin(): Plugin {
+  return {
+    name: 'portfolio-art-font-base-path',
+    transform(code, id) {
+      if (!id.endsWith('fonts.css') || normalizedBasePath === '/') return null;
+      return {
+        code: code.replaceAll("url('/fonts/", `url('${normalizedBasePath}fonts/`),
+        map: null,
+      };
+    },
+  };
+}
+
 function stripGlslWhitespacePlugin(): Plugin {
   return {
     name: 'portfolio-art-glsl-minify',
@@ -66,39 +83,40 @@ function stripGlslWhitespacePlugin(): Plugin {
   };
 }
 
-const rawBasePath = process.env['VITE_BASE_PATH'] ?? '/';
-const normalizedBasePath = rawBasePath.endsWith('/') ? rawBasePath : `${rawBasePath}/`;
-
-export default defineConfig({
+export default defineConfig(({ isSsrBuild }) => ({
   base: normalizedBasePath,
-  plugins: [react(), injectBootstrapThemePlugin(), stripGlslWhitespacePlugin()],
+  plugins: [
+    react(),
+    injectBootstrapThemePlugin(),
+    rewritePublicFontBasePathPlugin(),
+    stripGlslWhitespacePlugin(),
+  ],
   build: {
     target: 'es2022',
     sourcemap: false,
     cssCodeSplit: true,
     chunkSizeWarningLimit: 500,
-    rolldownOptions: {
-      output: {
-        codeSplitting: {
-          groups: [
-            {
-              name: 'vendor-react',
-              test: /[\\/]node_modules[\\/](?:react|react-dom|scheduler)[\\/]/,
-              priority: 40,
+    ...(isSsrBuild
+      ? {}
+      : {
+          rolldownOptions: {
+            output: {
+              codeSplitting: {
+                groups: [
+                  {
+                    name: 'vendor-react',
+                    test: /[\\/]node_modules[\\/](?:react|react-dom|scheduler)[\\/]/,
+                    priority: 40,
+                  },
+                  {
+                    name: 'vendor-scroll',
+                    test: /[\\/]node_modules[\\/](?:gsap|@gsap)[\\/]/,
+                    priority: 20,
+                  },
+                ],
+              },
             },
-            {
-              name: 'vendor-motion',
-              test: /[\\/]node_modules[\\/](?:motion|framer-motion|motion-dom|motion-utils)[\\/]/,
-              priority: 30,
-            },
-            {
-              name: 'vendor-scroll',
-              test: /[\\/]node_modules[\\/](?:gsap|@gsap|lenis)[\\/]/,
-              priority: 20,
-            },
-          ],
-        },
-      },
-    },
+          },
+        }),
   },
-});
+}));

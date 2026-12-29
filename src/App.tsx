@@ -1,9 +1,27 @@
-import { lazy, Suspense, useCallback, useEffect, useMemo, useRef, useSyncExternalStore } from 'react';
-import { MotionConfig } from 'motion/react';
+import {
+  lazy,
+  Suspense,
+  useCallback,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+  useSyncExternalStore,
+} from 'react';
 import { useGSAP } from '@gsap/react';
 import { gsap } from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
-import { getQualitySnapshot, subscribeQuality } from './config/quality.config.ts';
+import {
+  getQualitySnapshot,
+  getServerQualitySnapshot,
+  subscribeQuality,
+  syncClientQuality,
+} from './config/quality.config.ts';
+import {
+  hydrateEasterEggsFromSession,
+  useEasterEggState,
+} from './easterEggs/easterEggStore.ts';
+import { useEasterEggs } from './easterEggs/useEasterEggs.ts';
 import { I18nProvider } from './i18n/I18nProvider.tsx';
 import { useI18n } from './i18n/useI18n.ts';
 import type { Dictionary, Locale } from './i18n/types.ts';
@@ -14,24 +32,32 @@ import {
 } from './motion/atmosphereStore.ts';
 import { refreshScrollTriggers, startScrollRuntime } from './motion/scrollRuntime.ts';
 import { OpticalCanvas } from './webgl/OpticalCanvas.tsx';
-import { CurvedPreloader } from './components/ui/CurvedPreloader.tsx';
 import { ArchitecturalFrameHud } from './components/ui/ArchitecturalFrameHud.tsx';
-import { OpticalCursor } from './components/ui/OpticalCursor.tsx';
 import { SiteHeader } from './components/ui/SiteHeader.tsx';
 import { ChapterDock } from './components/ui/ChapterDock.tsx';
-import { DebugHud } from './components/ui/DebugHud.tsx';
-import { CaseStudyPortal } from './components/works/CaseStudyPortal.tsx';
-import { SecretTerminal } from './easterEggs/SecretTerminal.tsx';
-import { SecretToast } from './easterEggs/SecretToast.tsx';
-import { useEasterEggs } from './easterEggs/useEasterEggs.ts';
 import { getRegisteredSections } from './sections/registry.tsx';
 import styles from './App.module.css';
+
+gsap.registerPlugin(ScrollTrigger);
 
 const LazySignatureLabB1 = lazy(() =>
   import('./lab/SignatureLabB1.tsx').then((m) => ({ default: m.SignatureLabB1 })),
 );
-
-gsap.registerPlugin(ScrollTrigger);
+const LazyOpticalCursor = lazy(() =>
+  import('./components/ui/OpticalCursor.tsx').then((m) => ({ default: m.OpticalCursor })),
+);
+const LazyCaseStudyPortal = lazy(() =>
+  import('./components/works/CaseStudyPortal.tsx').then((m) => ({ default: m.CaseStudyPortal })),
+);
+const LazySecretTerminal = lazy(() =>
+  import('./easterEggs/SecretTerminal.tsx').then((m) => ({ default: m.SecretTerminal })),
+);
+const LazySecretToast = lazy(() =>
+  import('./easterEggs/SecretToast.tsx').then((m) => ({ default: m.SecretToast })),
+);
+const LazyDebugHud = lazy(() =>
+  import('./components/ui/DebugHud.tsx').then((m) => ({ default: m.DebugHud })),
+);
 
 const WORK_HASH_PREFIX = '#proyecto/';
 const LEGACY_WORK_HASH_PREFIX = '#obra/';
@@ -51,17 +77,41 @@ function PortfolioShell() {
   const quality = useSyncExternalStore(
     subscribeQuality,
     getQualitySnapshot,
-    getQualitySnapshot,
+    getServerQualitySnapshot,
   );
   const { dict } = useI18n();
   const { activeWorkSlug } = useAtmosphere();
+  const { terminalOpen, toast } = useEasterEggState();
   const mainRef = useRef<HTMLElement | null>(null);
   const sections = useMemo(() => getRegisteredSections(), []);
+  const [cursorEligible, setCursorEligible] = useState<boolean>(false);
+
   const labMode = useSyncExternalStore(
     () => () => {},
     () => new URLSearchParams(window.location.search).get('lab'),
     () => null,
   );
+
+  // Sincroniza hardware real, easter eggs y elegibilidad de cursor solo tras hidratar
+  useEffect(() => {
+    hydrateEasterEggsFromSession();
+    const stopQuality = syncClientQuality();
+    const mq =
+      typeof window.matchMedia === 'function'
+        ? window.matchMedia('(hover: hover) and (pointer: fine)')
+        : null;
+    const syncCursor = () => {
+      setCursorEligible(mq?.matches === true);
+    };
+    const rafId = window.requestAnimationFrame(syncCursor);
+    mq?.addEventListener('change', syncCursor);
+
+    return () => {
+      window.cancelAnimationFrame(rafId);
+      mq?.removeEventListener('change', syncCursor);
+      stopQuality();
+    };
+  }, []);
 
   useEffect(() => {
     const stopRuntime = startScrollRuntime(quality.reducedMotion);
@@ -139,8 +189,12 @@ function PortfolioShell() {
         </Suspense>
       ) : (
         <>
-          <CurvedPreloader skip={quality.reducedMotion || quality.noIntro} />
-          <OpticalCursor disabled={quality.reducedMotion} />
+          {cursorEligible && !quality.reducedMotion ? (
+            <Suspense fallback={null}>
+              <LazyOpticalCursor disabled={quality.reducedMotion} />
+            </Suspense>
+          ) : null}
+
           <SiteHeader reducedMotion={quality.reducedMotion} />
           <ArchitecturalFrameHud reducedMotion={quality.reducedMotion} />
 
@@ -160,20 +214,40 @@ function PortfolioShell() {
           </main>
 
           <ChapterDock sections={sections} reducedMotion={quality.reducedMotion} />
-          <CaseStudyPortal
-            slug={activeWorkSlug}
-            reducedMotion={quality.reducedMotion}
-            onClose={handleCloseWork}
-            onOpenWork={handleOpenWork}
-          />
-          <SecretToast reducedMotion={quality.reducedMotion} />
-          <SecretTerminal
-            reducedMotion={quality.reducedMotion}
-            onOpenWork={handleOpenWork}
-          />
+
+          {activeWorkSlug !== null ? (
+            <Suspense fallback={null}>
+              <LazyCaseStudyPortal
+                slug={activeWorkSlug}
+                reducedMotion={quality.reducedMotion}
+                onClose={handleCloseWork}
+                onOpenWork={handleOpenWork}
+              />
+            </Suspense>
+          ) : null}
+
+          {toast !== null ? (
+            <Suspense fallback={null}>
+              <LazySecretToast reducedMotion={quality.reducedMotion} />
+            </Suspense>
+          ) : null}
+
+          {terminalOpen ? (
+            <Suspense fallback={null}>
+              <LazySecretTerminal
+                reducedMotion={quality.reducedMotion}
+                onOpenWork={handleOpenWork}
+              />
+            </Suspense>
+          ) : null}
         </>
       )}
-      <DebugHud quality={quality} />
+
+      {quality.debugEnabled ? (
+        <Suspense fallback={null}>
+          <LazyDebugHud quality={quality} />
+        </Suspense>
+      ) : null}
     </div>
   );
 }
@@ -185,10 +259,8 @@ export interface AppProps {
 
 export function App({ initialLocale, initialDict }: AppProps) {
   return (
-    <MotionConfig reducedMotion="user">
-      <I18nProvider initialLocale={initialLocale} initialDict={initialDict}>
-        <PortfolioShell />
-      </I18nProvider>
-    </MotionConfig>
+    <I18nProvider initialLocale={initialLocale} initialDict={initialDict}>
+      <PortfolioShell />
+    </I18nProvider>
   );
 }
