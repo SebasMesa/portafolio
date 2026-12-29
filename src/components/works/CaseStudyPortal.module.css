@@ -84,6 +84,21 @@
   gap: clamp(2.5rem, 6vh, 4rem);
 }
 
+.darkStageFrame {
+  --surface-bg: #07080a;
+  --surface-card: #101216;
+  --surface-elevated: #171a20;
+  --surface-hairline: rgba(244, 244, 240, 0.14);
+  --ink-primary: #f4f4f0;
+  --ink-secondary: #989da8;
+  --ink-accent: #8edcb9;
+  border-radius: 16px;
+  border: 1px solid rgba(10, 11, 14, 0.14);
+  background-color: #0c0e13;
+  color: #f4f4f0;
+  overflow: hidden;
+}
+
 .heroHeader {
   display: flex;
   flex-direction: column;

@@ -4,7 +4,8 @@ import { getDossierRenderFlags } from '../../content/projects.schema.ts';
 import { useI18n } from '../../i18n/useI18n.ts';
 import { pauseScroll, resumeScroll } from '../../motion/scrollRuntime.ts';
 import { MagneticButton } from '../ui/MagneticButton.tsx';
-import { BoncoBlueprintStage } from './BoncoBlueprintStage.tsx';
+import { BodegaInsideDiagram } from './BodegaInsideDiagram.tsx';
+import { BoncoInsideFlow } from './BoncoInsideFlow.tsx';
 import { CampusWorkbench } from './CampusWorkbench.tsx';
 import styles from './CaseStudyPortal.module.css';
 
@@ -153,30 +154,63 @@ export function CaseStudyPortal({
                     ) : null}
                   </header>
 
+                  {project.visualKind === 'interactive-bodega' ? (
+                    <div className={styles.darkStageFrame}>
+                      <BodegaInsideDiagram />
+                    </div>
+                  ) : null}
+
                   {project.visualKind === 'interactive-campus' &&
                   project.architecture !== undefined ? (
                     <CampusWorkbench modules={project.architecture.modules} />
                   ) : null}
 
-                  {project.slug === 'bonco' ? <BoncoBlueprintStage /> : null}
+                  {project.slug === 'bonco' ? (
+                    <div className={styles.darkStageFrame}>
+                      <BoncoInsideFlow />
+                    </div>
+                  ) : null}
 
                   {flags.hasGallery ? (
                     <section className={styles.splitGrid}>
                       <h3 className={styles.sectionHeading}>{dict.caseStudy.galleryLabel}</h3>
                       <div>
                         {project.gallery.map((item) => {
-                          const resolvedSrc = item.src.startsWith('/')
-                            ? `${import.meta.env.BASE_URL}${item.src.slice(1)}`
-                            : item.src;
+                          const resolveAsset = (p: string) =>
+                            p.startsWith('/') ? `${import.meta.env.BASE_URL}${p.slice(1)}` : p;
                           return (
                             <figure key={item.src} className={styles.galleryFigure}>
-                              <img
-                                src={resolvedSrc}
-                                alt={item.alt[locale]}
-                                width={item.width}
-                                height={item.height}
-                                className={styles.galleryImg}
-                              />
+                              <picture>
+                                {item.mobileAvifSrc !== undefined ? (
+                                  <source
+                                    media="(max-width: 680px)"
+                                    type="image/avif"
+                                    srcSet={resolveAsset(item.mobileAvifSrc)}
+                                  />
+                                ) : null}
+                                {item.mobileSrc !== undefined ? (
+                                  <source
+                                    media="(max-width: 680px)"
+                                    type="image/webp"
+                                    srcSet={resolveAsset(item.mobileSrc)}
+                                  />
+                                ) : null}
+                                {item.avifSrc !== undefined ? (
+                                  <source
+                                    type="image/avif"
+                                    srcSet={resolveAsset(item.avifSrc)}
+                                  />
+                                ) : null}
+                                <img
+                                  src={resolveAsset(item.src)}
+                                  alt={item.alt[locale]}
+                                  width={item.width}
+                                  height={item.height}
+                                  loading="lazy"
+                                  decoding="async"
+                                  className={styles.galleryImg}
+                                />
+                              </picture>
                               {item.caption !== undefined ? (
                                 <figcaption className={styles.galleryCaption}>
                                   {item.caption[locale]}

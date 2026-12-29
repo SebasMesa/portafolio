@@ -102,7 +102,7 @@ export function SecretTerminal({ reducedMotion, onOpenWork }: SecretTerminalProp
         'help          : ' + (locale === 'es' ? 'lista de comandos' : 'command list'),
         'whoami        : ' + (locale === 'es' ? 'perfil y contacto' : 'author profile'),
         'projects      : ' + (locale === 'es' ? 'proyectos publicados' : 'published projects'),
-        'open <slug>   : open campus | open bonco',
+        'open <slug>   : open bodega | open bonco | open campus',
         'wireframe     : ' + (locale === 'es' ? 'alterna malla 3D' : 'toggle 3D wireframe'),
         'overdrive     : ' + (locale === 'es' ? 'alterna prisma 3D' : 'toggle 3D prism mode'),
         'pulse         : ' + (locale === 'es' ? 'pulso en escultura 3D' : 'trigger 3D wave pulse'),
@@ -134,7 +134,7 @@ export function SecretTerminal({ reducedMotion, onOpenWork }: SecretTerminalProp
       return;
     }
 
-    if (cmd === 'open campus' || cmd === 'open bonco') {
+    if (cmd === 'open bodega' || cmd === 'open campus' || cmd === 'open bonco') {
       const slug = cmd.replace('open ', '');
       appendLog(trimmed, [
         locale === 'es' ? `Abriendo ${slug}...` : `Opening ${slug}...`,

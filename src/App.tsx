@@ -43,9 +43,6 @@ import styles from './App.module.css';
 
 gsap.registerPlugin(ScrollTrigger);
 
-const LazySignatureLabB1 = lazy(() =>
-  import('./lab/SignatureLabB1.tsx').then((m) => ({ default: m.SignatureLabB1 })),
-);
 const LazyOpticalCursor = lazy(() =>
   import('./components/ui/OpticalCursor.tsx').then((m) => ({ default: m.OpticalCursor })),
 );
@@ -90,12 +87,6 @@ function PortfolioShell() {
   const sections = useMemo(() => getRegisteredSections(), []);
   const primarySections = useMemo(() => getPrimaryNavSections(), []);
   const [cursorEligible, setCursorEligible] = useState<boolean>(false);
-
-  const labMode = useSyncExternalStore(
-    () => () => {},
-    () => new URLSearchParams(window.location.search).get('lab'),
-    () => null,
-  );
 
   // Sincroniza hardware real, easter eggs y elegibilidad de cursor solo tras hidratar
   useEffect(() => {
@@ -198,82 +189,74 @@ function PortfolioShell() {
       </a>
 
       <OpticalCanvas quality={quality} />
-      {labMode === 'b1' ? (
+      {cursorEligible && !quality.reducedMotion ? (
         <Suspense fallback={null}>
-          <LazySignatureLabB1 reducedMotion={quality.reducedMotion} />
+          <LazyOpticalCursor disabled={quality.reducedMotion} />
         </Suspense>
-      ) : (
-        <>
-          {cursorEligible && !quality.reducedMotion ? (
-            <Suspense fallback={null}>
-              <LazyOpticalCursor disabled={quality.reducedMotion} />
-            </Suspense>
-          ) : null}
+      ) : null}
 
-          <div inert={hasBlockingOverlay}>
-            <SiteHeader
-              primarySections={primarySections}
-              reducedMotion={quality.reducedMotion}
-              indexOpen={indexOpen}
-              onToggleIndex={handleToggleIndex}
-              indexTriggerRef={indexTriggerRef}
-            />
+      <div inert={hasBlockingOverlay}>
+        <SiteHeader
+          primarySections={primarySections}
+          reducedMotion={quality.reducedMotion}
+          indexOpen={indexOpen}
+          onToggleIndex={handleToggleIndex}
+          indexTriggerRef={indexTriggerRef}
+        />
 
-            <main ref={mainRef} id="main-content" className={styles.main}>
-              {sections.map((section) => {
-                const SectionComponent = section.Component;
-                return (
-                  <div key={section.id} className={styles.sectionFrame}>
-                    <SectionComponent
-                      sectionId={section.id}
-                      reducedMotion={quality.reducedMotion}
-                      onOpenWork={handleOpenWork}
-                    />
-                  </div>
-                );
-              })}
-            </main>
+        <main ref={mainRef} id="main-content" className={styles.main}>
+          {sections.map((section) => {
+            const SectionComponent = section.Component;
+            return (
+              <div key={section.id} className={styles.sectionFrame}>
+                <SectionComponent
+                  sectionId={section.id}
+                  reducedMotion={quality.reducedMotion}
+                  onOpenWork={handleOpenWork}
+                />
+              </div>
+            );
+          })}
+        </main>
 
-            <MobileWhatsAppBar hiddenByOverlay={hasBlockingOverlay} />
-          </div>
+        <MobileWhatsAppBar hiddenByOverlay={hasBlockingOverlay} />
+      </div>
 
-          <IndexPanel
-            open={indexOpen}
-            sections={sections}
-            projects={PROJECTS}
+      <IndexPanel
+        open={indexOpen}
+        sections={sections}
+        projects={PROJECTS}
+        reducedMotion={quality.reducedMotion}
+        onClose={handleCloseIndex}
+        onOpenWork={handleOpenWork}
+        returnFocusRef={indexTriggerRef}
+      />
+
+      {activeWorkSlug !== null ? (
+        <Suspense fallback={null}>
+          <LazyCaseStudyPortal
+            slug={activeWorkSlug}
             reducedMotion={quality.reducedMotion}
-            onClose={handleCloseIndex}
+            onClose={handleCloseWork}
             onOpenWork={handleOpenWork}
-            returnFocusRef={indexTriggerRef}
           />
+        </Suspense>
+      ) : null}
 
-          {activeWorkSlug !== null ? (
-            <Suspense fallback={null}>
-              <LazyCaseStudyPortal
-                slug={activeWorkSlug}
-                reducedMotion={quality.reducedMotion}
-                onClose={handleCloseWork}
-                onOpenWork={handleOpenWork}
-              />
-            </Suspense>
-          ) : null}
+      {toast !== null ? (
+        <Suspense fallback={null}>
+          <LazySecretToast reducedMotion={quality.reducedMotion} />
+        </Suspense>
+      ) : null}
 
-          {toast !== null ? (
-            <Suspense fallback={null}>
-              <LazySecretToast reducedMotion={quality.reducedMotion} />
-            </Suspense>
-          ) : null}
-
-          {terminalOpen ? (
-            <Suspense fallback={null}>
-              <LazySecretTerminal
-                reducedMotion={quality.reducedMotion}
-                onOpenWork={handleOpenWork}
-              />
-            </Suspense>
-          ) : null}
-        </>
-      )}
+      {terminalOpen ? (
+        <Suspense fallback={null}>
+          <LazySecretTerminal
+            reducedMotion={quality.reducedMotion}
+            onOpenWork={handleOpenWork}
+          />
+        </Suspense>
+      ) : null}
 
       {quality.debugEnabled ? (
         <Suspense fallback={null}>

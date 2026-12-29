@@ -2,7 +2,15 @@ import { z } from 'zod';
 import { LocalizedTextSchema } from '../content/projects.schema.ts';
 
 export const SectionPolaritySchema = z.enum(['paper', 'obsidian', 'stone']);
-export const SectionMoodSchema = z.enum(['mineral', 'campus', 'bonco', 'stone', 'education', 'dusk']);
+export const SectionMoodSchema = z.enum([
+  'mineral',
+  'bodega',
+  'campus',
+  'bonco',
+  'stone',
+  'education',
+  'dusk',
+]);
 export const SectionNavPlacementSchema = z.enum(['primary', 'index']);
 
 export const MAX_PRIMARY_NAV_ITEMS = 3;

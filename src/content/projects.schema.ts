@@ -31,6 +31,9 @@ export const ProjectEngineeringDecisionSchema = z
 export const ProjectGalleryItemSchema = z
   .object({
     src: z.string().min(1),
+    avifSrc: z.string().min(1).optional(),
+    mobileSrc: z.string().min(1).optional(),
+    mobileAvifSrc: z.string().min(1).optional(),
     alt: LocalizedTextSchema,
     caption: LocalizedTextSchema.optional(),
     width: z.number().int().positive(),
@@ -49,8 +52,18 @@ export const ProjectLinksSchema = z
     { message: 'Project links object must define at least live or repository URL.' },
   );
 
-export const ProjectOpticalMoodSchema = z.enum(['mineral', 'campus', 'bonco', 'dusk']);
-export const ProjectVisualKindSchema = z.enum(['interactive-campus', 'media']);
+export const ProjectOpticalMoodSchema = z.enum([
+  'mineral',
+  'bodega',
+  'campus',
+  'bonco',
+  'dusk',
+]);
+export const ProjectVisualKindSchema = z.enum([
+  'interactive-bodega',
+  'interactive-campus',
+  'media',
+]);
 
 export const ProjectSchema = z
   .object({
@@ -63,6 +76,7 @@ export const ProjectSchema = z
     order: z.number().int().min(0),
     opticalMood: ProjectOpticalMoodSchema,
     visualKind: ProjectVisualKindSchema,
+    statusTag: LocalizedTextSchema.optional(),
     year: z.string().min(1).optional(),
     role: LocalizedTextSchema.optional(),
     category: LocalizedTextSchema,

@@ -41,19 +41,16 @@ export const EN_DICTIONARY: Dictionary = {
     exploreCta: 'See projects',
   },
   works: {
-    titleRegular: 'Featured', // COPY-GEN
-    titleLight: 'projects', // COPY-GEN
-    openCaseStudy: 'View project', // COPY-GEN
-    visitLive: 'Live site', // COPY-GEN
-    featuredTag: 'Main project', // COPY-GEN
-    projectSwitcherLabel: 'Project selector', // COPY-GEN
-    stackNoteLabel: 'Technologies used', // COPY-GEN
-    indexHint: 'Select a project to explore how it works inside.', // COPY-GEN
-    shortSummaries: {
-      campus:
-        'Interactive platform to learn web development by writing real code in the browser.', // COPY-GEN
-      bonco: 'Corporate website for a textile bonding and laminating company.', // COPY-GEN
-    },
+    titleRegular: 'Selected',
+    titleLight: 'projects',
+    openCaseStudy: 'View project',
+    viewFullProject: 'View full project',
+    visitLive: 'Visit site',
+    outsideLabel: 'Outside',
+    insideLabel: 'Inside',
+    viewOfPrefix: 'View of',
+    indexHint:
+      'Every piece has two sides: outside is what people use, inside is how it works.',
     campusWorkbench: {
       statusLabel: 'Campus · Grades 10 & 11', // COPY-GEN
       modePractice: 'How it works', // COPY-GEN

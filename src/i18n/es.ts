@@ -42,19 +42,16 @@ export const ES_DICTIONARY: Dictionary = {
     exploreCta: 'Ver proyectos',
   },
   works: {
-    titleRegular: 'Proyectos', // COPY-GEN
-    titleLight: 'destacados', // COPY-GEN
-    openCaseStudy: 'Ver proyecto', // COPY-GEN
-    visitLive: 'Ir al sitio', // COPY-GEN
-    featuredTag: 'Proyecto principal', // COPY-GEN
-    projectSwitcherLabel: 'Selector de proyectos', // COPY-GEN
-    stackNoteLabel: 'Tecnologías utilizadas', // COPY-GEN
-    indexHint: 'Selecciona un proyecto para explorar cómo funciona por dentro.', // COPY-GEN
-    shortSummaries: {
-      campus:
-        'Plataforma interactiva para aprender programación web escribiendo código real en el navegador.', // COPY-GEN
-      bonco: 'Sitio corporativo para una empresa de bondeados y laminados textiles.', // COPY-GEN
-    },
+    titleRegular: 'Proyectos',
+    titleLight: 'reales',
+    openCaseStudy: 'Ver proyecto',
+    viewFullProject: 'Ver el proyecto completo',
+    visitLive: 'Ir al sitio',
+    outsideLabel: 'Por fuera',
+    insideLabel: 'Por dentro',
+    viewOfPrefix: 'Vista de',
+    indexHint:
+      'Cada pieza tiene dos caras: por fuera lo que usa la gente, por dentro cómo está construido.',
     campusWorkbench: {
       statusLabel: 'Campus · Grados 10° y 11°', // COPY-GEN
       modePractice: 'Cómo funciona', // COPY-GEN

@@ -1,6 +1,13 @@
 export type Polarity = 'paper' | 'obsidian' | 'stone';
 
-export type OpticalMoodId = 'mineral' | 'campus' | 'bonco' | 'stone' | 'education' | 'dusk';
+export type OpticalMoodId =
+  | 'mineral'
+  | 'bodega'
+  | 'campus'
+  | 'bonco'
+  | 'stone'
+  | 'education'
+  | 'dusk';
 
 export interface PolaritySurfaceSpec {
   readonly bg: string;
@@ -99,6 +106,17 @@ export const OPTICAL_MOODS: Readonly<Record<OpticalMoodId, OpticalMoodSpec>> = {
     morphShape: 0.0,
     offsetX: 1.24,
     offsetZ: -0.62,
+  },
+  bodega: {
+    id: 'bodega',
+    core: [0.03, 0.09, 0.10],
+    caustic: [0.34, 0.84, 0.72],
+    sheen: [0.85, 0.96, 0.94],
+    lightMode: 0,
+    iridescenceAmt: 0.26,
+    morphShape: 1.0,
+    offsetX: 1.52,
+    offsetZ: -0.92,
   },
   campus: {
     id: 'campus',

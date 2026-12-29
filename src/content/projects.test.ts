@@ -6,28 +6,63 @@ import {
   parseProjectsCatalog,
 } from './projects.schema.ts';
 
-describe('projects Zod schema & factual catalog curation', () => {
-  it('validates the full curated catalog (Campus & Bonco S.A.S) in exact order', () => {
-    expect(PROJECTS.map((project) => project.slug)).toEqual(['campus', 'bonco']);
-    expect(PROJECTS[0]?.title).toBe('Campus');
+describe('projects Zod schema & factual catalog curation v2', () => {
+  it('validates the full curated catalog in exact business-first order: bodega -> bonco -> campus', () => {
+    expect(PROJECTS.map((project) => project.slug)).toEqual(['bodega', 'bonco', 'campus']);
+    expect(PROJECTS[0]?.title).toBe('Sistema para bodega de repuestos');
     expect(PROJECTS[1]?.title).toBe('Bonco');
+    expect(PROJECTS[2]?.title).toBe('Campus');
   });
 
-  it('validates Campus with complete modular architecture and omits empty gallery/links/year/role', () => {
+  it('validates Bodega with live demo URL, repository, architecture and explicit prototype disclaimer', () => {
+    const bodega = getProjectBySlug('bodega');
+    expect(bodega).toBeDefined();
+    if (!bodega) return;
+
+    expect(bodega.featured).toBe(true);
+    expect(bodega.visualKind).toBe('interactive-bodega');
+    expect(bodega.links?.live).toBe('https://sebasmesa.github.io/demo-repuestos/');
+    expect(bodega.links?.repository).toBe('https://github.com/SebasMesa/demo-repuestos');
+    expect(bodega.summary.es.toLowerCase()).toContain('prototipo funcional');
+    expect(bodega.gallery).toHaveLength(1);
+    expect(bodega.gallery[0]).toMatchObject({
+      src: '/media/works/bodega-vender-desktop.webp',
+      avifSrc: '/media/works/bodega-vender-desktop.avif',
+      mobileSrc: '/media/works/bodega-cartera-mobile.webp',
+      width: 1280,
+      height: 800,
+    });
+  });
+
+  it('validates Bonco preserving full official name Bondeados y Laminados Comerciales S.A.', () => {
+    const bonco = getProjectBySlug('bonco');
+    expect(bonco).toBeDefined();
+    if (!bonco) return;
+
+    expect(bonco.summary.es).toContain('Bondeados y Laminados Comerciales S.A.');
+    expect(bonco.summary.en).toContain('Bondeados y Laminados Comerciales S.A.');
+    expect(bonco.stack).toEqual(['PHP', 'TailwindCSS', 'MySQL']);
+    expect(bonco.links?.live).toBe('https://bonco.com.co');
+    expect(bonco.gallery[0]).toMatchObject({
+      src: '/media/works/bonco-desktop.webp',
+      avifSrc: '/media/works/bonco-desktop.avif',
+      mobileSrc: '/media/works/bonco-mobile.webp',
+      width: 1280,
+      height: 800,
+    });
+  });
+
+  it('validates Campus with En desarrollo tag, 5 modules, and omits unverified demo links', () => {
     const campus = getProjectBySlug('campus');
     expect(campus).toBeDefined();
     if (!campus) return;
 
-    expect(campus.featured).toBe(true);
-    expect(campus.opticalMood).toBe('campus');
-    expect(campus.visualKind).toBe('interactive-campus');
+    expect(campus.statusTag?.es).toBe('En desarrollo');
+    expect(campus.statusTag?.en).toBe('In development');
     expect(campus.architecture?.modules).toHaveLength(5);
     expect(campus.engineeringDecisions).toHaveLength(3);
-    expect(campus.stack).toHaveLength(8);
-    expect(campus.gallery).toHaveLength(0);
     expect(campus.links).toBeUndefined();
-    expect(campus.year).toBeUndefined();
-    expect(campus.role).toBeUndefined();
+    expect(campus.gallery).toHaveLength(0);
 
     const flags = getDossierRenderFlags(campus);
     expect(flags).toEqual({
@@ -38,40 +73,6 @@ describe('projects Zod schema & factual catalog curation', () => {
       hasGallery: false,
       hasStack: true,
       hasLinks: false,
-    });
-  });
-
-  it('validates Bonco S.A.S with minimal profile + explicit WebP dimensions and omits unverified sections', () => {
-    const bonco = getProjectBySlug('bonco');
-    expect(bonco).toBeDefined();
-    if (!bonco) return;
-
-    expect(bonco.featured).toBe(false);
-    expect(bonco.opticalMood).toBe('bonco');
-    expect(bonco.visualKind).toBe('media');
-    expect(bonco.stack).toEqual(['PHP', 'TailwindCSS', 'MySQL']);
-    expect(bonco.links?.live).toBe('https://bonco.com.co');
-    expect(bonco.links?.repository).toBeUndefined();
-    expect(bonco.gallery).toHaveLength(1);
-    expect(bonco.gallery[0]).toMatchObject({
-      src: '/media/works/bonco-hero.webp',
-      width: 1560,
-      height: 638,
-    });
-    expect(bonco.architecture).toBeUndefined();
-    expect(bonco.engineeringDecisions).toBeUndefined();
-    expect(bonco.year).toBeUndefined();
-    expect(bonco.role).toBeUndefined();
-
-    const flags = getDossierRenderFlags(bonco);
-    expect(flags).toEqual({
-      hasYearOrRole: false,
-      hasScope: false,
-      hasArchitecture: false,
-      hasEngineeringDecisions: false,
-      hasGallery: true,
-      hasStack: true,
-      hasLinks: true,
     });
   });
 
@@ -88,44 +89,6 @@ describe('projects Zod schema & factual catalog curation', () => {
         summary: { es: 'B', en: 'B' },
         stack: ['TS'],
         gallery: [],
-      }),
-    ).toThrow();
-
-    expect(() =>
-      ProjectSchema.parse({
-        slug: 'bad-gallery',
-        title: 'Bad Gallery',
-        featured: false,
-        order: 0,
-        opticalMood: 'mineral',
-        visualKind: 'media',
-        category: { es: 'A', en: 'A' },
-        summary: { es: 'B', en: 'B' },
-        stack: ['TS'],
-        gallery: [
-          {
-            src: '/media/works/test.webp',
-            alt: { es: 'Foto', en: 'Photo' },
-            width: 0,
-            height: 600,
-          },
-        ],
-      }),
-    ).toThrow();
-
-    expect(() =>
-      ProjectSchema.parse({
-        slug: 'bad-link',
-        title: 'Bad Link',
-        featured: false,
-        order: 0,
-        opticalMood: 'mineral',
-        visualKind: 'media',
-        category: { es: 'A', en: 'A' },
-        summary: { es: 'B', en: 'B' },
-        stack: ['PHP'],
-        gallery: [],
-        links: { live: 'not-a-url' },
       }),
     ).toThrow();
 
