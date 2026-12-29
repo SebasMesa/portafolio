@@ -39,9 +39,13 @@
   font-family: var(--font-body);
   font-size: var(--text-body);
   line-height: 1.5;
+  color: var(--ink-secondary);
+  max-inline-size: 40ch;
+}
+
+:global([data-polarity='obsidian']) .indexHint {
   color: rgba(244, 244, 240, 0.78);
   text-shadow: 0 2px 16px rgba(7, 8, 10, 0.85);
-  max-inline-size: 40ch;
 }
 
 .piecesStack {

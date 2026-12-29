@@ -21,6 +21,8 @@
   height: 100%;
   object-fit: cover;
   object-position: top left;
+  transform: scale(1.018);
+  transform-origin: top left;
 }
 
 .body {
@@ -151,6 +153,7 @@
 
   .mediaImg {
     object-position: top center;
+    transform: none;
   }
 
   .actions {

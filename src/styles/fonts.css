@@ -26,9 +26,9 @@
 @font-face {
   font-family: 'Satoshi Fallback';
   src: local('Segoe UI'), local('Arial'), local('Helvetica Neue');
-  size-adjust: 100%;
-  ascent-override: 96%;
-  descent-override: 24%;
+  size-adjust: 93%;
+  ascent-override: 95%;
+  descent-override: 23%;
   line-gap-override: 0%;
 }
 
@@ -48,4 +48,13 @@
   font-weight: 100 800;
   font-style: normal;
   font-display: swap;
+}
+
+@font-face {
+  font-family: 'JetBrains Fallback';
+  src: local('Consolas'), local('Courier New'), monospace;
+  size-adjust: 106%;
+  ascent-override: 96%;
+  descent-override: 24%;
+  line-gap-override: 0%;
 }

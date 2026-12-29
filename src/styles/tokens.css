@@ -3,7 +3,7 @@
   --font-display: 'Cabinet Grotesk', 'Cabinet Fallback', system-ui, sans-serif;
   --font-signature: 'Syne', 'Cabinet Grotesk', system-ui, sans-serif;
   --font-body: 'Satoshi', 'Satoshi Fallback', system-ui, -apple-system, sans-serif;
-  --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, monospace;
+  --font-mono: 'JetBrains Mono', 'JetBrains Fallback', ui-monospace, SFMono-Regular, monospace;
 
   /* Curvas y duraciones calibradas (Emil Kowalski / Apple Craft) */
   --ease-out: cubic-bezier(0.23, 1, 0.32, 1);

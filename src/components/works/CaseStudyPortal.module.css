@@ -53,6 +53,7 @@
 }
 
 .closeBtn {
+  min-height: 44px;
   padding: 0.5rem 1.05rem;
   border-radius: 999px;
   border: 1px solid rgba(10, 11, 14, 0.22);
@@ -241,7 +242,7 @@
 }
 
 .stackRow li:not(:first-child)::before {
-  content: '·';
+  content: '\00b7';
   margin-right: 0.7rem;
   opacity: 0.4;
 }

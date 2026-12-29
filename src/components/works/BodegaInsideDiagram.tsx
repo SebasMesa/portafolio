@@ -69,7 +69,7 @@ const BODEGA_STEPS: readonly BodegaStepData[] = [
     },
     detail: {
       es: 'El saldo de cartera se deriva directamente de las facturas abiertas del cliente: nunca existe un total duplicado aparte.',
-      en: 'Customer debt is derived directly from open invoices—no duplicate manual total can drift out of sync.',
+      en: 'Customer debt is derived directly from open invoices: no duplicate manual total can drift out of sync.',
     },
     inventoryValue: '46 u.',
     inventoryDelta: { es: 'sin cambios', en: 'unchanged' },
@@ -294,7 +294,7 @@ export function BodegaInsideDiagram({
             onClick={onOpenCaseStudy}
           >
             <span>{caseStudyLabel}</span>
-            <span aria-hidden="true">↗</span>
+            <span aria-hidden="true">→</span>
           </button>
         ) : null}
       </footer>

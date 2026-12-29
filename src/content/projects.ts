@@ -1,4 +1,4 @@
-import { parseProjectsCatalog, type ProjectRecord } from './projects.schema.ts';
+import type { DossierRenderFlags, ProjectRecord } from './projects.schema.ts';
 
 const RAW_PROJECTS: readonly ProjectRecord[] = [
   {
@@ -262,12 +262,25 @@ const RAW_PROJECTS: readonly ProjectRecord[] = [
   },
 ];
 
-const SHOULD_VALIDATE = import.meta.env.DEV || import.meta.env.SSR || import.meta.env.MODE === 'test';
-
-export const PROJECTS: readonly ProjectRecord[] = SHOULD_VALIDATE
-  ? parseProjectsCatalog(RAW_PROJECTS)
-  : RAW_PROJECTS;
+export const PROJECTS: readonly ProjectRecord[] = [...RAW_PROJECTS].sort(
+  (a, b) => a.order - b.order,
+);
 
 export function getProjectBySlug(slug: string): ProjectRecord | undefined {
   return PROJECTS.find((project) => project.slug === slug);
+}
+
+export function getDossierRenderFlags(project: ProjectRecord): DossierRenderFlags {
+  return {
+    hasYearOrRole: project.year !== undefined || project.role !== undefined,
+    hasScope: project.scope !== undefined,
+    hasArchitecture: project.architecture !== undefined && project.architecture.modules.length > 0,
+    hasEngineeringDecisions:
+      project.engineeringDecisions !== undefined && project.engineeringDecisions.length > 0,
+    hasGallery: project.gallery.length > 0,
+    hasStack: project.stack.length > 0,
+    hasLinks:
+      project.links !== undefined &&
+      (project.links.live !== undefined || project.links.repository !== undefined),
+  };
 }

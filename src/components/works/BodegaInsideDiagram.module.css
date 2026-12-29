@@ -225,6 +225,7 @@
   font-family: var(--font-mono);
   font-size: 0.72rem;
   color: var(--ink-secondary);
+  white-space: nowrap;
 }
 
 .metricVal {
@@ -283,9 +284,10 @@
   content: '';
   position: absolute;
   left: 0;
-  top: 0.6em;
+  top: 0.56em;
   width: 5px;
-  height: 1px;
+  height: 5px;
+  border-radius: 999px;
   background-color: var(--ink-accent);
 }
 

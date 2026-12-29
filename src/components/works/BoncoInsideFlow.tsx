@@ -223,7 +223,7 @@ export function BoncoInsideFlow({ onOpenCaseStudy, caseStudyLabel }: BoncoInside
             onClick={onOpenCaseStudy}
           >
             <span>{caseStudyLabel}</span>
-            <span aria-hidden="true">↗</span>
+            <span aria-hidden="true">→</span>
           </button>
         ) : null}
       </footer>

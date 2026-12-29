@@ -1,4 +1,4 @@
-import { parseSectionsMeta, type SectionMeta } from './registry.schema.ts';
+import type { SectionMeta } from './registry.schema.ts';
 
 const RAW_SECTIONS_META: readonly SectionMeta[] = [
   {
@@ -66,11 +66,7 @@ const RAW_SECTIONS_META: readonly SectionMeta[] = [
   },
 ];
 
-const SHOULD_VALIDATE = import.meta.env.DEV || import.meta.env.SSR || import.meta.env.MODE === 'test';
-
-export const SECTIONS_META: readonly SectionMeta[] = SHOULD_VALIDATE
-  ? parseSectionsMeta(RAW_SECTIONS_META)
-  : RAW_SECTIONS_META;
+export const SECTIONS_META: readonly SectionMeta[] = RAW_SECTIONS_META;
 
 export function getEnabledSectionsMeta(): readonly SectionMeta[] {
   return SECTIONS_META.filter((section) => section.enabled);

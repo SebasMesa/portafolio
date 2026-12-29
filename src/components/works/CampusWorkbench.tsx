@@ -86,7 +86,7 @@ export function CampusWorkbench({
             onClick={onOpenCaseStudy}
           >
             <span>{caseStudyLabel}</span>
-            <span aria-hidden="true">↗</span>
+            <span aria-hidden="true">→</span>
           </button>
         ) : null}
       </div>
@@ -97,28 +97,27 @@ export function CampusWorkbench({
             <div className={styles.stepsCol}>
               <p className={styles.hintText}>{wb.stepsHint}</p>
 
-              <ol className={styles.ledgerList} role="tablist" aria-label={wb.stepsHint}>
+              <div className={styles.ledgerList} role="tablist" aria-label={wb.stepsHint}>
                 {wb.lessons.map((lesson, idx) => {
                   const isSelected = idx === lessonIdx;
                   return (
-                    <li key={lesson.id} className={styles.ledgerItem}>
-                      <button
-                        type="button"
-                        role="tab"
-                        aria-selected={isSelected}
-                        className={styles.ledgerBtn}
-                        data-active={isSelected ? 'true' : 'false'}
-                        onClick={() => {
-                          setLessonIdx(idx);
-                        }}
-                      >
-                        <span className={styles.ledgerIndex}>{lesson.index}</span>
-                        <span className={styles.ledgerTitle}>{lesson.label}</span>
-                      </button>
-                    </li>
+                    <button
+                      key={lesson.id}
+                      type="button"
+                      role="tab"
+                      aria-selected={isSelected}
+                      className={styles.ledgerBtn}
+                      data-active={isSelected ? 'true' : 'false'}
+                      onClick={() => {
+                        setLessonIdx(idx);
+                      }}
+                    >
+                      <span className={styles.ledgerIndex}>{lesson.index}</span>
+                      <span className={styles.ledgerTitle}>{lesson.label}</span>
+                    </button>
                   );
                 })}
-              </ol>
+              </div>
 
               <div className={styles.stepExplain} role="tabpanel">
                 <h4 className={styles.explainTitle}>{activeLesson.title}</h4>

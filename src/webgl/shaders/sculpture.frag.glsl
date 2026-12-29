@@ -64,8 +64,8 @@ vec3 getSculptureCenter() {
   float heroFactor = clamp(1.0 - abs(uMorphShape - 0.0), 0.0, 1.0);
   float portrait = getPortraitFactor() * heroFactor;
   float cx = mix(uSculptureOffset.x, 0.0, portrait);
-  float cy = mix(0.06, 1.98, portrait);
-  float cz = uSculptureOffset.y - portrait * 2.35;
+  float cy = mix(0.06, 2.78, portrait);
+  float cz = uSculptureOffset.y - portrait * 2.90;
   return vec3(cx, cy, cz);
 }
 
@@ -283,7 +283,8 @@ void main() {
   vec3 bgColor = mix(darkBg, lightBg, bgLightCurve);
 
   vec3 ro = vec3(uPointer.x * 0.28, uPointer.y * 0.18 - uScrollProgress * 0.15, 4.65);
-  vec3 ta = vec3(scCenter.x * 0.22, scCenter.y * 0.12, 0.0);
+  float heroPortrait = getPortraitFactor() * heroFactor;
+  vec3 ta = vec3(scCenter.x * 0.22, mix(scCenter.y * 0.12, 0.0, heroPortrait), 0.0);
   vec3 ww = normalize(ta - ro);
   vec3 uu = normalize(cross(ww, vec3(0.0, 1.0, 0.0)));
   vec3 vv = normalize(cross(uu, ww));

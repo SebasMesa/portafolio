@@ -17,6 +17,10 @@ body {
   overflow-x: clip;
 }
 
+section[id] {
+  scroll-margin-top: 4.75rem;
+}
+
 ::selection {
   background-color: var(--selection-bg);
   color: var(--selection-ink);

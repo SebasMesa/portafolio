@@ -86,8 +86,7 @@
   line-height: 1.1;
   letter-spacing: -0.03em;
   color: var(--ink-primary);
-  max-inline-size: 24ch;
-  text-wrap: balance;
+  max-width: 34rem;
 }
 
 @media (hover: hover) and (pointer: fine) {

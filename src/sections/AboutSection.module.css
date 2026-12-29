@@ -28,8 +28,8 @@
   font-weight: 200;
   line-height: 0.85;
   letter-spacing: -0.04em;
-  color: var(--ink-primary);
-  opacity: 0.14;
+  color: var(--ink-secondary);
+  opacity: 0.72;
   user-select: none;
 }
 

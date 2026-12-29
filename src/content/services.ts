@@ -1,9 +1,4 @@
-import {
-  ProcessStepSchema,
-  ServiceRowSchema,
-  type ProcessStep,
-  type ServiceRow,
-} from './services.schema.ts';
+import type { ProcessStep, ServiceRow } from './services.schema.ts';
 
 const RAW_SERVICES: readonly ServiceRow[] = [
   {
@@ -90,12 +85,6 @@ const RAW_PROCESS_STEPS: readonly ProcessStep[] = [
   },
 ];
 
-const SHOULD_VALIDATE = import.meta.env.DEV || import.meta.env.SSR || import.meta.env.MODE === 'test';
+export const SERVICES: readonly ServiceRow[] = RAW_SERVICES;
 
-export const SERVICES: readonly ServiceRow[] = SHOULD_VALIDATE
-  ? RAW_SERVICES.map((row) => ServiceRowSchema.parse(row))
-  : RAW_SERVICES;
-
-export const PROCESS_STEPS: readonly ProcessStep[] = SHOULD_VALIDATE
-  ? RAW_PROCESS_STEPS.map((step) => ProcessStepSchema.parse(step))
-  : RAW_PROCESS_STEPS;
+export const PROCESS_STEPS: readonly ProcessStep[] = RAW_PROCESS_STEPS;

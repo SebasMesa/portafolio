@@ -19,6 +19,14 @@
 }
 
 .workbench[data-embedded='true'] {
+  --wb-bg: var(--surface-bg);
+  --wb-surface: var(--surface-card);
+  --wb-panel: var(--surface-elevated);
+  --wb-ink: var(--ink-primary);
+  --wb-muted: var(--ink-secondary);
+  --wb-border: var(--surface-hairline);
+  --wb-accent: var(--ink-accent);
+
   border: 0;
   border-radius: 0;
   background-color: transparent;
@@ -145,19 +153,18 @@
   border-top: 1px solid var(--wb-border);
 }
 
-.ledgerItem {
-  border-bottom: 1px solid var(--wb-border);
-}
-
 .ledgerBtn {
   width: 100%;
+  min-height: 44px;
   display: grid;
   grid-template-columns: 2.2rem minmax(0, 1fr);
   gap: 0.6rem;
   align-items: center;
   padding: 0.72rem 0.25rem;
+  border-bottom: 1px solid var(--wb-border);
   text-align: left;
   color: var(--wb-muted);
+  cursor: pointer;
   transition: color 180ms var(--ease-out);
 }
 
@@ -227,13 +234,18 @@
 }
 
 .layoutToggle {
-  padding: 0.34rem 0.78rem;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 44px;
+  padding: 0.45rem 0.9rem;
   border-radius: 999px;
   border: 1px solid var(--wb-border);
   background-color: var(--wb-panel);
   color: var(--wb-ink);
   font-family: var(--font-mono);
-  font-size: 0.6875rem;
+  font-size: 0.72rem;
+  cursor: pointer;
   transition:
     border-color 180ms ease,
     transform var(--dur-press) var(--ease-out);
@@ -244,9 +256,16 @@
 }
 
 .browserMock {
+  --wb-ink: #f4f4f0;
+  --wb-muted: #b0b6c2;
+  --wb-border: rgba(244, 244, 240, 0.16);
+  --wb-accent: #8edcb9;
+  --wb-panel: rgba(244, 244, 240, 0.06);
+
   border-radius: 10px;
   border: 1px solid var(--wb-border);
-  background-color: rgba(8, 10, 14, 0.7);
+  background-color: #0b0e14;
+  color: var(--wb-ink);
   padding: 0.95rem 1rem;
   display: flex;
   flex-direction: column;

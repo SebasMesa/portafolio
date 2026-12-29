@@ -16,34 +16,46 @@ export function MobileWhatsAppBar({ hiddenByOverlay }: MobileWhatsAppBarProps) {
   const { dict } = useI18n();
   const [heroCtaVisible, setHeroCtaVisible] = useState<boolean>(true);
   const [contactVisible, setContactVisible] = useState<boolean>(false);
+  const [scrolledPastTop, setScrolledPastTop] = useState<boolean>(false);
 
   useEffect(() => {
-    if (typeof IntersectionObserver === 'undefined') return;
-    const heroCta = document.getElementById('hero-whatsapp-cta');
-    const contactEl = document.getElementById('contact');
+    if (typeof window === 'undefined') return;
 
-    const observer = new IntersectionObserver(
-      (entries) => {
-        for (const entry of entries) {
-          if (entry.target === heroCta) {
-            setHeroCtaVisible(entry.isIntersecting);
-          } else if (entry.target === contactEl) {
-            setContactVisible(entry.isIntersecting);
+    const onScroll = () => {
+      setScrolledPastTop(window.scrollY > 140);
+    };
+    onScroll();
+    window.addEventListener('scroll', onScroll, { passive: true });
+
+    let observer: IntersectionObserver | null = null;
+    if (typeof IntersectionObserver !== 'undefined') {
+      const heroCta = document.getElementById('hero-whatsapp-cta');
+      const contactEl = document.getElementById('contact');
+
+      observer = new IntersectionObserver(
+        (entries) => {
+          for (const entry of entries) {
+            if (entry.target === heroCta) {
+              setHeroCtaVisible(entry.isIntersecting);
+            } else if (entry.target === contactEl) {
+              setContactVisible(entry.isIntersecting);
+            }
           }
-        }
-      },
-      { threshold: 0.05 },
-    );
+        },
+        { threshold: 0.05 },
+      );
 
-    if (heroCta !== null) observer.observe(heroCta);
-    if (contactEl !== null) observer.observe(contactEl);
+      if (heroCta !== null) observer.observe(heroCta);
+      if (contactEl !== null) observer.observe(contactEl);
+    }
 
     return () => {
-      observer.disconnect();
+      window.removeEventListener('scroll', onScroll);
+      observer?.disconnect();
     };
   }, []);
 
-  const visible = !hiddenByOverlay && !heroCtaVisible && !contactVisible;
+  const visible = !hiddenByOverlay && scrolledPastTop && !heroCtaVisible && !contactVisible;
   const href = `https://wa.me/${AUTHOR_PROFILE.whatsappNumber}?text=${encodeURIComponent(dict.hero.whatsappDefaultMessage)}`;
 
   return (

@@ -179,8 +179,8 @@
   min-height: 48px;
   padding: 0.72rem 1.5rem;
   border-radius: 999px;
-  border: 1px solid var(--ink-accent);
-  background-color: var(--ink-accent);
+  border: 1px solid #8edcb9;
+  background-color: #8edcb9;
   color: #07080a;
   font-family: var(--font-body);
   font-size: 0.96rem;
@@ -214,7 +214,9 @@
 }
 
 .emailButton {
-  display: inline-block;
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
   max-width: 100%;
   text-align: left;
   font-family: var(--font-display);
@@ -225,7 +227,7 @@
   overflow-wrap: anywhere;
   color: var(--ink-primary);
   border-bottom: 1px solid var(--surface-hairline);
-  padding-bottom: 0.25rem;
+  padding-block: 0.35rem;
   cursor: pointer;
   transition:
     border-color var(--dur-ui) var(--ease-out),

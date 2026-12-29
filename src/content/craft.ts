@@ -1,19 +1,5 @@
-import { z } from 'zod';
-import { LocalizedTextSchema } from './projects.schema.ts';
-
-export const CraftTechItemSchema = z.union([z.string().min(1), LocalizedTextSchema]);
-
-export const CraftBandSchema = z
-  .object({
-    id: z.string().min(1),
-    index: z.string().min(2),
-    title: LocalizedTextSchema,
-    description: LocalizedTextSchema,
-    technologies: z.array(CraftTechItemSchema).min(1),
-  })
-  .strict();
-
-export type CraftBand = z.output<typeof CraftBandSchema>;
+import type { CraftBand } from './craft.schema.ts';
+export type { CraftBand };
 
 const RAW_CRAFT_BANDS: readonly CraftBand[] = [
   {
@@ -99,8 +85,4 @@ const RAW_CRAFT_BANDS: readonly CraftBand[] = [
   },
 ];
 
-const SHOULD_VALIDATE = import.meta.env.DEV || import.meta.env.SSR || import.meta.env.MODE === 'test';
-
-export const CRAFT_BANDS: readonly CraftBand[] = SHOULD_VALIDATE
-  ? RAW_CRAFT_BANDS.map((band) => CraftBandSchema.parse(band))
-  : RAW_CRAFT_BANDS;
+export const CRAFT_BANDS: readonly CraftBand[] = RAW_CRAFT_BANDS;

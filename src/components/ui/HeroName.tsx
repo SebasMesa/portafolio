@@ -44,11 +44,8 @@ export function HeroName({
       data-motion={reducedMotion ? 'reduced' : 'full'}
     >
       <h1 id="hero-display-heading" className={styles.heading}>
-        <span
-          className={styles.nameBlock}
-          aria-label={`${firstName} ${lastName}.`}
-          onClick={onTitleClick}
-        >
+        <span className={styles.nameBlock} onClick={onTitleClick}>
+          <span className="sr-only">{`${firstName} ${lastName}. `}</span>
           <span aria-hidden="true" className={styles.line}>
             {firstChars.map((c, i) => renderChar(c, i, `f-${String(i)}`))}
           </span>

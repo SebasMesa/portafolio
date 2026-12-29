@@ -236,14 +236,14 @@
   font-family: var(--font-body);
   font-size: clamp(0.98rem, 1.08vw, 1.08rem);
   font-weight: 500;
-  color: rgba(244, 244, 240, 0.88);
+  color: var(--ink-primary);
 }
 
 .summary {
   font-family: var(--font-body);
   font-size: var(--text-body);
   line-height: 1.62;
-  color: rgba(244, 244, 240, 0.72);
+  color: var(--ink-secondary);
   max-inline-size: 52ch;
 }
 

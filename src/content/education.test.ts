@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { EDUCATION_MILESTONES, EducationMilestoneSchema } from './education.ts';
+import { EDUCATION_MILESTONES } from './education.ts';
+import { EducationMilestoneSchema } from './education.schema.ts';
 
 describe('education Zod schema & verified academic milestones', () => {
   it('contains official Fundación de Educación Superior San José (untranslated) and Pascual Bravo milestones', () => {
