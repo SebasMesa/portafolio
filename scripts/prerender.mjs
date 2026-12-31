@@ -16,7 +16,7 @@ let html = template.replace('<div id="root"></div>', `<div id="root">${appHtml}<
 
 // La hoja de estilos principal pesa poco (~10 KB comprimida): se incrusta para ahorrar una ida y vuelta.
 const cssMatch = html.match(/<link rel="stylesheet" crossorigin href="([^"]+\.css)">/);
-if (cssMatch !== null) {
+if (cssMatch !== null && process.env.NO_INLINE_CSS !== '1') {
   const base = process.env.VITE_BASE_PATH ?? '/';
   const rel = cssMatch[1].startsWith(base) ? cssMatch[1].slice(base.length) : cssMatch[1].replace(/^\//, '');
   const css = await readFile(resolve(dist, rel), 'utf8');
