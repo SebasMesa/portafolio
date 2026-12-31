@@ -62,7 +62,7 @@ vec3 getSculptureCenter() {
   float heroFactor = clamp(1.0 - abs(uMorphShape - 0.0), 0.0, 1.0);
   float portrait = getPortraitFactor() * heroFactor;
   float cx = mix(uSculptureOffset.x, 0.04, portrait);
-  float cy = mix(0.06, 1.28, portrait);
+  float cy = mix(0.06, 1.46, portrait);
   float cz = uSculptureOffset.y - portrait * 1.15;
   return vec3(cx, cy, cz);
 }

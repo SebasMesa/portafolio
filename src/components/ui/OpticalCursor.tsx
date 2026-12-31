@@ -52,10 +52,8 @@ export function OpticalCursor({ disabled }: OpticalCursorProps) {
   const { activeWorkSlug } = useAtmosphere();
   const { terminalOpen } = useEasterEggState();
 
-  const [finePointer, setFinePointer] = useState<boolean>(() => {
-    if (typeof window === 'undefined' || typeof window.matchMedia !== 'function') return false;
-    return window.matchMedia('(hover: hover) and (pointer: fine)').matches;
-  });
+  // Empieza en false para que el HTML del servidor y la primera pintura del navegador coincidan.
+  const [finePointer, setFinePointer] = useState<boolean>(false);
 
   const coreRef = useRef<HTMLDivElement | null>(null);
   const ringRef = useRef<HTMLDivElement | null>(null);
@@ -92,6 +90,7 @@ export function OpticalCursor({ disabled }: OpticalCursorProps) {
   useEffect(() => {
     if (typeof window === 'undefined' || typeof window.matchMedia !== 'function') return;
     const mq = window.matchMedia('(hover: hover) and (pointer: fine)');
+    setFinePointer(mq.matches);
     const onChange = (event: MediaQueryListEvent) => {
       setFinePointer(event.matches);
     };

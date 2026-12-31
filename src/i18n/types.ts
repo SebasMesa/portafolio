@@ -19,6 +19,21 @@ export interface BoncoLayerSpec {
   readonly description: string;
 }
 
+export interface BodegaStepSpec {
+  readonly id: string;
+  readonly label: string;
+  readonly title: string;
+  readonly detail: string;
+  readonly figureLabel: string;
+  readonly figureFrom: string;
+  readonly figureTo: string;
+}
+
+export interface ContactStepSpec {
+  readonly title: string;
+  readonly detail: string;
+}
+
 export interface Dictionary {
   readonly localeCode: Locale;
   readonly htmlTitle: string;
@@ -28,11 +43,12 @@ export interface Dictionary {
     readonly languageSwitchLabel: string;
     readonly languageChangedTo: string;
     readonly contactAction: string;
-  };
-  readonly dock: {
     readonly navAriaLabel: string;
     readonly menuOpenLabel: string;
     readonly menuCloseLabel: string;
+    readonly menuLabel: string;
+    readonly menuSectionsLabel: string;
+    readonly menuContactLabel: string;
   };
   readonly cursor: {
     readonly open: string;
@@ -47,6 +63,7 @@ export interface Dictionary {
     readonly lastName: string;
     readonly roleLead: string;
     readonly statement: string;
+    readonly whatsappCta: string;
     readonly exploreCta: string;
   };
   readonly works: {
@@ -54,11 +71,16 @@ export interface Dictionary {
     readonly titleLight: string;
     readonly openCaseStudy: string;
     readonly visitLive: string;
-    readonly featuredTag: string;
-    readonly projectSwitcherLabel: string;
-    readonly stackNoteLabel: string;
+    readonly tryDemo: string;
     readonly indexHint: string;
-    readonly shortSummaries: Readonly<Record<string, string>>;
+    readonly bodegaFlow: {
+      readonly heading: string;
+      readonly intro: string;
+      readonly stepsLabel: string;
+      readonly steps: readonly BodegaStepSpec[];
+      readonly rulesHeading: string;
+      readonly rules: readonly string[];
+    };
     readonly campusWorkbench: {
       readonly statusLabel: string;
       readonly modePractice: string;
@@ -85,8 +107,8 @@ export interface Dictionary {
     readonly titleRegular: string;
     readonly titleLight: string;
     readonly manifesto: string;
-    readonly expandLabel: string;
-    readonly collapseLabel: string;
+    readonly plainColumn: string;
+    readonly technicalColumn: string;
   };
   readonly education: {
     readonly titleRegular: string;
@@ -95,11 +117,14 @@ export interface Dictionary {
   readonly about: {
     readonly titleRegular: string;
     readonly titleLight: string;
-    readonly extensionNote: string;
   };
   readonly contact: {
     readonly titleRegular: string;
     readonly titleLight: string;
+    readonly lead: string;
+    readonly whatsappMessage: string;
+    readonly stepsHeading: string;
+    readonly steps: readonly ContactStepSpec[];
     readonly orbCopy: string;
     readonly orbCopied: string;
     readonly orbCopiedAgain: string;
@@ -127,6 +152,8 @@ export interface Dictionary {
     readonly linksLabel: string;
     readonly liveLinkLabel: string;
     readonly repositoryLinkLabel: string;
+    readonly tryDemoLabel: string;
+    readonly mobileViewLabel: string;
     readonly nextWorkLabel: string;
     readonly notFoundTitle: string;
     readonly notFoundBody: string;

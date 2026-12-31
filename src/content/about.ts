@@ -36,7 +36,7 @@ const RAW_ABOUT_FACTS: readonly AboutFact[] = [
   {
     key: 'practice',
     label: { es: 'Rol', en: 'Role' }, // COPY-GEN
-    value: { es: 'Desarrollo web y automatización', en: 'Web development & automation' },
+    value: { es: 'Páginas web, sistemas y automatizaciones', en: 'Websites, systems and automations' },
   },
   {
     key: 'location',
@@ -57,28 +57,28 @@ const RAW_ABOUT_FACTS: readonly AboutFact[] = [
  */
 const RAW_ABOUT_BLOCKS: readonly AboutBlock[] = [
   {
-    id: 'craft-ethos',
+    id: 'who',
     kind: 'essay',
     heading: {
-      es: 'Arquitectura sólida por dentro, detalle visual por fuera.',
-      en: 'Solid architecture underneath, visual care on top.',
-    }, // COPY-GEN
+      es: 'Sólido por dentro, cuidado por fuera.',
+      en: 'Solid inside, polished outside.',
+    },
     body: {
-      es: 'Me gusta construir aplicaciones completas donde tanto el modelo de datos como la interfaz respondan bien: código limpio en el backend, buena tipografía, animaciones con propósito y rendimiento real en cualquier dispositivo.',
-      en: 'I enjoy building end-to-end applications where both the data layer and the interface feel right: clean backend architecture, sharp typography, purposeful motion, and real performance across devices.',
-    }, // COPY-GEN
+      es: 'Soy Sebastian, desarrollador en Medellín. Aprendí construyendo y hoy estudio Ingeniería de Sistemas. Me importa que lo que no se ve esté tan bien hecho como lo que se ve: datos ordenados, cuentas que cuadran y pantallas que cualquiera entiende a la primera.',
+      en: 'I’m Sebastian, a developer in Medellín. I learned by building things, and today I study Systems Engineering. I care that what you can’t see is as well made as what you can: tidy data, numbers that add up and screens anyone understands at first glance.',
+    },
   },
   {
-    id: 'execution-standard',
+    id: 'how',
     kind: 'principles',
     heading: {
-      es: 'Código claro, medidas reales y enfoque práctico.',
-      en: 'Clear code, real measurements, practical mindset.',
-    }, // COPY-GEN
+      es: 'Cómo trabajo contigo.',
+      en: 'How I work with you.',
+    },
     body: {
-      es: 'Cada decisión, desde una política RLS en PostgreSQL hasta un shader o una transición CSS, busca que el producto sea rápido, accesible y fácil de mantener para quien venga después.',
-      en: 'Every engineering choice, from a PostgreSQL RLS policy to a shader or CSS transition, aims to keep the product fast, accessible, and easy for any engineer to maintain.',
-    }, // COPY-GEN
+      es: 'Te hablo sin tecnicismos, te muestro avances que puedes probar desde tu celular y no doy nada por terminado hasta que funciona bien en cualquier pantalla.',
+      en: 'I explain things without jargon, show you progress you can try on your phone and don’t call anything finished until it works well on every screen.',
+    },
   },
 ];
 

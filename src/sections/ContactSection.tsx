@@ -4,6 +4,7 @@ import { gsap } from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { KineticHeadline } from '../components/ui/KineticHeadline.tsx';
 import { MagneticButton } from '../components/ui/MagneticButton.tsx';
+import { buildWhatsAppUrl } from '../components/ui/whatsapp.ts';
 import { AUTHOR_PROFILE } from '../content/about.ts';
 import { recordCopyStreak } from '../easterEggs/easterEggStore.ts';
 import { useI18n } from '../i18n/useI18n.ts';
@@ -145,6 +146,23 @@ export function ContactSection({ sectionId, reducedMotion }: SectionComponentPro
           </MagneticButton>
         </div>
 
+        <p className={styles.lead}>{dict.contact.lead}</p>
+
+        <div className={styles.ctaRow}>
+          <a
+            href={buildWhatsAppUrl(AUTHOR_PROFILE.whatsappNumber, dict.contact.whatsappMessage)}
+            target="_blank"
+            rel="noopener noreferrer"
+            className={styles.whatsappCta}
+            data-cursor="visit"
+          >
+            {dict.contact.whatsappLabel} <span aria-hidden="true">↗</span>
+          </a>
+          <a href={`mailto:${AUTHOR_PROFILE.email}`} className={styles.directLink} data-cursor="visit">
+            {dict.contact.emailLinkLabel}
+          </a>
+        </div>
+
         <div className={styles.emailWrap}>
           <button
             type="button"
@@ -166,27 +184,23 @@ export function ContactSection({ sectionId, reducedMotion }: SectionComponentPro
               {feedbackText}
             </span>
           </div>
+        </div>
 
-          <div className={styles.directLinks}>
-            <a
-              href={`mailto:${AUTHOR_PROFILE.email}`}
-              className={styles.directLink}
-              data-cursor="visit"
-            >
-              {dict.contact.emailLinkLabel} ↗
-            </a>
-            {AUTHOR_PROFILE.whatsappNumber !== '' ? (
-              <a
-                href={`https://wa.me/${AUTHOR_PROFILE.whatsappNumber}`}
-                target="_blank"
-                rel="noopener noreferrer"
-                className={styles.directLink}
-                data-cursor="visit"
-              >
-                {dict.contact.whatsappLabel} ↗
-              </a>
-            ) : null}
-          </div>
+        <div className={styles.steps}>
+          <h3 className={styles.stepsHeading}>{dict.contact.stepsHeading}</h3>
+          <ol className={styles.stepsList}>
+            {dict.contact.steps.map((step, i) => (
+              <li key={step.title} className={styles.step}>
+                <span aria-hidden="true" className={styles.stepNumber}>
+                  {i + 1}
+                </span>
+                <p>
+                  <strong className={styles.stepTitle}>{step.title}.</strong>{' '}
+                  <span className={styles.stepDetail}>{step.detail}</span>
+                </p>
+              </li>
+            ))}
+          </ol>
         </div>
       </div>
 

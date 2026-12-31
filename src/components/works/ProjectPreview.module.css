@@ -1,0 +1,38 @@
+.image {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.inlinePicture {
+  display: block;
+}
+
+.snippet {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 1.1rem;
+  padding: clamp(1.4rem, 4vw, 2.6rem);
+  aspect-ratio: 16 / 10;
+  background-color: #f6f7f4;
+  color: #0a0c10;
+}
+
+.code {
+  margin: 0;
+  font-family: var(--font-mono);
+  font-size: clamp(0.8rem, 1.4vw, 1.05rem);
+  line-height: 1.75;
+  white-space: pre-wrap;
+}
+
+.tag {
+  color: #05694e;
+}
+
+.check {
+  font-family: var(--font-mono);
+  font-size: 0.8rem;
+  color: #05694e;
+}

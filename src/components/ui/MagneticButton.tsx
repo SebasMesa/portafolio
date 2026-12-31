@@ -1,5 +1,5 @@
-import { useEffect, useRef, useState, type ReactNode } from 'react';
-import { motion, useMotionValue, useSpring } from 'motion/react';
+import { useEffect, useRef, type ReactNode } from 'react';
+import { gsap } from 'gsap';
 import styles from './MagneticButton.module.css';
 
 interface BaseMagneticProps {
@@ -25,75 +25,83 @@ interface MagneticAsLinkProps extends BaseMagneticProps {
 
 export type MagneticButtonProps = MagneticAsButtonProps | MagneticAsLinkProps;
 
-const SPRING_CONFIG = { stiffness: 260, damping: 18, mass: 0.45 };
-
 /**
- * Elemento magnético de doble capa (exterior 0.34x, interior 0.56x) con física de resorte Apple/Motion.
- * Se activa exclusivamente en punteros finos sin movimiento reducido.
+ * Botón magnético de dos capas (exterior e interior) con un resorte amortiguado.
+ * Solo con puntero fino y sin movimiento reducido. Sin dependencias de animación:
+ * usa el reloj único de GSAP y escribe transform directo en el DOM.
  */
 export function MagneticButton(props: MagneticButtonProps) {
   const hostRef = useRef<HTMLButtonElement | HTMLAnchorElement | null>(null);
-  const [finePointer, setFinePointer] = useState<boolean>(() => {
-    if (typeof window === 'undefined' || typeof window.matchMedia !== 'function') return false;
-    return (
-      window.matchMedia('(hover: hover) and (pointer: fine)').matches &&
-      !window.matchMedia('(prefers-reduced-motion: reduce)').matches
-    );
-  });
-
-  const outerRawX = useMotionValue(0);
-  const outerRawY = useMotionValue(0);
-  const innerRawX = useMotionValue(0);
-  const innerRawY = useMotionValue(0);
-
-  const outerX = useSpring(outerRawX, SPRING_CONFIG);
-  const outerY = useSpring(outerRawY, SPRING_CONFIG);
-  const innerX = useSpring(innerRawX, SPRING_CONFIG);
-  const innerY = useSpring(innerRawY, SPRING_CONFIG);
-
-  useEffect(() => {
-    if (typeof window === 'undefined' || typeof window.matchMedia !== 'function') return;
-    const mqPointer = window.matchMedia('(hover: hover) and (pointer: fine)');
-    const mqReduce = window.matchMedia('(prefers-reduced-motion: reduce)');
-    const sync = () => {
-      setFinePointer(mqPointer.matches && !mqReduce.matches);
-    };
-    mqPointer.addEventListener('change', sync);
-    mqReduce.addEventListener('change', sync);
-    return () => {
-      mqPointer.removeEventListener('change', sync);
-      mqReduce.removeEventListener('change', sync);
-    };
-  }, []);
-
+  const innerRef = useRef<HTMLSpanElement | null>(null);
   const strength = props.strength ?? 0.34;
 
-  const handlePointerMove = (event: React.PointerEvent<HTMLElement>) => {
-    if (!finePointer || event.pointerType === 'touch' || hostRef.current === null) return;
-    const rect = hostRef.current.getBoundingClientRect();
-    const dx = event.clientX - (rect.left + rect.width * 0.5);
-    const dy = event.clientY - (rect.top + rect.height * 0.5);
-    outerRawX.set(dx * strength);
-    outerRawY.set(dy * strength);
-    innerRawX.set(dx * (strength * 0.62));
-    innerRawY.set(dy * (strength * 0.62));
-  };
+  useEffect(() => {
+    const host: HTMLElement | null = hostRef.current;
+    const inner = innerRef.current;
+    if (host === null || inner === null) return;
+    const fine = window.matchMedia('(hover: hover) and (pointer: fine)');
+    const reduce = window.matchMedia('(prefers-reduced-motion: reduce)');
+    if (!fine.matches || reduce.matches) return;
 
-  const handlePointerLeave = () => {
-    outerRawX.set(0);
-    outerRawY.set(0);
-    innerRawX.set(0);
-    innerRawY.set(0);
-  };
+    let tx = 0;
+    let ty = 0;
+    let x = 0;
+    let y = 0;
+    let vx = 0;
+    let vy = 0;
+    let active = false;
+
+    const onMove = (event: PointerEvent) => {
+      if (event.pointerType === 'touch') return;
+      const rect = host.getBoundingClientRect();
+      tx = (event.clientX - (rect.left + rect.width * 0.5)) * strength;
+      ty = (event.clientY - (rect.top + rect.height * 0.5)) * strength;
+      if (!active) {
+        active = true;
+        gsap.ticker.add(tick);
+      }
+    };
+    const onLeave = () => {
+      tx = 0;
+      ty = 0;
+    };
+    const tick = (_t: number, deltaMs: number) => {
+      const dt = Math.min(deltaMs, 40) / 1000;
+      // Resorte crítico-amortiguado: rígido pero sin rebote exagerado.
+      const k = 260;
+      const c = 26;
+      vx += ((tx - x) * k - vx * c) * dt;
+      vy += ((ty - y) * k - vy * c) * dt;
+      x += vx * dt;
+      y += vy * dt;
+      host.style.translate = `${x.toFixed(2)}px ${y.toFixed(2)}px`;
+      inner.style.translate = `${(x * 0.62).toFixed(2)}px ${(y * 0.62).toFixed(2)}px`;
+      if (tx === 0 && ty === 0 && Math.abs(x) < 0.05 && Math.abs(y) < 0.05 && Math.abs(vx) < 0.05) {
+        host.style.translate = '';
+        inner.style.translate = '';
+        x = 0;
+        y = 0;
+        vx = 0;
+        vy = 0;
+        active = false;
+        gsap.ticker.remove(tick);
+      }
+    };
+
+    host.addEventListener('pointermove', onMove);
+    host.addEventListener('pointerleave', onLeave);
+    return () => {
+      host.removeEventListener('pointermove', onMove);
+      host.removeEventListener('pointerleave', onLeave);
+      gsap.ticker.remove(tick);
+    };
+  }, [strength]);
 
   const combinedClass = [styles.magnetic, props.className].filter(Boolean).join(' ');
-  const outerStyle = finePointer ? { x: outerX, y: outerY } : {};
-  const innerStyle = finePointer ? { x: innerX, y: innerY } : {};
-  const innerClass = styles.inner ?? '';
 
   if (props.href !== undefined) {
     return (
-      <motion.a
+      <a
         ref={(el) => {
           hostRef.current = el;
         }}
@@ -104,19 +112,16 @@ export function MagneticButton(props: MagneticButtonProps) {
         {...(props.cursorKind !== undefined ? { 'data-cursor': props.cursorKind } : {})}
         {...(props.onClick !== undefined ? { onClick: props.onClick } : {})}
         className={combinedClass}
-        style={outerStyle}
-        onPointerMove={handlePointerMove}
-        onPointerLeave={handlePointerLeave}
       >
-        <motion.span className={innerClass} style={innerStyle}>
+        <span ref={innerRef} className={styles.inner}>
           {props.children}
-        </motion.span>
-      </motion.a>
+        </span>
+      </a>
     );
   }
 
   return (
-    <motion.button
+    <button
       ref={(el) => {
         hostRef.current = el;
       }}
@@ -125,13 +130,10 @@ export function MagneticButton(props: MagneticButtonProps) {
       {...(props.cursorKind !== undefined ? { 'data-cursor': props.cursorKind } : {})}
       {...(props.onClick !== undefined ? { onClick: props.onClick } : {})}
       className={combinedClass}
-      style={outerStyle}
-      onPointerMove={handlePointerMove}
-      onPointerLeave={handlePointerLeave}
     >
-      <motion.span className={innerClass} style={innerStyle}>
+      <span ref={innerRef} className={styles.inner}>
         {props.children}
-      </motion.span>
-    </motion.button>
+      </span>
+    </button>
   );
 }

@@ -7,10 +7,17 @@ import {
 } from './projects.schema.ts';
 
 describe('projects Zod schema & factual catalog curation', () => {
-  it('validates the full curated catalog (Campus & Bonco S.A.S) in exact order', () => {
-    expect(PROJECTS.map((project) => project.slug)).toEqual(['campus', 'bonco']);
-    expect(PROJECTS[0]?.title).toBe('Campus');
-    expect(PROJECTS[1]?.title).toBe('Bonco');
+  it('orders the catalog with the try-it-yourself demo first', () => {
+    expect(PROJECTS.map((project) => project.slug)).toEqual(['bodega', 'bonco', 'campus']);
+    expect(PROJECTS[0]?.links?.live).toBe('https://sebasmesa.github.io/demo-repuestos/');
+    expect(PROJECTS[0]?.status?.es).toBe('Demo con datos inventados');
+  });
+
+  it('gives every project a plain one-line description in both languages', () => {
+    for (const project of PROJECTS) {
+      expect(project.line.es.length).toBeGreaterThan(40);
+      expect(project.line.en.length).toBeGreaterThan(40);
+    }
   });
 
   it('validates Campus with complete modular architecture and omits empty gallery/links/year/role', () => {
@@ -18,7 +25,7 @@ describe('projects Zod schema & factual catalog curation', () => {
     expect(campus).toBeDefined();
     if (!campus) return;
 
-    expect(campus.featured).toBe(true);
+    expect(campus.featured).toBe(false);
     expect(campus.opticalMood).toBe('campus');
     expect(campus.visualKind).toBe('interactive-campus');
     expect(campus.architecture?.modules).toHaveLength(5);

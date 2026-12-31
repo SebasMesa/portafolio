@@ -239,9 +239,10 @@
 .directLink {
   display: inline-flex;
   align-items: center;
-  padding: 0.7rem 1.2rem;
+  min-height: 56px;
+  padding: 0 1.5rem;
   border-radius: 999px;
-  border: 1px solid var(--ink-primary);
+  border: 1px solid var(--surface-hairline);
   font-family: var(--font-body);
   font-size: 0.94rem;
   font-weight: 500;
@@ -266,5 +267,114 @@
   .directLink:hover {
     background-color: var(--ink-primary);
     color: var(--surface-bg);
+  }
+}
+
+.lead {
+  margin-top: calc(-1 * clamp(1rem, 3vh, 2rem));
+  font-family: var(--font-body);
+  font-size: var(--text-lead);
+  line-height: 1.5;
+  color: var(--ink-secondary);
+  max-inline-size: 46ch;
+}
+
+.ctaRow {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.75rem 1.25rem;
+}
+
+.whatsappCta {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.55rem;
+  min-height: 56px;
+  padding: 0 1.75rem;
+  border-radius: 999px;
+  background-color: #8edcb9;
+  color: #07080a;
+  font-family: var(--font-body);
+  font-size: 1.02rem;
+  font-weight: 600;
+  text-decoration: none;
+  transition:
+    background-color var(--dur-ui) var(--ease-out),
+    transform var(--dur-press) var(--ease-out);
+}
+
+.whatsappCta:active {
+  transform: scale(0.97);
+}
+
+.steps {
+  display: grid;
+  grid-template-columns: minmax(0, 0.6fr) minmax(0, 2fr);
+  gap: 1rem 3rem;
+  padding-top: clamp(1.5rem, 4vh, 2.5rem);
+  border-top: 1px solid var(--surface-hairline);
+}
+
+.stepsHeading {
+  font-family: var(--font-body);
+  font-size: 0.95rem;
+  font-weight: 500;
+  color: var(--ink-secondary);
+}
+
+.stepsList {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 1.25rem 2.5rem;
+}
+
+.step {
+  display: flex;
+  gap: 0.85rem;
+  font-family: var(--font-body);
+  font-size: var(--text-body);
+  line-height: 1.5;
+}
+
+.stepNumber {
+  flex: none;
+  font-family: var(--font-mono);
+  font-size: var(--text-mono);
+  line-height: 1.9;
+  color: var(--ink-accent);
+}
+
+.stepTitle {
+  font-weight: 600;
+  color: var(--ink-primary);
+}
+
+.stepDetail {
+  color: var(--ink-secondary);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .whatsappCta:hover {
+    background-color: #f4f4f0;
+  }
+}
+
+@media (max-width: 820px) {
+  .steps,
+  .stepsList {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .whatsappCta:active {
+    transform: none;
+  }
+}
+
+@media (max-width: 640px) {
+  .copyOrb {
+    display: none;
   }
 }

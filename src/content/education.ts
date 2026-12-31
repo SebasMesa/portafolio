@@ -43,8 +43,8 @@ const RAW_EDUCATION_MILESTONES: readonly EducationMilestone[] = [
       en: 'Systems Engineering',
     },
     institution: {
-      es: 'Universidad San José',
-      en: 'Universidad San José',
+      es: 'Fundación de Educación Superior San José',
+      en: 'Fundación de Educación Superior San José',
     },
     stageLabel: {
       es: 'Pregrado universitario',

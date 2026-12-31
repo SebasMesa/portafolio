@@ -158,6 +158,24 @@ if (typeof window !== 'undefined' && typeof window.matchMedia === 'function') {
   });
 }
 
+/**
+ * Lo que ve el servidor al generar el HTML y lo que usa el navegador en su primera pintura.
+ * Fondo CSS (sin WebGL) y sin movimiento reducido: después se ajusta al dispositivo real.
+ */
+export const SERVER_QUALITY_SNAPSHOT: QualitySnapshot = {
+  tier: 'low',
+  spec: TIER_SPECS.low,
+  debugEnabled: false,
+  noIntro: false,
+  forcedByQuery: false,
+  reducedMotion: false,
+  gpuRenderer: 'server',
+};
+
+export function getServerQualitySnapshot(): QualitySnapshot {
+  return SERVER_QUALITY_SNAPSHOT;
+}
+
 export function getQualitySnapshot(): QualitySnapshot {
   return currentSnapshot;
 }

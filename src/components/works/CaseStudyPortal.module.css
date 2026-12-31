@@ -158,10 +158,8 @@
 }
 
 .decisionCard {
-  padding: 1.2rem 1.35rem;
-  border-radius: 10px;
-  border: 1px solid rgba(10, 11, 14, 0.12);
-  background-color: #FFFFFF;
+  padding: 0 0 1.1rem;
+  border-bottom: 1px solid rgba(10, 11, 14, 0.12);
   display: flex;
   flex-direction: column;
   gap: 0.5rem;
@@ -183,8 +181,8 @@
 .galleryImg {
   width: 100%;
   height: auto;
-  border-radius: 12px;
-  border: 1px solid rgba(10, 11, 14, 0.14);
+  border-radius: 6px;
+  box-shadow: 0 0 0 1px rgba(10, 11, 14, 0.1);
 }
 
 .galleryCaption {
@@ -257,6 +255,73 @@
   }
 
   .escHint {
+    display: none;
+  }
+}
+
+.heroActions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  margin-top: 0.5rem;
+}
+
+.primaryLink {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  min-height: 52px;
+  padding: 0 1.5rem;
+  border-radius: 999px;
+  background-color: #0a0b0e;
+  color: #f6f5f0;
+  font-family: var(--font-body);
+  font-size: 0.98rem;
+  font-weight: 600;
+  text-decoration: none;
+  transition: background-color var(--dur-ui) ease;
+}
+
+.heroMedia {
+  position: relative;
+  margin: 0;
+  padding-right: clamp(0px, 9vw, 7.5rem);
+}
+
+.heroImg {
+  display: block;
+  width: 100%;
+  height: auto;
+  border-radius: 6px;
+  box-shadow:
+    0 0 0 1px rgba(10, 11, 14, 0.1),
+    0 40px 80px -40px rgba(10, 11, 14, 0.35);
+}
+
+.heroPhone {
+  position: absolute;
+  right: 0;
+  bottom: -8%;
+  width: clamp(120px, 21%, 250px);
+  height: auto;
+  border-radius: 18px;
+  box-shadow:
+    0 0 0 6px #0a0b0e,
+    0 30px 60px -20px rgba(10, 11, 14, 0.55);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .primaryLink:hover {
+    background-color: #065f46;
+  }
+}
+
+@media (max-width: 640px) {
+  .heroMedia {
+    padding-right: 0;
+  }
+
+  .heroPhone {
     display: none;
   }
 }

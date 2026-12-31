@@ -5,109 +5,157 @@ import type { Dictionary } from './types.ts';
  */
 export const EN_DICTIONARY: Dictionary = {
   localeCode: 'en',
-  htmlTitle: 'Sebastian Mesa · Web development & automation', // COPY-GEN
-  skipToContent: 'Skip to main content', // COPY-GEN
+  htmlTitle: 'Sebastian Mesa · Websites and systems for businesses',
+  skipToContent: 'Skip to main content',
   header: {
     brandName: 'Sebastian Mesa',
-    languageSwitchLabel: 'Switch language', // COPY-GEN
-    languageChangedTo: 'Language switched to English', // COPY-GEN
-    contactAction: 'Contact', // COPY-GEN
-  },
-  dock: {
-    navAriaLabel: 'Portfolio sections', // COPY-GEN
-    menuOpenLabel: 'Open sections menu', // COPY-GEN
-    menuCloseLabel: 'Close sections menu', // COPY-GEN
+    languageSwitchLabel: 'Switch language',
+    languageChangedTo: 'Language switched to English',
+    contactAction: 'Message me',
+    navAriaLabel: 'Portfolio sections',
+    menuOpenLabel: 'Open menu',
+    menuCloseLabel: 'Close menu',
+    menuLabel: 'Menu',
+    menuSectionsLabel: 'Sections',
+    menuContactLabel: 'Let’s talk',
   },
   cursor: {
-    open: 'View', // COPY-GEN
-    interact: 'Explore', // COPY-GEN
-    visit: 'Visit', // COPY-GEN
-    copy: 'Copy', // COPY-GEN
+    open: 'View',
+    interact: 'Explore',
+    visit: 'Visit',
+    copy: 'Copy',
   },
   hero: {
-    availability: 'Available for new projects', // COPY-GEN
+    availability: 'Available for new projects',
     locationLabel: 'Medellín, CO',
     firstName: 'Sebastian',
     lastName: 'Mesa',
-    roleLead: 'Web development for businesses.', // COPY-GEN
+    roleLead: 'Websites and systems for businesses.',
     statement:
-      'Custom websites, apps and automations: from the database to an interface your customers understand at first glance.', // COPY-GEN
-    exploreCta: 'View projects', // COPY-GEN
+      'From the site that introduces your business to the system that tracks your stock and your accounts. Solid inside, polished outside.',
+    whatsappCta: 'Message me on WhatsApp',
+    exploreCta: 'See projects',
   },
   works: {
-    titleRegular: 'Featured', // COPY-GEN
-    titleLight: 'projects', // COPY-GEN
-    openCaseStudy: 'View project', // COPY-GEN
-    visitLive: 'Live site', // COPY-GEN
-    featuredTag: 'Main project', // COPY-GEN
-    projectSwitcherLabel: 'Project selector', // COPY-GEN
-    stackNoteLabel: 'Technologies used', // COPY-GEN
-    indexHint: 'Select a project to explore how it works inside.', // COPY-GEN
-    shortSummaries: {
-      campus:
-        'Interactive platform to learn web development by writing real code in the browser.', // COPY-GEN
-      bonco: 'Corporate website for a textile bonding and laminating company.', // COPY-GEN
+    titleRegular: 'Real',
+    titleLight: 'projects',
+    openCaseStudy: 'View case',
+    visitLive: 'Visit site',
+    tryDemo: 'Try the demo',
+    indexHint: 'Three projects built from scratch. Open any of them to see what it solves and how it works inside.',
+    bodegaFlow: {
+      heading: 'One sale, start to finish',
+      intro: 'Tap each step. These are the same numbers you will see in the demo’s guided tour.',
+      stepsLabel: 'Steps of a sale on credit',
+      steps: [
+        {
+          id: 'sale',
+          label: 'Sell',
+          title: '2 filters are sold on credit',
+          detail:
+            'The repair shop buys at wholesale price with its customer discount. The total includes VAT and is exactly the one shown on the checkout button.',
+          figureLabel: 'Sale total',
+          figureFrom: '$ 0',
+          figureTo: '$ 79.587',
+        },
+        {
+          id: 'stock',
+          label: 'Stock',
+          title: 'Stock goes down by itself',
+          detail:
+            'Nobody subtracts by hand. The sale is recorded as a stock movement with its invoice number, and stock can never go negative.',
+          figureLabel: 'Filters on the shelf',
+          figureFrom: '48',
+          figureTo: '46',
+        },
+        {
+          id: 'debt',
+          label: 'Receivables',
+          title: 'The debt shows up in receivables',
+          detail:
+            'Since it was on credit, the invoice stays open with its due date and is added to what the customer owes, never above their credit limit.',
+          figureLabel: 'New debt for the shop',
+          figureFrom: '$ 0',
+          figureTo: '$ 79.587',
+        },
+        {
+          id: 'payment',
+          label: 'Payment',
+          title: 'The customer pays part and the debt goes down',
+          detail:
+            'A partial payment is recorded. The balance is recalculated, the invoice changes state and everything is still there after reloading the page.',
+          figureLabel: 'Balance after paying $ 40.000',
+          figureFrom: '$ 79.587',
+          figureTo: '$ 39.587',
+        },
+      ],
+      rulesHeading: 'What always holds',
+      rules: [
+        'Stock never goes negative.',
+        'Each customer’s debt is the sum of their open invoices.',
+        'What you see at checkout is exactly what gets invoiced.',
+      ],
     },
     campusWorkbench: {
-      statusLabel: 'Campus · Grades 10 & 11', // COPY-GEN
-      modePractice: 'How it works', // COPY-GEN
-      modeStructure: 'Under the hood', // COPY-GEN
-      stepsHint: 'Choose a learning stage to see it in action:', // COPY-GEN
-      livePreviewLabel: 'Live visual output', // COPY-GEN
-      livePassBadge: 'Automatic check ready', // COPY-GEN
-      toggleLayoutLabel: 'Switch layout (1 or 2 columns)', // COPY-GEN
-      layoutColumnsLabel: 'Two-column view', // COPY-GEN
-      layoutStackLabel: 'Single-column view', // COPY-GEN
+      statusLabel: 'Campus · Grades 10 & 11',
+      modePractice: 'How it works',
+      modeStructure: 'Under the hood',
+      stepsHint: 'Choose a learning stage to see it in action:',
+      livePreviewLabel: 'Live visual output',
+      livePassBadge: 'Automatic check ready',
+      toggleLayoutLabel: 'Switch layout (1 or 2 columns)',
+      layoutColumnsLabel: 'Two-column view',
+      layoutStackLabel: 'Single-column view',
       architectureIntro:
-        'The platform is split into 5 clear modules so the interface, lesson content, and student progress stay clean and reliable:', // COPY-GEN
+        'The platform is split into 5 clear modules so the interface, lesson content, and student progress stay clean and reliable:',
       moduleTitles: {
-        'apps/web': 'Main web application', // COPY-GEN
-        'packages/ui': 'Accessible visual system', // COPY-GEN
-        'packages/config': 'Shared language & settings', // COPY-GEN
-        'packages/db': 'Database & security', // COPY-GEN
-        'packages/content': 'Guided lessons & exercises', // COPY-GEN
+        'apps/web': 'Main web application',
+        'packages/ui': 'Accessible visual system',
+        'packages/config': 'Shared language & settings',
+        'packages/db': 'Database & security',
+        'packages/content': 'Guided lessons & exercises',
       },
       lessons: [
         {
           id: 'structure',
           index: '01',
           label: 'Structure',
-          title: 'Students build real web pages right in the browser', // COPY-GEN
+          title: 'Students build real web pages right in the browser',
           prompt:
-            'No software installation needed: write real content directly online and see it take shape immediately.', // COPY-GEN
-          previewHeading: 'My first web page', // COPY-GEN
-          previewSubtitle: 'Step-by-step guided HTML practice.', // COPY-GEN
-          checkLabel: '✓ Page structure validated', // COPY-GEN
+            'No software installation needed: write real content directly online and see it take shape immediately.',
+          previewHeading: 'My first web page',
+          previewSubtitle: 'Step-by-step guided HTML practice.',
+          checkLabel: '✓ Page structure validated',
         },
         {
           id: 'design',
           index: '02',
           label: 'Visual layout',
-          title: 'Experiment with columns and responsive layouts live', // COPY-GEN
+          title: 'Experiment with columns and responsive layouts live',
           prompt:
-            'Test how sections arrange on screen, from multi-column desktop grids to mobile stacks, in real time.', // COPY-GEN
-          previewHeading: 'Responsive design', // COPY-GEN
-          previewSubtitle: 'Content blocks adapt cleanly to any screen.', // COPY-GEN
-          checkLabel: '✓ Clean responsive layout', // COPY-GEN
+            'Test how sections arrange on screen, from multi-column desktop grids to mobile stacks, in real time.',
+          previewHeading: 'Responsive design',
+          previewSubtitle: 'Content blocks adapt cleanly to any screen.',
+          checkLabel: '✓ Clean responsive layout',
         },
         {
           id: 'verify',
           index: '03',
           label: 'Instant check',
-          title: 'Every exercise gets checked automatically', // COPY-GEN
+          title: 'Every exercise gets checked automatically',
           prompt:
-            'Once a step is completed, the platform verifies the actual result and guides the student if anything needs adjusting.', // COPY-GEN
-          previewHeading: 'Verified practice', // COPY-GEN
-          previewSubtitle: 'Ready to continue to the next lesson.', // COPY-GEN
-          checkLabel: '✓ Exercise checks passing', // COPY-GEN
+            'Once a step is completed, the platform verifies the actual result and guides the student if anything needs adjusting.',
+          previewHeading: 'Verified practice',
+          previewSubtitle: 'Ready to continue to the next lesson.',
+          checkLabel: '✓ Exercise checks passing',
         },
       ],
     },
     boncoBlueprint: {
-      statusLabel: 'Bonco · Live website', // COPY-GEN
-      layersHeading: 'How the site works', // COPY-GEN
-      flowHint: 'Explore each part to see what powers bonco.com.co:', // COPY-GEN
-      detailsHint: 'Full site screenshot opens in project details', // COPY-GEN
+      statusLabel: 'Bonco · Live website',
+      layersHeading: 'How the site works',
+      flowHint: 'Explore each part to see what powers bonco.com.co:',
+      detailsHint: 'Full site screenshot opens in project details',
       layers: [
         {
           id: 'frontend',
@@ -115,7 +163,7 @@ export const EN_DICTIONARY: Dictionary = {
           label: 'Look and interface',
           tech: 'TailwindCSS',
           description:
-            'Clean, mobile-friendly design that presents the company\'s textile bonding and laminating services clearly.', // COPY-GEN
+            'Clean, mobile-friendly design that presents the company\'s textile bonding and laminating services clearly.',
         },
         {
           id: 'backend',
@@ -123,7 +171,7 @@ export const EN_DICTIONARY: Dictionary = {
           label: 'Dynamic page rendering',
           tech: 'PHP',
           description:
-            'Builds every page of the site (home, about, services and contact) so it loads clearly and quickly.', // COPY-GEN
+            'Builds every page of the site (home, about, services and contact) so it loads clearly and quickly.',
         },
         {
           id: 'database',
@@ -131,61 +179,69 @@ export const EN_DICTIONARY: Dictionary = {
           label: 'Site data',
           tech: 'MySQL',
           description:
-            'Database that stores and organizes the Bonco website content.', // COPY-GEN
+            'Database that stores and organizes the Bonco website content.',
         },
       ],
     },
   },
   craft: {
-    titleRegular: 'Tech', // COPY-GEN
-    titleLight: 'stack', // COPY-GEN
+    titleRegular: 'What I',
+    titleLight: 'can do',
     manifesto:
-      'End-to-end Full Stack engineering: from relational databases to fast, well-crafted interfaces.', // COPY-GEN
-    expandLabel: 'Details', // COPY-GEN
-    collapseLabel: 'Hide', // COPY-GEN
+      'What your business gets, in plain words. Next to it, what I build it with, for anyone who wants to look inside.',
+    plainColumn: 'What you get',
+    technicalColumn: 'What I build it with',
   },
   education: {
-    titleRegular: 'Academic', // COPY-GEN
-    titleLight: 'journey', // COPY-GEN
+    titleRegular: 'Academic',
+    titleLight: 'journey',
   },
   about: {
-    titleRegular: 'About', // COPY-GEN
-    titleLight: 'me', // COPY-GEN
-    extensionNote:
-      'Modular codebase ready to add more projects, technical notes, and experiments.', // COPY-GEN
+    titleRegular: 'About',
+    titleLight: 'me',
   },
   contact: {
-    titleRegular: 'Let’s work', // COPY-GEN
-    titleLight: 'together', // COPY-GEN
-    orbCopy: 'Copy email', // COPY-GEN
-    orbCopied: 'Copied!', // COPY-GEN
-    orbCopiedAgain: 'Again!', // COPY-GEN
-    orbCopiedThird: 'Got it! :)', // COPY-GEN
-    copyPrompt: 'Click the button or email address to copy', // COPY-GEN
-    copiedFeedback: 'sebasmesadev@gmail.com copied to clipboard', // COPY-GEN
-    copyErrorFeedback: 'Select the address to copy manually', // COPY-GEN
+    titleRegular: 'Shall we',
+    titleLight: 'work together?',
+    lead: 'Tell me what you need on WhatsApp or by email. You’ll talk to me directly, no middlemen.',
+    whatsappMessage: 'Hi Sebastian, I saw your portfolio and I’d like to talk about a project.',
+    stepsHeading: 'How we start',
+    steps: [
+      { title: 'You tell me', detail: 'What you need and what is holding you back today.' },
+      { title: 'I show you', detail: 'A first version you can try on your phone.' },
+      { title: 'We launch it', detail: 'And I show you how to use it.' },
+    ],
+    orbCopy: 'Copy email',
+    orbCopied: 'Copied!',
+    orbCopiedAgain: 'Again!',
+    orbCopiedThird: 'All set :)',
+    copyPrompt: 'Tap the email to copy it',
+    copiedFeedback: 'Email copied',
+    copyErrorFeedback: 'Select the address to copy it',
     githubLabel: 'GitHub',
     instagramLabel: 'Instagram',
-    emailLinkLabel: 'Send an email', // COPY-GEN
-    whatsappLabel: 'Message on WhatsApp', // COPY-GEN
-    backToTop: 'Back to top', // COPY-GEN
+    emailLinkLabel: 'Send an email',
+    whatsappLabel: 'Message me on WhatsApp',
+    backToTop: 'Back to top',
   },
   caseStudy: {
-    closeLabel: 'Close', // COPY-GEN
-    escHint: 'ESC to return', // COPY-GEN
-    yearLabel: 'Year', // COPY-GEN
-    roleLabel: 'Role', // COPY-GEN
-    summaryLabel: 'Overview', // COPY-GEN
-    scopeLabel: 'Scope', // COPY-GEN
-    architectureLabel: 'Architecture', // COPY-GEN
-    decisionsLabel: 'Technical decisions', // COPY-GEN
-    galleryLabel: 'Site preview', // COPY-GEN
-    stackLabel: 'Tech stack', // COPY-GEN
-    linksLabel: 'Links', // COPY-GEN
-    liveLinkLabel: 'Visit live site', // COPY-GEN
-    repositoryLinkLabel: 'View repository', // COPY-GEN
-    nextWorkLabel: 'Next project', // COPY-GEN
-    notFoundTitle: 'Project not found', // COPY-GEN
-    notFoundBody: 'No project exists under this identifier.', // COPY-GEN
+    closeLabel: 'Close',
+    escHint: 'ESC to go back',
+    yearLabel: 'Year',
+    roleLabel: 'Role',
+    summaryLabel: 'Summary',
+    scopeLabel: 'What it includes',
+    architectureLabel: 'How it is built',
+    decisionsLabel: 'Technical decisions',
+    galleryLabel: 'Screens',
+    stackLabel: 'Technologies',
+    linksLabel: 'Links',
+    liveLinkLabel: 'Visit site',
+    repositoryLinkLabel: 'View code on GitHub',
+    tryDemoLabel: 'Try the demo',
+    mobileViewLabel: 'On a phone',
+    nextWorkLabel: 'Next project',
+    notFoundTitle: 'Project not found',
+    notFoundBody: 'There is no project with that name.',
   },
 };

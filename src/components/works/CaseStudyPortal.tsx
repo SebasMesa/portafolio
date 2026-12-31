@@ -6,7 +6,9 @@ import { useI18n } from '../../i18n/useI18n.ts';
 import { pauseScroll, resumeScroll } from '../../motion/scrollRuntime.ts';
 import { MagneticButton } from '../ui/MagneticButton.tsx';
 import { BoncoBlueprintStage } from './BoncoBlueprintStage.tsx';
+import { BodegaFlow } from './BodegaFlow.tsx';
 import { CampusWorkbench } from './CampusWorkbench.tsx';
+import { resolveAsset } from './assets.ts';
 import styles from './CaseStudyPortal.module.css';
 
 interface CaseStudyPortalProps {
@@ -153,8 +155,27 @@ export function CaseStudyPortal({
                     <h2 id="case-study-title" className={styles.title}>
                       {project.title}
                     </h2>
-                    <span className={styles.category}>{project.category[locale]}</span>
+                    <span className={styles.category}>
+                      {project.category[locale]}
+                      {project.status !== undefined ? ` / ${project.status[locale]}` : ''}
+                    </span>
                     <p className={styles.leadProse}>{project.summary[locale]}</p>
+
+                    {project.links?.live !== undefined ? (
+                      <div className={styles.heroActions}>
+                        <a
+                          href={project.links.live}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className={styles.primaryLink}
+                        >
+                          {project.slug === 'bodega'
+                            ? dict.caseStudy.tryDemoLabel
+                            : dict.caseStudy.liveLinkLabel}{' '}
+                          <span aria-hidden="true">↗</span>
+                        </a>
+                      </div>
+                    ) : null}
 
                     {flags.hasYearOrRole ? (
                       <div className={styles.metaGrid}>
@@ -174,6 +195,32 @@ export function CaseStudyPortal({
                     ) : null}
                   </header>
 
+                  {project.preview !== undefined ? (
+                    <figure className={styles.heroMedia}>
+                      <img
+                        src={resolveAsset(project.preview.src)}
+                        alt={project.preview.alt[locale]}
+                        width={project.preview.width}
+                        height={project.preview.height}
+                        className={styles.heroImg}
+                        decoding="async"
+                      />
+                      {project.preview.mobileSrc !== undefined ? (
+                        <img
+                          src={resolveAsset(project.preview.mobileSrc)}
+                          alt={dict.caseStudy.mobileViewLabel}
+                          width={640}
+                          height={1385}
+                          className={styles.heroPhone}
+                          loading="lazy"
+                          decoding="async"
+                        />
+                      ) : null}
+                    </figure>
+                  ) : null}
+
+                  {project.visualKind === 'interactive-bodega' ? <BodegaFlow /> : null}
+
                   {project.visualKind === 'interactive-campus' &&
                   project.architecture !== undefined ? (
                     <CampusWorkbench modules={project.architecture.modules} />
@@ -186,9 +233,7 @@ export function CaseStudyPortal({
                       <h3 className={styles.sectionHeading}>{dict.caseStudy.galleryLabel}</h3>
                       <div>
                         {project.gallery.map((item) => {
-                          const resolvedSrc = item.src.startsWith('/')
-                            ? `${import.meta.env.BASE_URL}${item.src.slice(1)}`
-                            : item.src;
+                          const resolvedSrc = resolveAsset(item.src);
                           return (
                             <figure key={item.src} className={styles.galleryFigure}>
                               <img
@@ -197,6 +242,8 @@ export function CaseStudyPortal({
                                 width={item.width}
                                 height={item.height}
                                 className={styles.galleryImg}
+                                loading="lazy"
+                                decoding="async"
                               />
                               {item.caption !== undefined ? (
                                 <figcaption className={styles.galleryCaption}>

@@ -1,8 +1,9 @@
-import { useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { useGSAP } from '@gsap/react';
 import { gsap } from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { KineticHeadline } from '../components/ui/KineticHeadline.tsx';
+import { ProjectPreview } from '../components/works/ProjectPreview.tsx';
 import { PROJECTS } from '../content/projects.ts';
 import { useI18n } from '../i18n/useI18n.ts';
 import { setHoverMoodOverride } from '../motion/atmosphereStore.ts';
@@ -12,18 +13,15 @@ import styles from './WorksSection.module.css';
 gsap.registerPlugin(ScrollTrigger);
 
 /**
- * Índice minimalista de proyectos destacados:
- * Muestra solo título, categoría y una línea clara por proyecto; al pasar el cursor
- * cambia sutilmente el material y orientación de la escultura 3D, y al hacer clic
- * abre el portal a pantalla completa con la demo interactiva, capturas y arquitectura.
+ * Lista editorial de proyectos, sin tarjetas:
+ * - Computador: al pasar el cursor por un proyecto, su pantalla real flota junto al cursor
+ *   y la escultura toma el color del proyecto.
+ * - Celular y teclado: la pantalla aparece dentro de la fila, debajo del texto.
  */
-export function WorksSection({
-  sectionId,
-  reducedMotion,
-  onOpenWork,
-}: SectionComponentProps) {
+export function WorksSection({ sectionId, reducedMotion, onOpenWork }: SectionComponentProps) {
   const { locale, dict } = useI18n();
   const rootRef = useRef<HTMLElement | null>(null);
+  const floatRef = useRef<HTMLDivElement | null>(null);
   const [headingVisible, setHeadingVisible] = useState<boolean>(reducedMotion);
   const [hoveredSlug, setHoveredSlug] = useState<string | null>(null);
 
@@ -31,10 +29,9 @@ export function WorksSection({
     () => {
       const root = rootRef.current;
       if (root === null || reducedMotion) return;
-
       ScrollTrigger.create({
         trigger: root,
-        start: 'top 90%',
+        start: 'top 85%',
         once: true,
         onEnter: () => {
           setHeadingVisible(true);
@@ -44,6 +41,40 @@ export function WorksSection({
     { scope: rootRef, dependencies: [reducedMotion] },
   );
 
+  // La pantalla flotante se inclina apenas hacia el cursor, sin re-render de React.
+  useEffect(() => {
+    const root = rootRef.current;
+    const el = floatRef.current;
+    if (root === null || el === null || reducedMotion) return;
+    if (!window.matchMedia('(hover: hover) and (pointer: fine)').matches) return;
+
+    let tx = 0;
+    let ty = 0;
+    let x = 0;
+    let y = 0;
+    const onMove = (event: PointerEvent) => {
+      tx = (event.clientX / window.innerWidth - 0.5) * 2;
+      ty = (event.clientY / window.innerHeight - 0.5) * 2;
+    };
+    const tick = () => {
+      x += (tx - x) * 0.08;
+      y += (ty - y) * 0.08;
+      el.style.transform = `translate3d(${(x * 14).toFixed(2)}px, ${(y * 10).toFixed(2)}px, 0) rotate(${(x * 1.2).toFixed(3)}deg)`;
+    };
+    root.addEventListener('pointermove', onMove, { passive: true });
+    gsap.ticker.add(tick);
+    return () => {
+      root.removeEventListener('pointermove', onMove);
+      gsap.ticker.remove(tick);
+    };
+  }, [reducedMotion]);
+
+  const hoverProject = (slug: string | null) => {
+    setHoveredSlug(slug);
+    const mood = slug === null ? null : (PROJECTS.find((p) => p.slug === slug)?.opticalMood ?? null);
+    setHoverMoodOverride(mood);
+  };
+
   return (
     <section
       ref={rootRef}
@@ -51,8 +82,7 @@ export function WorksSection({
       aria-labelledby="works-heading"
       className={styles.works}
       onPointerLeave={() => {
-        setHoveredSlug(null);
-        setHoverMoodOverride(null);
+        hoverProject(null);
       }}
     >
       <div className={styles.inner}>
@@ -75,79 +105,103 @@ export function WorksSection({
               ]}
             />
           </div>
-
           <p className={styles.indexHint}>{dict.works.indexHint}</p>
         </div>
 
-        <ol className={styles.ledger}>
-          {PROJECTS.map((project, idx) => {
-            const formattedIndex = String(idx + 1).padStart(2, '0');
+        <div className={styles.body}>
+        <ul className={styles.ledger}>
+          {PROJECTS.map((project) => {
             const isDimmed = hoveredSlug !== null && hoveredSlug !== project.slug;
-            const shortLine =
-              dict.works.shortSummaries[project.slug] ?? project.summary[locale];
-
+            const live = project.links?.live;
+            const liveLabel = project.slug === 'bodega' ? dict.works.tryDemo : dict.works.visitLive;
             return (
               <li
                 key={project.slug}
-                className={styles.rowItem}
+                className={styles.row}
                 data-dimmed={isDimmed ? 'true' : 'false'}
-                onPointerEnter={() => {
-                  setHoveredSlug(project.slug);
-                  setHoverMoodOverride(project.opticalMood);
+                onPointerEnter={(event) => {
+                  if (event.pointerType === 'mouse') hoverProject(project.slug);
+                }}
+                onFocus={() => {
+                  hoverProject(project.slug);
                 }}
               >
-                <div className={styles.rowShell}>
-                  <button
-                    type="button"
-                    className={styles.rowButton}
-                    data-cursor="open"
-                    onFocus={() => {
-                      setHoveredSlug(project.slug);
-                      setHoverMoodOverride(project.opticalMood);
-                    }}
-                    onBlur={() => {
-                      setHoveredSlug(null);
-                    }}
-                    onClick={() => {
-                      onOpenWork(project.slug);
-                    }}
-                  >
-                    <span className={styles.rowIndex}>{formattedIndex}</span>
-
-                    <span className={styles.rowContent}>
-                      <span className={styles.rowHeadingLine}>
-                        <span className={styles.projectTitle}>{project.title}</span>
-                        <span className={styles.projectCategory}>
-                          {project.category[locale]}
-                        </span>
-                      </span>
-                      <span className={styles.projectLine}>{shortLine}</span>
-                    </span>
-
-                    <span className={styles.rowCta}>
-                      <span>{dict.works.openCaseStudy}</span>
-                      <span aria-hidden="true" className={styles.rowArrow}>
-                        ↗
-                      </span>
-                    </span>
-                  </button>
-
-                  {project.links?.live !== undefined ? (
-                    <a
-                      href={project.links.live}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className={styles.liveLink}
-                      data-cursor="visit"
+                <div className={styles.rowText}>
+                  <h3 className={styles.titleLine}>
+                    <button
+                      type="button"
+                      className={styles.titleButton}
+                      data-cursor="open"
+                      onClick={() => {
+                        onOpenWork(project.slug);
+                      }}
                     >
-                      {dict.works.visitLive} ↗
-                    </a>
-                  ) : null}
+                      {project.title}
+                    </button>
+                  </h3>
+                  <p className={styles.meta}>
+                    <span>{project.category[locale]}</span>
+                    {project.status !== undefined ? (
+                      <span className={styles.status}>{project.status[locale]}</span>
+                    ) : null}
+                  </p>
+                  <p className={styles.line}>{project.line[locale]}</p>
+
+                  <div className={styles.actions}>
+                    <button
+                      type="button"
+                      className={styles.caseButton}
+                      onClick={() => {
+                        onOpenWork(project.slug);
+                      }}
+                      aria-label={`${dict.works.openCaseStudy}: ${project.title}`}
+                    >
+                      {dict.works.openCaseStudy}
+                    </button>
+                    {live !== undefined ? (
+                      <a
+                        href={live}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className={project.slug === 'bodega' ? styles.demoLink : styles.liveLink}
+                        data-cursor="visit"
+                      >
+                        {liveLabel} <span aria-hidden="true">↗</span>
+                      </a>
+                    ) : null}
+                  </div>
                 </div>
+
+                <button
+                  type="button"
+                  tabIndex={-1}
+                  aria-hidden="true"
+                  className={styles.inlinePreview}
+                  onClick={() => {
+                    onOpenWork(project.slug);
+                  }}
+                >
+                  <ProjectPreview project={project} locale={locale} variant="inline" />
+                </button>
               </li>
             );
           })}
-        </ol>
+        </ul>
+
+          <div className={styles.stage} aria-hidden="true">
+            <div ref={floatRef} className={styles.float}>
+              {PROJECTS.map((project) => (
+                <div
+                  key={project.slug}
+                  className={styles.floatFrame}
+                  data-active={hoveredSlug === project.slug ? 'true' : 'false'}
+                >
+                  <ProjectPreview project={project} locale={locale} variant="float" />
+                </div>
+              ))}
+            </div>
+          </div>
+        </div>
       </div>
     </section>
   );

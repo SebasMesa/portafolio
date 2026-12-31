@@ -22,17 +22,18 @@ function formatLocalTime(locale: 'es' | 'en'): string {
 
 /** Línea de estado sobre el nombre: disponibilidad + hora local de Medellín. */
 export function HeroStatus({ availability, locationLabel, locale, revealReady }: HeroStatusProps) {
-  const [, setTick] = useState<number>(0);
-  const time = formatLocalTime(locale);
+  // La hora se calcula después de montar, para que el HTML generado no quede con una hora vieja.
+  const [time, setTime] = useState<string>('');
 
   useEffect(() => {
+    setTime(formatLocalTime(locale));
     const id = window.setInterval(() => {
-      setTick((n) => n + 1);
+      setTime(formatLocalTime(locale));
     }, 20_000);
     return () => {
       window.clearInterval(id);
     };
-  }, []);
+  }, [locale]);
 
   return (
     <p className={styles.status} data-ready={revealReady ? 'true' : 'false'}>

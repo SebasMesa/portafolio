@@ -1,5 +1,5 @@
 import { StrictMode } from 'react';
-import { createRoot } from 'react-dom/client';
+import { createRoot, hydrateRoot } from 'react-dom/client';
 import './styles/reset.css';
 import './styles/fonts.css';
 import './styles/tokens.css';
@@ -17,11 +17,23 @@ async function mountApp(): Promise<void> {
   const locale = resolveInitialLocale();
   const dict = locale === 'en' ? await loadDictionary('en') : ES_DICTIONARY;
 
-  createRoot(rootEl).render(
+  const tree = (
     <StrictMode>
       <App initialLocale={locale} initialDict={dict} />
-    </StrictMode>,
+    </StrictMode>
   );
+
+  // El HTML ya viene escrito en español: se hidrata. En inglés se dibuja de nuevo.
+  if (rootEl.hasChildNodes() && locale === 'es') {
+    hydrateRoot(rootEl, tree, {
+      onRecoverableError: (error) => {
+        console.warn('[hydration]', error);
+      },
+    });
+  } else {
+    rootEl.textContent = '';
+    createRoot(rootEl).render(tree);
+  }
 }
 
 void mountApp();

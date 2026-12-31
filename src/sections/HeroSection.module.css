@@ -43,41 +43,64 @@
   transform: translate3d(0, 0, 0);
 }
 
-.pitch {
-  font-family: var(--font-body);
-  font-size: clamp(1.12rem, 1.38vw, 1.42rem);
-  font-weight: 400;
-  line-height: 1.5;
-  letter-spacing: -0.012em;
-  color: var(--ink-secondary);
-  max-inline-size: 34ch;
+.roleLead {
+  font-family: var(--font-display);
+  font-size: clamp(1.5rem, 2.5vw, 2.45rem);
+  font-weight: 500;
+  line-height: 1.08;
+  letter-spacing: -0.03em;
+  color: var(--ink-primary);
+  max-inline-size: 22ch;
   text-wrap: balance;
 }
 
-.roleLead {
-  font-family: var(--font-display);
-  font-weight: 600;
-  color: var(--ink-primary);
-  letter-spacing: -0.02em;
+.pitch {
+  margin-top: -0.6rem;
+  font-family: var(--font-body);
+  font-size: clamp(1rem, 1.05vw, 1.14rem);
+  line-height: 1.55;
+  color: var(--ink-secondary);
+  max-inline-size: 44ch;
+  text-wrap: pretty;
 }
 
+.ctaRow {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.75rem;
+}
+
+.primaryCta,
 .exploreCta {
   display: inline-flex;
   align-items: center;
-  gap: 0.65rem;
-  padding: 0.85rem 1.55rem;
+  justify-content: center;
+  gap: 0.6rem;
+  min-height: 52px;
+  padding: 0 1.55rem;
   border-radius: 999px;
-  background-color: var(--ink-primary);
-  border: 1px solid var(--ink-primary);
-  color: var(--surface-bg);
   font-family: var(--font-body);
-  font-size: 0.94rem;
-  font-weight: 500;
+  font-size: 0.97rem;
+  font-weight: 600;
   letter-spacing: -0.005em;
+  text-decoration: none;
   transition:
     background-color var(--dur-ui) var(--ease-out),
     border-color var(--dur-ui) var(--ease-out),
     color var(--dur-ui) var(--ease-out);
+}
+
+.primaryCta {
+  background-color: var(--ink-primary);
+  border: 1px solid var(--ink-primary);
+  color: var(--surface-bg);
+}
+
+.exploreCta {
+  border: 1px solid var(--surface-hairline);
+  color: var(--ink-primary);
+  font-weight: 500;
 }
 
 .ctaArrow {
@@ -88,10 +111,14 @@
 }
 
 @media (hover: hover) and (pointer: fine) {
-  .exploreCta:hover {
+  .primaryCta:hover {
     background-color: var(--ink-accent);
     border-color: var(--ink-accent);
     color: #fafaf8;
+  }
+
+  .exploreCta:hover {
+    border-color: var(--ink-primary);
   }
 
   .exploreCta:hover .ctaArrow {
@@ -102,8 +129,8 @@
 @media (max-width: 639px) {
   .hero {
     justify-content: flex-end;
-    padding-top: 16.5rem;
-    padding-bottom: 6.8rem;
+    padding-top: 15rem;
+    padding-bottom: 2.75rem;
   }
 
   .inner {
@@ -116,9 +143,20 @@
     padding-top: 0.35rem;
   }
 
+  .roleLead {
+    font-size: 1.45rem;
+  }
+
   .pitch {
-    font-size: 1.04rem;
-    max-inline-size: 30ch;
+    font-size: 0.98rem;
+  }
+
+  .primaryCta {
+    flex: 1 1 auto;
+  }
+
+  .exploreCta {
+    padding: 0 1.15rem;
   }
 }
 

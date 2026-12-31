@@ -7,7 +7,7 @@ describe('education milestones factual schema validation', () => {
 
     const [uni, tech] = EDUCATION_MILESTONES;
     expect(uni?.title.es).toBe('Ingeniería de Sistemas');
-    expect(uni?.institution.es).toBe('Universidad San José');
+    expect(uni?.institution.es).toBe('Fundación de Educación Superior San José');
     expect(uni?.yearDisplay).toBe('2025');
     expect(uni?.status).toBe('in-progress');
 

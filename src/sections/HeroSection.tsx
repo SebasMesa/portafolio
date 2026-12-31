@@ -5,6 +5,8 @@ import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { HeroName } from '../components/ui/HeroName.tsx';
 import { HeroStatus } from '../components/ui/HeroStatus.tsx';
 import { MagneticButton } from '../components/ui/MagneticButton.tsx';
+import { buildWhatsAppUrl } from '../components/ui/whatsapp.ts';
+import { AUTHOR_PROFILE } from '../content/about.ts';
 import { toggleOverdrive, triggerGravityPulse } from '../easterEggs/easterEggStore.ts';
 import { useI18n } from '../i18n/useI18n.ts';
 import { useAtmosphere } from '../motion/atmosphereStore.ts';
@@ -17,7 +19,7 @@ gsap.registerPlugin(ScrollTrigger);
 /**
  * Portada editorial minimalista:
  * Escultura 3D en plata/cromo líquido sobre blanco de galería + 3 elementos exactos:
- * 1) Nombre en Cabinet Grotesk con entrada por máscara, 2) frase clara de qué construyo, 3) acceso a proyectos.
+ * 1) Nombre, 2) qué hago en una frase grande, 3) escribirme o ver proyectos.
  */
 export function HeroSection({ sectionId, reducedMotion }: SectionComponentProps) {
   const { locale, dict } = useI18n();
@@ -115,24 +117,35 @@ export function HeroSection({ sectionId, reducedMotion }: SectionComponentProps)
         </div>
 
         <div className={styles.footerCluster} data-ready={revealReady ? 'true' : 'false'}>
-          <p className={styles.pitch}>
-            <strong className={styles.roleLead}>{dict.hero.roleLead}</strong>{' '}
-            <span>{dict.hero.statement}</span>
-          </p>
+          <p className={styles.roleLead}>{dict.hero.roleLead}</p>
+          <p className={styles.pitch}>{dict.hero.statement}</p>
 
-          <MagneticButton
-            className={styles.exploreCta}
-            strength={0.28}
-            cursorKind="interact"
-            onClick={() => {
-              scrollToSection('works', reducedMotion);
-            }}
-          >
-            <span>{dict.hero.exploreCta}</span>
-            <span aria-hidden="true" className={styles.ctaArrow}>
-              ↓
-            </span>
-          </MagneticButton>
+          <div className={styles.ctaRow}>
+            <MagneticButton
+              href={buildWhatsAppUrl(AUTHOR_PROFILE.whatsappNumber, dict.contact.whatsappMessage)}
+              target="_blank"
+              rel="noopener noreferrer"
+              className={styles.primaryCta}
+              strength={0.28}
+              cursorKind="visit"
+            >
+              <span>{dict.hero.whatsappCta}</span>
+            </MagneticButton>
+
+            <MagneticButton
+              className={styles.exploreCta}
+              strength={0.22}
+              cursorKind="interact"
+              onClick={() => {
+                scrollToSection('works', reducedMotion);
+              }}
+            >
+              <span>{dict.hero.exploreCta}</span>
+              <span aria-hidden="true" className={styles.ctaArrow}>
+                ↓
+              </span>
+            </MagneticButton>
+          </div>
         </div>
       </div>
     </section>

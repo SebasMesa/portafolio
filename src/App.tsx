@@ -1,33 +1,47 @@
-import { useCallback, useEffect, useMemo, useRef, useSyncExternalStore } from 'react';
-import { MotionConfig } from 'motion/react';
+import {
+  lazy,
+  Suspense,
+  useCallback,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+  useSyncExternalStore,
+} from 'react';
 import { useGSAP } from '@gsap/react';
 import { gsap } from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
-import { getQualitySnapshot, subscribeQuality } from './config/quality.config.ts';
+import {
+  getQualitySnapshot,
+  getServerQualitySnapshot,
+  subscribeQuality,
+} from './config/quality.config.ts';
 import { I18nProvider } from './i18n/I18nProvider.tsx';
 import { useI18n } from './i18n/useI18n.ts';
 import type { Dictionary, Locale } from './i18n/types.ts';
 import {
+  markIntroComplete,
   setActiveChapter,
   setActiveWorkSlug,
   useAtmosphere,
 } from './motion/atmosphereStore.ts';
 import { refreshScrollTriggers, startScrollRuntime } from './motion/scrollRuntime.ts';
 import { OpticalCanvas } from './webgl/OpticalCanvas.tsx';
-import { CurvedPreloader } from './components/ui/CurvedPreloader.tsx';
-import { ArchitecturalFrameHud } from './components/ui/ArchitecturalFrameHud.tsx';
 import { OpticalCursor } from './components/ui/OpticalCursor.tsx';
 import { SiteHeader } from './components/ui/SiteHeader.tsx';
-import { ChapterDock } from './components/ui/ChapterDock.tsx';
 import { DebugHud } from './components/ui/DebugHud.tsx';
-import { CaseStudyPortal } from './components/works/CaseStudyPortal.tsx';
-import { SecretTerminal } from './easterEggs/SecretTerminal.tsx';
-import { SecretToast } from './easterEggs/SecretToast.tsx';
+import { useEasterEggState } from './easterEggs/easterEggStore.ts';
 import { useEasterEggs } from './easterEggs/useEasterEggs.ts';
 import { getRegisteredSections } from './sections/registry.tsx';
 import styles from './App.module.css';
 
 gsap.registerPlugin(ScrollTrigger);
+
+// Se cargan solo cuando hacen falta: la ficha al abrir un proyecto y los trucos ocultos al activarse.
+const CaseStudyPortal = lazy(() =>
+  import('./components/works/CaseStudyPortal.tsx').then((m) => ({ default: m.CaseStudyPortal })),
+);
+const SecretLayer = lazy(() => import('./easterEggs/SecretLayer.tsx'));
 
 const WORK_HASH_PREFIX = '#proyecto/';
 const LEGACY_WORK_HASH_PREFIX = '#obra/';
@@ -47,12 +61,18 @@ function PortfolioShell() {
   const quality = useSyncExternalStore(
     subscribeQuality,
     getQualitySnapshot,
-    getQualitySnapshot,
+    getServerQualitySnapshot,
   );
   const { dict } = useI18n();
   const { activeWorkSlug } = useAtmosphere();
   const mainRef = useRef<HTMLElement | null>(null);
   const sections = useMemo(() => getRegisteredSections(), []);
+  const eggs = useEasterEggState();
+  // Una vez montadas, la ficha y los trucos se quedan montados para cerrar con su animación.
+  const [portalWanted, setPortalWanted] = useState<boolean>(false);
+  const [eggsWanted, setEggsWanted] = useState<boolean>(false);
+  if (!portalWanted && activeWorkSlug !== null) setPortalWanted(true);
+  if (!eggsWanted && (eggs.toast !== null || eggs.terminalOpen)) setEggsWanted(true);
 
   useEffect(() => {
     const stopRuntime = startScrollRuntime(quality.reducedMotion);
@@ -60,6 +80,10 @@ function PortfolioShell() {
       stopRuntime();
     };
   }, [quality.reducedMotion]);
+
+  useEffect(() => {
+    markIntroComplete();
+  }, []);
 
   useEffect(() => {
     const syncHash = () => {
@@ -124,10 +148,8 @@ function PortfolioShell() {
       </a>
 
       <OpticalCanvas quality={quality} />
-      <CurvedPreloader skip={quality.reducedMotion || quality.noIntro} />
       <OpticalCursor disabled={quality.reducedMotion} />
-      <SiteHeader reducedMotion={quality.reducedMotion} />
-      <ArchitecturalFrameHud reducedMotion={quality.reducedMotion} />
+      <SiteHeader sections={sections} reducedMotion={quality.reducedMotion} />
 
       <main ref={mainRef} id="main-content" className={styles.main}>
         {sections.map((section) => {
@@ -144,18 +166,21 @@ function PortfolioShell() {
         })}
       </main>
 
-      <ChapterDock sections={sections} reducedMotion={quality.reducedMotion} />
-      <CaseStudyPortal
-        slug={activeWorkSlug}
-        reducedMotion={quality.reducedMotion}
-        onClose={handleCloseWork}
-        onOpenWork={handleOpenWork}
-      />
-      <SecretToast reducedMotion={quality.reducedMotion} />
-      <SecretTerminal
-        reducedMotion={quality.reducedMotion}
-        onOpenWork={handleOpenWork}
-      />
+      {portalWanted ? (
+        <Suspense fallback={null}>
+          <CaseStudyPortal
+            slug={activeWorkSlug}
+            reducedMotion={quality.reducedMotion}
+            onClose={handleCloseWork}
+            onOpenWork={handleOpenWork}
+          />
+        </Suspense>
+      ) : null}
+      {eggsWanted ? (
+        <Suspense fallback={null}>
+          <SecretLayer reducedMotion={quality.reducedMotion} onOpenWork={handleOpenWork} />
+        </Suspense>
+      ) : null}
       <DebugHud quality={quality} />
     </div>
   );
@@ -168,10 +193,8 @@ export interface AppProps {
 
 export function App({ initialLocale, initialDict }: AppProps) {
   return (
-    <MotionConfig reducedMotion="user">
-      <I18nProvider initialLocale={initialLocale} initialDict={initialDict}>
-        <PortfolioShell />
-      </I18nProvider>
-    </MotionConfig>
+    <I18nProvider initialLocale={initialLocale} initialDict={initialDict}>
+      <PortfolioShell />
+    </I18nProvider>
   );
 }

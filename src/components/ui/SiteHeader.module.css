@@ -3,12 +3,12 @@
   top: 0;
   left: 0;
   right: 0;
-  z-index: 400;
-  display: flex;
+  z-index: 420;
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
   align-items: center;
-  justify-content: space-between;
-  padding: clamp(1rem, 2.2vw, 1.55rem) var(--gutter);
-  pointer-events: none;
+  gap: 1rem;
+  padding: clamp(0.85rem, 1.8vw, 1.25rem) var(--gutter);
   color: var(--ink-primary);
   transition: color var(--dur-polar) var(--ease-out);
 }
@@ -16,35 +16,38 @@
 .header::before {
   content: '';
   position: absolute;
-  inset: 0 0 -1.2rem 0;
+  inset: 0 0 -1rem 0;
   z-index: -1;
   pointer-events: none;
   background: linear-gradient(
     to bottom,
-    var(--surface-bg) 56%,
-    color-mix(in srgb, var(--surface-bg) 82%, transparent) 80%,
+    var(--surface-bg) 55%,
+    color-mix(in srgb, var(--surface-bg) 80%, transparent) 78%,
     transparent 100%
   );
+  transition: opacity var(--dur-ui) var(--ease-out);
 }
 
-.brand,
-.actions {
-  pointer-events: auto;
+.header[data-menu='open'] {
+  color: #f4f4f0;
+}
+
+.header[data-menu='open']::before {
+  opacity: 0;
 }
 
 .brand {
+  justify-self: start;
   display: inline-flex;
-  align-items: baseline;
-  gap: 0.5rem;
+  align-items: center;
+  gap: 0.55rem;
+  min-height: 44px;
   font-family: var(--font-body);
   font-size: 0.96rem;
   font-weight: 600;
   letter-spacing: -0.012em;
-  word-spacing: 0.04em;
   color: inherit;
-  transition:
-    transform var(--dur-press) var(--ease-out),
-    opacity var(--dur-ui) var(--ease-out);
+  transition: transform var(--dur-press) var(--ease-out);
 }
 
 .brand:active {
@@ -56,69 +59,317 @@
   height: 6px;
   border-radius: 999px;
   background-color: var(--ink-accent);
-  transition: background-color var(--dur-polar) var(--ease-out);
+}
+
+.header[data-menu='open'] .brandMark {
+  background-color: #8edcb9;
+}
+
+.primaryNav {
+  display: flex;
+  align-items: center;
+  gap: clamp(1.1rem, 2.4vw, 2.2rem);
+  transition: opacity var(--dur-ui) var(--ease-out);
+}
+
+.header[data-menu='open'] .primaryNav {
+  opacity: 0;
+  pointer-events: none;
+}
+
+.navLink {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  font-family: var(--font-body);
+  font-size: 0.9rem;
+  font-weight: 500;
+  color: var(--ink-secondary);
+  text-decoration: none;
+  transition: color var(--dur-ui) ease;
+}
+
+.navLink::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0.7rem;
+  height: 1px;
+  background-color: currentColor;
+  transform: scaleX(0);
+  transform-origin: left center;
+  transition: transform 320ms var(--ease-out);
+}
+
+.navLink[aria-current='location'] {
+  color: var(--ink-primary);
+}
+
+.navLink[aria-current='location']::after {
+  transform: scaleX(1);
 }
 
 .actions {
+  justify-self: end;
   display: inline-flex;
   align-items: center;
-  gap: clamp(0.85rem, 2vw, 1.65rem);
+  gap: clamp(0.5rem, 1.4vw, 1.1rem);
 }
 
 .langGroup {
   display: inline-flex;
   align-items: center;
-  gap: 0.25rem;
   font-family: var(--font-mono);
   font-size: var(--text-mono);
-  font-variant-numeric: tabular-nums;
 }
 
 .langButton {
-  padding: 0.35rem 0.45rem;
-  border-radius: 4px;
+  min-width: 36px;
+  min-height: 44px;
+  padding: 0 0.35rem;
   color: var(--ink-secondary);
-  transition:
-    color var(--dur-ui) ease,
-    transform var(--dur-press) var(--ease-out);
+  transition: color var(--dur-ui) ease;
 }
 
-.langButton[data-active='true'] {
-  color: var(--ink-primary);
+.header[data-menu='open'] .langButton {
+  color: rgba(244, 244, 240, 0.6);
+}
+
+.langButton[data-active='true'],
+.header[data-menu='open'] .langButton[data-active='true'] {
+  color: inherit;
   text-decoration: underline;
-  text-underline-offset: 0.28em;
+  text-underline-offset: 0.3em;
   text-decoration-thickness: 1.5px;
 }
 
-.langButton:active,
-.contactLink:active {
-  transform: scale(0.97);
-}
-
-.slash {
-  color: var(--surface-hairline);
-  user-select: none;
-}
-
 .contactLink {
-  font-family: var(--font-mono);
-  font-size: var(--text-mono);
-  letter-spacing: 0.03em;
-  text-decoration: none;
-  padding: 0.42rem 0.85rem;
-  border: 1px solid var(--surface-hairline);
+  display: inline-flex;
+  align-items: center;
+  min-height: 40px;
+  padding: 0 1.05rem;
   border-radius: 999px;
-  color: var(--ink-primary);
+  background-color: var(--ink-primary);
+  color: var(--surface-bg);
+  font-family: var(--font-body);
+  font-size: 0.86rem;
+  font-weight: 600;
+  text-decoration: none;
   transition:
-    border-color var(--dur-ui) ease,
     background-color var(--dur-ui) ease,
-    color var(--dur-ui) ease,
     transform var(--dur-press) var(--ease-out);
 }
 
+.contactLink:active,
+.menuButton:active {
+  transform: scale(0.97);
+}
+
+.header[data-menu='open'] .contactLink {
+  opacity: 0;
+  pointer-events: none;
+}
+
+.menuButton {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.6rem;
+  min-height: 44px;
+  padding: 0 0.15rem 0 0.4rem;
+  color: inherit;
+  font-family: var(--font-body);
+  font-size: 0.9rem;
+  font-weight: 500;
+  transition: transform var(--dur-press) var(--ease-out);
+}
+
+.menuIcon {
+  position: relative;
+  width: 22px;
+  height: 10px;
+}
+
+.menuIcon span {
+  position: absolute;
+  left: 0;
+  right: 0;
+  height: 1.5px;
+  border-radius: 2px;
+  background-color: currentColor;
+  transition: transform 360ms var(--ease-out);
+}
+
+.menuIcon span:first-child {
+  top: 0;
+}
+
+.menuIcon span:last-child {
+  bottom: 0;
+}
+
+.header[data-menu='open'] .menuIcon span:first-child {
+  transform: translateY(4.25px) rotate(45deg);
+}
+
+.header[data-menu='open'] .menuIcon span:last-child {
+  transform: translateY(-4.25px) rotate(-45deg);
+}
+
+.progressTrack {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 1px;
+  pointer-events: none;
+  overflow: hidden;
+}
+
+.progressFill {
+  position: absolute;
+  inset: 0;
+  background-color: var(--ink-accent);
+  transform: scaleX(0);
+  transform-origin: left center;
+}
+
+.header[data-menu='open'] .progressTrack {
+  opacity: 0;
+}
+
+/* Menú a pantalla completa */
+.menu {
+  position: fixed;
+  inset: 0;
+  z-index: 410;
+  background-color: #07080a;
+  color: #f4f4f0;
+  clip-path: inset(0 0 100% 0);
+  visibility: hidden;
+  transition:
+    clip-path 620ms var(--ease-in-out),
+    visibility 0s linear 620ms;
+}
+
+.menu[data-open='true'] {
+  clip-path: inset(0 0 0 0);
+  visibility: visible;
+  transition:
+    clip-path 620ms var(--ease-in-out),
+    visibility 0s linear 0s;
+}
+
+.menuInner {
+  height: 100%;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  width: 100%;
+  max-width: var(--max-measure);
+  margin-inline: auto;
+  padding: clamp(6rem, 14vh, 8.5rem) var(--gutter) clamp(2rem, 6vh, 3.5rem);
+  display: grid;
+  grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr);
+  align-content: space-between;
+  gap: 3rem 4rem;
+}
+
+.menuGroupLabel {
+  margin-bottom: 1.1rem;
+  font-family: var(--font-body);
+  font-size: 0.9rem;
+  color: rgba(244, 244, 240, 0.56);
+}
+
+.menuList {
+  display: flex;
+  flex-direction: column;
+}
+
+.menuList li {
+  overflow: hidden;
+}
+
+.menuLink {
+  display: inline-block;
+  padding-block: 0.08em;
+  font-family: var(--font-display);
+  font-size: clamp(2.5rem, 6.4vw, 5.4rem);
+  font-weight: 500;
+  line-height: 1;
+  letter-spacing: -0.04em;
+  color: rgba(244, 244, 240, 0.9);
+  text-decoration: none;
+  transform: translate3d(0, 105%, 0);
+  transition:
+    transform 640ms var(--ease-out),
+    color var(--dur-ui) ease;
+}
+
+.menu[data-open='true'] .menuLink {
+  transform: translate3d(0, 0, 0);
+  transition-delay: calc(160ms + var(--i) * 45ms), 0ms;
+}
+
+.menuLink[aria-current='location'] {
+  color: #8edcb9;
+}
+
+.menuContact {
+  align-self: end;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.35rem;
+  opacity: 0;
+  transform: translate3d(0, 12px, 0);
+  transition:
+    opacity 400ms var(--ease-out),
+    transform 400ms var(--ease-out);
+}
+
+.menu[data-open='true'] .menuContact {
+  opacity: 1;
+  transform: none;
+  transition-delay: 380ms;
+}
+
+.menuCta {
+  display: inline-flex;
+  align-items: center;
+  min-height: 52px;
+  margin-bottom: 0.9rem;
+  padding: 0 1.5rem;
+  border-radius: 999px;
+  background-color: #f4f4f0;
+  color: #07080a;
+  font-family: var(--font-body);
+  font-size: 1rem;
+  font-weight: 600;
+  text-decoration: none;
+  transition: background-color var(--dur-ui) ease;
+}
+
+.menuSecondary {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  font-family: var(--font-mono);
+  font-size: var(--text-mono);
+  color: rgba(244, 244, 240, 0.76);
+  text-decoration: underline;
+  text-decoration-color: rgba(244, 244, 240, 0.28);
+  text-underline-offset: 0.35em;
+}
+
 @media (hover: hover) and (pointer: fine) {
-  .brand:hover {
-    opacity: 0.78;
+  .navLink:hover {
+    color: var(--ink-primary);
+  }
+
+  .navLink:hover::after {
+    transform: scaleX(1);
   }
 
   .langButton:hover {
@@ -126,14 +377,70 @@
   }
 
   .contactLink:hover {
-    border-color: var(--ink-primary);
+    background-color: var(--ink-accent);
+    color: #fafaf8;
+  }
+
+  .menuLink:hover {
+    color: #8edcb9;
+  }
+
+  .menuCta:hover {
+    background-color: #8edcb9;
+  }
+
+  .menuSecondary:hover {
+    color: #f4f4f0;
+  }
+}
+
+@media (max-width: 899px) {
+  .header {
+    grid-template-columns: 1fr auto;
+  }
+
+  .primaryNav,
+  .contactLink {
+    display: none;
+  }
+
+  .menuInner {
+    grid-template-columns: minmax(0, 1fr);
+    align-content: start;
+  }
+}
+
+@media (max-width: 380px) {
+  .menuWord {
+    display: none;
   }
 }
 
 @media (prefers-reduced-motion: reduce) {
+  .menu,
+  .menu[data-open='true'] {
+    clip-path: none;
+    opacity: 0;
+    transition: opacity 160ms linear, visibility 0s linear 160ms;
+  }
+
+  .menu[data-open='true'] {
+    opacity: 1;
+    transition: opacity 160ms linear;
+  }
+
+  .menuLink,
+  .menu[data-open='true'] .menuLink,
+  .menuContact,
+  .menu[data-open='true'] .menuContact {
+    transform: none;
+    opacity: 1;
+    transition: none;
+  }
+
   .brand:active,
-  .langButton:active,
-  .contactLink:active {
+  .contactLink:active,
+  .menuButton:active {
     transform: none;
   }
 }

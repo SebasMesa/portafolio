@@ -1,6 +1,13 @@
 export type Polarity = 'paper' | 'obsidian' | 'stone';
 
-export type OpticalMoodId = 'mineral' | 'campus' | 'bonco' | 'stone' | 'education' | 'dusk';
+export type OpticalMoodId =
+  | 'mineral'
+  | 'campus'
+  | 'bonco'
+  | 'bodega'
+  | 'stone'
+  | 'education'
+  | 'dusk';
 
 export interface PolaritySurfaceSpec {
   readonly bg: string;
@@ -122,6 +129,17 @@ export const OPTICAL_MOODS: Readonly<Record<OpticalMoodId, OpticalMoodSpec>> = {
     offsetX: 1.45,
     offsetZ: -0.90,
   },
+  bodega: {
+    id: 'bodega',
+    core: [0.03, 0.08, 0.09],
+    caustic: [0.3, 0.74, 0.76],
+    sheen: [0.84, 0.95, 0.96],
+    lightMode: 0,
+    iridescenceAmt: 0.28,
+    morphShape: 1.0,
+    offsetX: 1.5,
+    offsetZ: -0.92,
+  },
   stone: {
     id: 'stone',
     core: [0.78, 0.77, 0.74],
@@ -130,8 +148,8 @@ export const OPTICAL_MOODS: Readonly<Record<OpticalMoodId, OpticalMoodSpec>> = {
     lightMode: 1,
     iridescenceAmt: 0.16,
     morphShape: 2.0,
-    offsetX: 1.15,
-    offsetZ: 1.1,
+    offsetX: 2.3,
+    offsetZ: -0.7,
   },
   education: {
     id: 'education',
@@ -141,8 +159,8 @@ export const OPTICAL_MOODS: Readonly<Record<OpticalMoodId, OpticalMoodSpec>> = {
     lightMode: 0,
     iridescenceAmt: 0.16,
     morphShape: 3.0,
-    offsetX: -1.72,
-    offsetZ: -0.82,
+    offsetX: 2.25,
+    offsetZ: -0.75,
   },
   dusk: {
     id: 'dusk',
@@ -152,7 +170,7 @@ export const OPTICAL_MOODS: Readonly<Record<OpticalMoodId, OpticalMoodSpec>> = {
     lightMode: 0,
     iridescenceAmt: 0.32,
     morphShape: 4.0,
-    offsetX: 1.48,
-    offsetZ: 0.9,
+    offsetX: 2.15,
+    offsetZ: -0.35,
   },
 };

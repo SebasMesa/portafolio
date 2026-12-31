@@ -7,7 +7,8 @@ const RAW_SECTIONS_META: readonly SectionMeta[] = [
     polarity: 'paper',
     mood: 'mineral',
     enabled: true,
-    navLabel: { es: 'Inicio', en: 'Home' }, // COPY-GEN
+    navLabel: { es: 'Inicio', en: 'Home' },
+    nav: 'index',
   },
   {
     id: 'works',
@@ -15,7 +16,8 @@ const RAW_SECTIONS_META: readonly SectionMeta[] = [
     polarity: 'obsidian',
     mood: 'campus',
     enabled: true,
-    navLabel: { es: 'Proyectos', en: 'Projects' }, // COPY-GEN
+    navLabel: { es: 'Proyectos', en: 'Projects' },
+    nav: 'primary',
   },
   {
     id: 'craft',
@@ -23,7 +25,8 @@ const RAW_SECTIONS_META: readonly SectionMeta[] = [
     polarity: 'stone',
     mood: 'stone',
     enabled: true,
-    navLabel: { es: 'Stack', en: 'Stack' }, // COPY-GEN
+    navLabel: { es: 'Qué hago', en: 'What I do' },
+    nav: 'primary',
   },
   {
     id: 'education',
@@ -31,7 +34,8 @@ const RAW_SECTIONS_META: readonly SectionMeta[] = [
     polarity: 'obsidian',
     mood: 'education',
     enabled: true,
-    navLabel: { es: 'Formación', en: 'Education' }, // COPY-GEN
+    navLabel: { es: 'Formación', en: 'Education' },
+    nav: 'index',
   },
   {
     id: 'about',
@@ -39,7 +43,8 @@ const RAW_SECTIONS_META: readonly SectionMeta[] = [
     polarity: 'stone',
     mood: 'stone',
     enabled: true,
-    navLabel: { es: 'Sobre mí', en: 'About' }, // COPY-GEN
+    navLabel: { es: 'Sobre mí', en: 'About' },
+    nav: 'primary',
   },
   {
     id: 'contact',
@@ -47,7 +52,8 @@ const RAW_SECTIONS_META: readonly SectionMeta[] = [
     polarity: 'obsidian',
     mood: 'dusk',
     enabled: true,
-    navLabel: { es: 'Contacto', en: 'Contact' }, // COPY-GEN
+    navLabel: { es: 'Contacto', en: 'Contact' },
+    nav: 'index',
   },
 ];
 

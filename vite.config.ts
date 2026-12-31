@@ -87,11 +87,6 @@ export default defineConfig({
               priority: 40,
             },
             {
-              name: 'vendor-motion',
-              test: /[\\/]node_modules[\\/](?:motion|framer-motion|motion-dom|motion-utils)[\\/]/,
-              priority: 30,
-            },
-            {
               name: 'vendor-scroll',
               test: /[\\/]node_modules[\\/](?:gsap|@gsap|lenis)[\\/]/,
               priority: 20,

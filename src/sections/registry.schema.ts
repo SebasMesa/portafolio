@@ -2,7 +2,7 @@ import { z } from 'zod';
 import { LocalizedTextSchema } from '../content/projects.schema.ts';
 
 export const SectionPolaritySchema = z.enum(['paper', 'obsidian', 'stone']);
-export const SectionMoodSchema = z.enum(['mineral', 'campus', 'bonco', 'stone', 'education', 'dusk']);
+export const SectionMoodSchema = z.enum(['mineral', 'campus', 'bonco', 'bodega', 'stone', 'education', 'dusk']);
 
 export const SectionMetaSchema = z
   .object({
@@ -15,6 +15,8 @@ export const SectionMetaSchema = z
     mood: SectionMoodSchema,
     enabled: z.boolean(),
     navLabel: LocalizedTextSchema,
+    /** 'primary' aparece en el encabezado; 'index' solo en el menú. Máximo 3 'primary'. */
+    nav: z.enum(['primary', 'index', 'hidden']),
   })
   .strict();
 
@@ -34,6 +36,11 @@ export function parseSectionsMeta(rawSections: readonly unknown[]): readonly Sec
     }
     seenIds.add(section.id);
     seenIndices.add(section.index);
+  }
+
+  const primaryCount = parsed.filter((section) => section.nav === 'primary').length;
+  if (primaryCount > 3) {
+    throw new Error(`At most 3 primary navigation sections are allowed, got ${String(primaryCount)}`);
   }
 
   return parsed;

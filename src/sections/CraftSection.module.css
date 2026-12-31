@@ -65,116 +65,110 @@
   max-inline-size: 28ch;
 }
 
+.columnsHead {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: 3.5rem;
+  margin-bottom: calc(-1 * clamp(1.5rem, 4vh, 3rem));
+  font-family: var(--font-body);
+  font-size: 0.9rem;
+  color: var(--ink-secondary);
+}
+
+.columnsHead span:last-child {
+  font-family: var(--font-mono);
+  font-size: var(--text-mono);
+}
+
 .ledger {
   display: flex;
   flex-direction: column;
   border-top: 1px solid var(--surface-hairline);
 }
 
-.bandItem {
+.band {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: 1.25rem 3.5rem;
+  padding: clamp(1.75rem, 4vh, 2.6rem) 0;
   border-bottom: 1px solid var(--surface-hairline);
 }
 
-.bandTrigger {
-  width: 100%;
-  display: grid;
-  grid-template-columns: 3.2rem minmax(0, 1fr) auto;
-  gap: 0.85rem 2rem;
-  align-items: center;
-  padding: clamp(1.5rem, 3.2vh, 2.25rem) 0;
-  text-align: left;
-  transition: transform var(--dur-press) var(--ease-out);
-}
-
-.bandTrigger:active {
-  transform: scale(0.992);
-}
-
-.bandIndex {
-  font-family: var(--font-mono);
-  font-size: var(--text-mono);
-  font-variant-numeric: tabular-nums;
-  color: var(--ink-accent);
+.outside {
+  display: flex;
+  flex-direction: column;
+  gap: 0.7rem;
 }
 
 .bandTitle {
   font-family: var(--font-display);
   font-size: var(--text-heading);
   font-weight: 500;
-  line-height: 1.05;
-  letter-spacing: -0.025em;
+  line-height: 1.04;
+  letter-spacing: -0.03em;
 }
 
-.bandAction {
-  font-family: var(--font-mono);
-  font-size: var(--text-mono);
-  color: var(--ink-secondary);
-  padding: 0.36rem 0.78rem;
-  border-radius: 999px;
-  border: 1px solid var(--surface-hairline);
-  transition:
-    border-color var(--dur-ui) ease,
-    color var(--dur-ui) ease;
+.plain {
+  font-family: var(--font-body);
+  font-size: var(--text-lead);
+  line-height: 1.5;
+  color: var(--ink-primary);
+  max-inline-size: 38ch;
+  text-wrap: pretty;
 }
 
-.bandDetail {
-  overflow: hidden;
-  padding-left: 5.2rem;
-  padding-bottom: 1.75rem;
+.inside {
   display: flex;
   flex-direction: column;
-  gap: 0.95rem;
+  gap: 0.75rem;
+  padding-top: 0.45rem;
 }
 
-.bandDesc {
+.techTitle {
+  font-family: var(--font-mono);
+  font-size: 0.86rem;
+  color: var(--ink-accent);
+}
+
+.techDesc {
   font-family: var(--font-body);
   font-size: var(--text-body);
-  line-height: 1.62;
+  line-height: 1.6;
   color: var(--ink-secondary);
-  max-inline-size: var(--read-measure);
+  max-inline-size: 52ch;
 }
 
 .techRow {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 0.45rem 0.55rem;
+  gap: 0.45rem 0.5rem;
+  margin-top: 0.2rem;
   font-family: var(--font-mono);
-  font-size: 0.78rem;
+  font-size: 0.76rem;
   color: var(--ink-primary);
 }
 
 .techRow li {
-  padding: 0.3rem 0.75rem;
+  padding: 0.3rem 0.72rem;
   border-radius: 999px;
   border: 1px solid var(--surface-hairline);
   background-color: rgba(10, 11, 14, 0.035);
 }
 
-@media (hover: hover) and (pointer: fine) {
-  .bandTrigger:hover .bandAction {
-    border-color: var(--ink-primary);
-    color: var(--ink-primary);
-  }
-}
-
 @media (max-width: 820px) {
-  .headerGrid {
+  .headerGrid,
+  .band {
     grid-template-columns: minmax(0, 1fr);
   }
 
-  .bandTrigger {
-    grid-template-columns: 2.5rem minmax(0, 1fr) auto;
-    gap: 0.6rem 0.9rem;
+  .columnsHead {
+    display: none;
   }
 
-  .bandDetail {
-    padding-left: 0;
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .bandTrigger:active {
-    transform: none;
+  .inside {
+    padding-top: 0.25rem;
+    padding-left: 1rem;
+    border-left: 1px solid var(--surface-hairline);
   }
 }

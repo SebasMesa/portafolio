@@ -5,7 +5,6 @@ import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { KineticHeadline } from '../components/ui/KineticHeadline.tsx';
 import { ABOUT_BLOCKS, ABOUT_FACTS } from '../content/about.ts';
 import { useI18n } from '../i18n/useI18n.ts';
-import { SECTIONS_META } from './sectionsMeta.ts';
 import type { SectionComponentProps } from './sectionTypes.ts';
 import styles from './AboutSection.module.css';
 
@@ -33,8 +32,6 @@ export function AboutSection({ sectionId, reducedMotion }: SectionComponentProps
     { scope: rootRef, dependencies: [reducedMotion] },
   );
 
-  const sectionIndex = SECTIONS_META.find((s) => s.id === sectionId)?.index ?? '05';
-
   return (
     <section
       ref={rootRef}
@@ -44,10 +41,6 @@ export function AboutSection({ sectionId, reducedMotion }: SectionComponentProps
     >
       <div className={styles.inner}>
         <div className={styles.stickyCol}>
-          <span aria-hidden="true" className={styles.ghostIndex}>
-            {sectionIndex}
-          </span>
-
           <div id="about-heading">
             <KineticHeadline
               as="h2"

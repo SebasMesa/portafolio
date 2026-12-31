@@ -49,8 +49,19 @@ export const ProjectLinksSchema = z
     { message: 'Project links object must define at least live or repository URL.' },
   );
 
-export const ProjectOpticalMoodSchema = z.enum(['mineral', 'campus', 'bonco', 'dusk']);
-export const ProjectVisualKindSchema = z.enum(['interactive-campus', 'media']);
+export const ProjectOpticalMoodSchema = z.enum(['mineral', 'campus', 'bonco', 'bodega', 'dusk']);
+export const ProjectVisualKindSchema = z.enum(['interactive-campus', 'interactive-bodega', 'media']);
+
+/** Imagen de vista previa que aparece en la lista de proyectos. */
+export const ProjectPreviewSchema = z
+  .object({
+    src: z.string().min(1),
+    mobileSrc: z.string().min(1).optional(),
+    alt: LocalizedTextSchema,
+    width: z.number().int().positive(),
+    height: z.number().int().positive(),
+  })
+  .strict();
 
 export const ProjectSchema = z
   .object({
@@ -66,6 +77,9 @@ export const ProjectSchema = z
     year: z.string().min(1).optional(),
     role: LocalizedTextSchema.optional(),
     category: LocalizedTextSchema,
+    status: LocalizedTextSchema.optional(),
+    line: LocalizedTextSchema,
+    preview: ProjectPreviewSchema.optional(),
     summary: LocalizedTextSchema,
     scope: LocalizedTextSchema.optional(),
     architecture: ProjectArchitectureSchema.optional(),
@@ -82,6 +96,7 @@ export type ProjectArchitecture = z.output<typeof ProjectArchitectureSchema>;
 export type ProjectEngineeringDecision = z.output<typeof ProjectEngineeringDecisionSchema>;
 export type ProjectGalleryItem = z.output<typeof ProjectGalleryItemSchema>;
 export type ProjectLinks = z.output<typeof ProjectLinksSchema>;
+export type ProjectPreview = z.output<typeof ProjectPreviewSchema>;
 export type ProjectRecord = z.output<typeof ProjectSchema>;
 
 export interface DossierRenderFlags {
