@@ -1,7 +1,7 @@
 import { useEffect, useRef } from 'react';
 import { AnimatePresence, motion } from 'motion/react';
 import { PROJECTS, getProjectBySlug } from '../../content/projects.ts';
-import { getDossierRenderFlags } from '../../content/projects.schema.ts';
+import { getDossierRenderFlags } from '../../content/projects.helpers.ts';
 import { useI18n } from '../../i18n/useI18n.ts';
 import { pauseScroll, resumeScroll } from '../../motion/scrollRuntime.ts';
 import { MagneticButton } from '../ui/MagneticButton.tsx';

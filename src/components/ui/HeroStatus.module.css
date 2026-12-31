@@ -8,16 +8,21 @@
   font-size: var(--text-mono, 0.75rem);
   letter-spacing: 0.02em;
   color: var(--ink-secondary);
-  opacity: 0;
-  transform: translate3d(0, 8px, 0);
-  transition:
-    opacity 700ms var(--ease-out) 120ms,
-    transform 800ms var(--ease-out) 120ms;
+  /* Entrada solo con CSS: visible aunque el JavaScript tarde en llegar. */
+  animation: hero-status-in 800ms var(--ease-out) 120ms both;
 }
 
-.status[data-ready='true'] {
-  opacity: 1;
-  transform: translate3d(0, 0, 0);
+@keyframes hero-status-in {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 8px, 0);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .status {
+    animation: none;
+  }
 }
 
 .availability {

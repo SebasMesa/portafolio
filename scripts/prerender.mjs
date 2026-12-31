@@ -12,7 +12,16 @@ const appHtml = render();
 if (!appHtml.includes('Sebastian') || appHtml.length < 5000) {
   throw new Error('Prerender produced suspiciously small HTML');
 }
-const html = template.replace('<div id="root"></div>', `<div id="root">${appHtml}</div>`);
+let html = template.replace('<div id="root"></div>', `<div id="root">${appHtml}</div>`);
+
+// La hoja de estilos principal pesa poco (~10 KB comprimida): se incrusta para ahorrar una ida y vuelta.
+const cssMatch = html.match(/<link rel="stylesheet" crossorigin href="([^"]+\.css)">/);
+if (cssMatch !== null) {
+  const base = process.env.VITE_BASE_PATH ?? '/';
+  const rel = cssMatch[1].startsWith(base) ? cssMatch[1].slice(base.length) : cssMatch[1].replace(/^\//, '');
+  const css = await readFile(resolve(dist, rel), 'utf8');
+  html = html.replace(cssMatch[0], `<style>${css}</style>`);
+}
 await writeFile(resolve(dist, 'index.html'), html);
 
 const notFound = template

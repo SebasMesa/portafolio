@@ -31,16 +31,14 @@
   align-items: flex-start;
   gap: clamp(1.45rem, 3vh, 2.1rem);
   max-width: min(100%, 40rem);
-  opacity: 0;
-  transform: translate3d(0, 14px, 0);
-  transition:
-    opacity 640ms var(--ease-out) 220ms,
-    transform 720ms var(--ease-out) 220ms;
+  /* Solo se desplaza, sin ocultarse: el texto cuenta como pintado desde el inicio. */
+  animation: hero-lift 760ms var(--ease-out) 220ms both;
 }
 
-.footerCluster[data-ready='true'] {
-  opacity: 1;
-  transform: translate3d(0, 0, 0);
+@keyframes hero-lift {
+  from {
+    transform: translate3d(0, 14px, 0);
+  }
 }
 
 .roleLead {
@@ -162,9 +160,7 @@
 
 @media (prefers-reduced-motion: reduce) {
   .footerCluster {
-    opacity: 1;
-    transform: none;
-    transition: none;
+    animation: none;
   }
 
   .exploreCta:hover .ctaArrow {

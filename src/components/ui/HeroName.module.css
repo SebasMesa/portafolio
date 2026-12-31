@@ -36,12 +36,20 @@
 
 .rise {
   display: inline-block;
-  transform: translate3d(0, 108%, 0);
-  transition: transform 1100ms cubic-bezier(0.16, 1, 0.3, 1) calc(var(--i, 0) * 32ms);
+  /* Entrada solo con CSS desde el primer pintado: no espera a React. */
+  animation: hero-rise 900ms cubic-bezier(0.16, 1, 0.3, 1) calc(40ms + var(--i, 0) * 24ms) both;
 }
 
-.stage[data-ready='true'] .rise {
-  transform: translate3d(0, 0, 0);
+@keyframes hero-rise {
+  from {
+    transform: translate3d(0, 108%, 0);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .rise {
+    animation: none;
+  }
 }
 
 .roll {

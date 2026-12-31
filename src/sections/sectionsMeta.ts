@@ -1,4 +1,4 @@
-import { parseSectionsMeta, type SectionMeta } from './registry.schema.ts';
+import type { SectionMeta } from './registry.schema.ts';
 
 const RAW_SECTIONS_META: readonly SectionMeta[] = [
   {
@@ -57,7 +57,7 @@ const RAW_SECTIONS_META: readonly SectionMeta[] = [
   },
 ];
 
-export const SECTIONS_META: readonly SectionMeta[] = parseSectionsMeta(RAW_SECTIONS_META);
+export const SECTIONS_META: readonly SectionMeta[] = RAW_SECTIONS_META;
 
 export function getEnabledSectionsMeta(): readonly SectionMeta[] {
   return SECTIONS_META.filter((section) => section.enabled);

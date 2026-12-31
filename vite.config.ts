@@ -88,7 +88,7 @@ export default defineConfig({
             },
             {
               name: 'vendor-scroll',
-              test: /[\\/]node_modules[\\/](?:gsap|@gsap|lenis)[\\/]/,
+              test: /[\\/]node_modules[\\/](?:gsap|@gsap)[\\/]/,
               priority: 20,
             },
           ],

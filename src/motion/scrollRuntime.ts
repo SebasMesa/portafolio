@@ -1,4 +1,4 @@
-import Lenis from 'lenis';
+import type Lenis from 'lenis';
 import { gsap } from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { FRAME_INPUT } from './atmosphereStore.ts';
@@ -90,22 +90,26 @@ export function startScrollRuntime(reducedMotion: boolean): () => void {
     return () => {};
   }
 
-  if (!reducedMotion && lenisInstance === null) {
-    const lenis = new Lenis({
-      autoRaf: false,
-      lerp: 0.095,
-      smoothWheel: true,
-      touchMultiplier: 1.35,
+  // Desplazamiento suave solo con rueda de mouse: en pantallas táctiles el nativo es mejor y más accesible.
+  let disposed = false;
+  const wantsSmooth =
+    !reducedMotion && window.matchMedia('(hover: hover) and (pointer: fine)').matches;
+  if (wantsSmooth && lenisInstance === null) {
+    void import('lenis').then(({ default: LenisCtor }) => {
+      if (disposed || lenisInstance !== null) return;
+      const lenis = new LenisCtor({
+        autoRaf: false,
+        lerp: 0.095,
+        smoothWheel: true,
+      });
+      lenis.on('scroll', (instance: Lenis) => {
+        FRAME_INPUT.scrollY = instance.scroll;
+        FRAME_INPUT.scrollProgress = instance.progress;
+        FRAME_INPUT.scrollVelocity = Math.min(Math.max(instance.velocity * 0.05, -2), 2);
+        ScrollTrigger.update();
+      });
+      lenisInstance = lenis;
     });
-
-    lenis.on('scroll', (instance: Lenis) => {
-      FRAME_INPUT.scrollY = instance.scroll;
-      FRAME_INPUT.scrollProgress = instance.progress;
-      FRAME_INPUT.scrollVelocity = Math.min(Math.max(instance.velocity * 0.05, -2), 2);
-      ScrollTrigger.update();
-    });
-
-    lenisInstance = lenis;
   }
 
   // Sincroniza también arrastre de scrollbar nativo o saltos por teclado/ancla
@@ -123,6 +127,7 @@ export function startScrollRuntime(reducedMotion: boolean): () => void {
   }
 
   return () => {
+    disposed = true;
     window.removeEventListener('pointermove', onPointerMove);
     document.removeEventListener('pointerleave', onPointerLeave);
     window.removeEventListener('scroll', onNativeScroll);

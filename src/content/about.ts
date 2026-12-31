@@ -1,25 +1,4 @@
-import { z } from 'zod';
-import { LocalizedTextSchema } from './projects.schema.ts';
-
-export const AboutFactSchema = z
-  .object({
-    key: z.string().min(1),
-    label: LocalizedTextSchema,
-    value: LocalizedTextSchema,
-  })
-  .strict();
-
-export const AboutBlockSchema = z
-  .object({
-    id: z.string().min(1),
-    kind: z.enum(['essay', 'principles', 'slot']),
-    heading: LocalizedTextSchema,
-    body: LocalizedTextSchema,
-  })
-  .strict();
-
-export type AboutFact = z.output<typeof AboutFactSchema>;
-export type AboutBlock = z.output<typeof AboutBlockSchema>;
+import type { AboutBlock, AboutFact } from './about.schema.ts';
 
 export const AUTHOR_PROFILE = {
   name: 'Sebastian Mesa',
@@ -82,10 +61,6 @@ const RAW_ABOUT_BLOCKS: readonly AboutBlock[] = [
   },
 ];
 
-export const ABOUT_FACTS: readonly AboutFact[] = RAW_ABOUT_FACTS.map((fact) =>
-  AboutFactSchema.parse(fact),
-);
+export const ABOUT_FACTS: readonly AboutFact[] = RAW_ABOUT_FACTS;
 
-export const ABOUT_BLOCKS: readonly AboutBlock[] = RAW_ABOUT_BLOCKS.map((block) =>
-  AboutBlockSchema.parse(block),
-);
+export const ABOUT_BLOCKS: readonly AboutBlock[] = RAW_ABOUT_BLOCKS;

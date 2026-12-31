@@ -1,10 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { PROJECTS, getProjectBySlug } from './projects.ts';
-import {
-  ProjectSchema,
-  getDossierRenderFlags,
-  parseProjectsCatalog,
-} from './projects.schema.ts';
+import { getDossierRenderFlags } from './projects.helpers.ts';
+import { ProjectSchema, parseProjectsCatalog } from './projects.schema.ts';
 
 describe('projects Zod schema & factual catalog curation', () => {
   it('orders the catalog with the try-it-yourself demo first', () => {

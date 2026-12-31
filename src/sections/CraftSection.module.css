@@ -57,7 +57,7 @@
 
 .manifesto {
   font-family: var(--font-display);
-  font-size: clamp(1.45rem, 2.8vw, 2.65rem);
+  font-size: clamp(1.5rem, 2.8vw, 2.65rem);
   font-weight: 500;
   line-height: 1.14;
   letter-spacing: -0.025em;

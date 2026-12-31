@@ -1,25 +1,4 @@
-import { z } from 'zod';
-import { LocalizedTextSchema } from './projects.schema.ts';
-
-export const CraftTechItemSchema = z.union([z.string().min(1), LocalizedTextSchema]);
-
-/**
- * Cada fila tiene dos registros:
- * - "Por fuera": título y explicación en palabras de cualquier dueño de negocio.
- * - "Por dentro": nombre técnico y tecnologías, en monoespaciada.
- */
-export const CraftBandSchema = z
-  .object({
-    id: z.string().min(1),
-    title: LocalizedTextSchema,
-    plain: LocalizedTextSchema,
-    technicalTitle: LocalizedTextSchema,
-    technical: LocalizedTextSchema,
-    technologies: z.array(CraftTechItemSchema).min(1),
-  })
-  .strict();
-
-export type CraftBand = z.output<typeof CraftBandSchema>;
+import type { CraftBand } from './craft.schema.ts';
 
 const RAW_CRAFT_BANDS: readonly CraftBand[] = [
   {
@@ -94,6 +73,4 @@ const RAW_CRAFT_BANDS: readonly CraftBand[] = [
   },
 ];
 
-export const CRAFT_BANDS: readonly CraftBand[] = RAW_CRAFT_BANDS.map((band) =>
-  CraftBandSchema.parse(band),
-);
+export const CRAFT_BANDS: readonly CraftBand[] = RAW_CRAFT_BANDS;

@@ -1,4 +1,4 @@
-import { parseProjectsCatalog, type ProjectRecord } from './projects.schema.ts';
+import type { ProjectRecord } from './projects.schema.ts';
 
 const RAW_PROJECTS: readonly ProjectRecord[] = [
   {
@@ -291,7 +291,7 @@ const RAW_PROJECTS: readonly ProjectRecord[] = [
   },
 ];
 
-export const PROJECTS: readonly ProjectRecord[] = parseProjectsCatalog(RAW_PROJECTS);
+export const PROJECTS: readonly ProjectRecord[] = [...RAW_PROJECTS].sort((a, b) => a.order - b.order);
 
 export function getProjectBySlug(slug: string): ProjectRecord | undefined {
   return PROJECTS.find((project) => project.slug === slug);

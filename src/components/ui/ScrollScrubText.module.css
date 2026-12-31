@@ -5,7 +5,6 @@
 .word {
   display: inline-block;
   margin-right: 0.27em;
-  opacity: 0.16;
   will-change: opacity;
 }
 

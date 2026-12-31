@@ -13,7 +13,8 @@ interface ScrollScrubTextProps {
 }
 
 /**
- * Texto cinético iluminado palabra por palabra al desplazarse (GSAP scrub).
+ * Texto que se ilumina palabra por palabra al desplazarse (GSAP scrub).
+ * Sin JavaScript se ve completo; el mínimo de opacidad (0.5) mantiene el contraste de texto grande.
  */
 export function ScrollScrubText({ text, reducedMotion, className }: ScrollScrubTextProps) {
   const containerRef = useRef<HTMLParagraphElement | null>(null);
@@ -29,7 +30,7 @@ export function ScrollScrubText({ text, reducedMotion, className }: ScrollScrubT
 
       gsap.fromTo(
         wordEls,
-        { opacity: 0.16 },
+        { opacity: 0.5 },
         {
           opacity: 1,
           stagger: 0.08,
@@ -49,7 +50,8 @@ export function ScrollScrubText({ text, reducedMotion, className }: ScrollScrubT
   const classes = [styles.scrubText, className].filter(Boolean).join(' ');
 
   return (
-    <p ref={containerRef} aria-label={text} className={classes}>
+    <p ref={containerRef} className={classes}>
+      <span className="sr-only">{text}</span>
       {words.map((word, index) => (
         <span
           key={`${String(index)}-${word}`}
