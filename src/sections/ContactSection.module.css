@@ -180,6 +180,9 @@
   transition:
     color var(--dur-ui) ease,
     transform var(--dur-press) var(--ease-out);
+  min-height: 44px;
+  display: inline-flex;
+  align-items: center;
 }
 
 .socialLink:active,

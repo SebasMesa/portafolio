@@ -1,28 +1,18 @@
-# Estándares de Calidad Técnica y Rendimiento — `portfolio-art` v4.0
+# Calidad técnica · Portafolio v3
 
-## 1. Presupuestos de rendimiento (60 FPS reales)
-- **Reloj único `rAF`:** Un único callback en `gsap.ticker` (`lagSmoothing(0)`) coordina **Lenis (`autoRaf: false`)**, `ScrollTrigger.update()` y el `<canvas>` único WebGL2 (`OpticalFieldEngine`). Prohibido montar múltiples bucles `requestAnimationFrame` competidores.
-- **Aislamiento GSAP vs. Motion:** GSAP (`@gsap/react` `useGSAP`) gobierna transiciones ligadas al scroll; Motion (`motion/react`) gobierna resortes interrumpibles, gestos y micro-interacciones magnéticas. Prohibido animar el mismo nodo DOM con ambos.
-- **LCP < 1.8 s / CLS < 0.02 / INP < 120 ms:** Fondo crítico en HTML/CSS antes de hidratar React/WebGL2; cero allocations en el render loop ni `setState` dentro de `rAF`, `scroll` o `pointermove`.
-- **Tiers adaptativos (`tier: 'high' | 'medium' | 'low'`):**
-  - Detección automática por hardware (`deviceMemory`, `hardwareConcurrency`, software renderer), `prefers-reduced-motion` y FPS reales, con override por query param (`?tier=low|medium|high` y `?debug=1`).
-  - DPR acotado a `1.25` en `high` y `1.0` en `medium`/`low` con *bounding-sphere early-exit* en el shader 3D SDF para mantener `>= 58–60 FPS`. Respaldo CSS puro OKLCH en `low`, `reduced-motion` o ausencia de WebGL2.
+## Rendimiento (medido el 30 dic 2026)
+- JavaScript inicial: ~148 KB gzip (React 68, app 35, GSAP 45). No agregar dependencias de ejecución sin permiso.
+- Motion solo dentro de la ficha de proyecto y los trucos ocultos (carga diferida). Zod nunca en el cliente.
+- Lenis solo con mouse; en pantallas táctiles, desplazamiento nativo.
+- `dist/index.html` se genera con React en el servidor (`scripts/prerender.mjs`) y trae todo el contenido en español; la hoja de estilos principal va incrustada.
+- El primer render debe coincidir con el del servidor: nada de leer `window`, `matchMedia` ni la hora durante el render. Usar efectos. Cero avisos de hidratación.
+- La portada se anima solo con CSS (no espera a React). Su texto nunca empieza con `opacity: 0`.
+- Lighthouse de referencia: escritorio 100/100/100/100; celular accesibilidad, buenas prácticas y SEO en 100.
 
-## 2. Tipografía, Motion y Sistema de Diseño
-- Fuentes autoalojadas en `public/fonts/` en formato WOFF2 con `font-display: swap` y ajuste métrico de respaldo:
-  - **Display & Firma:** *Syne Variable* (`400–800`, display artístico cinético Hero) + *Cabinet Grotesk Variable* (`100–900`, Fontshare ITF FFL).
-  - **Cuerpo:** *Satoshi Variable* (`300–900`, Fontshare ITF FFL).
-  - **Técnica/Mono:** *JetBrains Mono* (`font-variant-numeric: tabular-nums`).
-- Escala tipográfica fluida con `clamp()`, tracking óptico inverso al tamaño y `max-inline-size: 62ch` en lectura.
-- Disciplina de animación (Emil Kowalski + Apple Fluid Interfaces + Dennis Snellenberg):
-  - Solo propiedades de compositor (`transform`, `opacity`, `clip-path`, `filter: blur(<= 4px)`). Prohibido `transition: all`, `scale(0)` y `ease-in` en UI.
-  - Feedback inmediato al presionar (`:active { transform: scale(0.97) }`) y estados `:hover` protegidos con `@media (hover: hover) and (pointer: fine)`.
+## Animación
+- Un solo reloj (`gsap.ticker`). Solo `transform`, `opacity` y `clip-path`. Respetar `prefers-reduced-motion`.
+- En secciones de lectura la escultura se atenúa (`OpticalCanvas.module.css`) y se aleja (`theme.config.ts`): nunca debe tapar un párrafo.
 
-## 3. Accesibilidad y preferencias de usuario
-- Cumplimiento **WCAG 2.2 AA** en contraste texto/fondo en polaridades `obsidian` (`#07080A` / `#F4F4F0`) y `stone` (`#ECEAE4` / `#0A0B0E`), navegabilidad íntegra por teclado, foco visible y ARIA semántico.
-- Soporte estricto para `prefers-reduced-motion: reduce`, `prefers-reduced-transparency: reduce` y `prefers-contrast: more`.
-
-## 4. Higiene de código, Git y entregables
-- Estructura modular por dominio (`src/webgl/`, `src/motion/`, `src/sections/`, `src/config/`, `src/content/`, `src/i18n/`, `src/components/`, `src/styles/`).
-- Commits convencionales (`chore:`, `feat:`, `fix:`, `perf:`, `docs:`) sobre `feat/v3-redesign`.
-- Ningún script de auditoría o servidor temporal (`vite preview`, Chromium/Playwright, etc.) puede ejecutarse sin limpieza explícita y cierre limpio para evitar procesos huérfanos.
+## Accesibilidad
+- WCAG 2.2 AA en los tres fondos. Usar `var(--ink-primary)` y `var(--ink-secondary)`, no colores fijos, porque el fondo cambia al desplazarse.
+- Objetivos táctiles de 44 px. Menú con foco atrapado, Escape y `inert` en el contenido de fondo.
