@@ -212,7 +212,6 @@ export function CaseStudyPortal({
                           width={640}
                           height={1385}
                           className={styles.heroPhone}
-                          loading="lazy"
                           decoding="async"
                         />
                       ) : null}

@@ -24,6 +24,20 @@ export function WorksSection({ sectionId, reducedMotion, onOpenWork }: SectionCo
   const floatRef = useRef<HTMLDivElement | null>(null);
   const [headingVisible, setHeadingVisible] = useState<boolean>(reducedMotion);
   const [hoveredSlug, setHoveredSlug] = useState<string | null>(null);
+  // La columna de pantallas flotantes solo existe con mouse: en celular no se descargan esas imágenes.
+  const [canHover, setCanHover] = useState<boolean>(false);
+
+  useEffect(() => {
+    const mq = window.matchMedia('(hover: hover) and (pointer: fine) and (min-width: 961px)');
+    const sync = () => {
+      setCanHover(mq.matches);
+    };
+    sync();
+    mq.addEventListener('change', sync);
+    return () => {
+      mq.removeEventListener('change', sync);
+    };
+  }, []);
 
   useGSAP(
     () => {
@@ -45,7 +59,7 @@ export function WorksSection({ sectionId, reducedMotion, onOpenWork }: SectionCo
   useEffect(() => {
     const root = rootRef.current;
     const el = floatRef.current;
-    if (root === null || el === null || reducedMotion) return;
+    if (root === null || el === null || reducedMotion || !canHover) return;
     if (!window.matchMedia('(hover: hover) and (pointer: fine)').matches) return;
 
     let tx = 0;
@@ -67,7 +81,7 @@ export function WorksSection({ sectionId, reducedMotion, onOpenWork }: SectionCo
       root.removeEventListener('pointermove', onMove);
       gsap.ticker.remove(tick);
     };
-  }, [reducedMotion]);
+  }, [reducedMotion, canHover]);
 
   const hoverProject = (slug: string | null) => {
     setHoveredSlug(slug);
@@ -177,6 +191,7 @@ export function WorksSection({ sectionId, reducedMotion, onOpenWork }: SectionCo
                   tabIndex={-1}
                   aria-hidden="true"
                   className={styles.inlinePreview}
+                  data-tall={project.preview?.mobileSrc !== undefined ? 'true' : 'false'}
                   onClick={() => {
                     onOpenWork(project.slug);
                   }}
@@ -188,6 +203,7 @@ export function WorksSection({ sectionId, reducedMotion, onOpenWork }: SectionCo
           })}
         </ul>
 
+          {canHover ? (
           <div className={styles.stage} aria-hidden="true">
             <div ref={floatRef} className={styles.float}>
               {PROJECTS.map((project) => (
@@ -196,11 +212,12 @@ export function WorksSection({ sectionId, reducedMotion, onOpenWork }: SectionCo
                   className={styles.floatFrame}
                   data-active={hoveredSlug === project.slug ? 'true' : 'false'}
                 >
-                  <ProjectPreview project={project} locale={locale} variant="float" />
+                  <ProjectPreview project={project} locale={locale} variant="float" loading="eager" />
                 </div>
               ))}
             </div>
           </div>
+          ) : null}
         </div>
       </div>
     </section>

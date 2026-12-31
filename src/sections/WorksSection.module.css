@@ -329,7 +329,7 @@
 }
 
 @media (max-width: 600px) {
-  .inlinePreview :is(img, picture) {
+  .inlinePreview[data-tall='true'] :is(img, picture) {
     aspect-ratio: 4 / 5;
   }
 }

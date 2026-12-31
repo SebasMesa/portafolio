@@ -90,10 +90,10 @@ export function OpticalCursor({ disabled }: OpticalCursorProps) {
   useEffect(() => {
     if (typeof window === 'undefined' || typeof window.matchMedia !== 'function') return;
     const mq = window.matchMedia('(hover: hover) and (pointer: fine)');
-    setFinePointer(mq.matches);
-    const onChange = (event: MediaQueryListEvent) => {
+    const onChange = (event: { readonly matches: boolean }) => {
       setFinePointer(event.matches);
     };
+    onChange(mq);
     mq.addEventListener('change', onChange);
     return () => {
       mq.removeEventListener('change', onChange);

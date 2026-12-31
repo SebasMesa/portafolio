@@ -98,6 +98,7 @@ export function setActiveChapter(
   };
   if (typeof document !== 'undefined') {
     document.documentElement.setAttribute('data-polarity', polarity);
+    document.documentElement.setAttribute('data-section', sectionId);
   }
   emit();
 }

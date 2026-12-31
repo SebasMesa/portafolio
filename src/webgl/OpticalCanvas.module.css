@@ -6,6 +6,21 @@
   height: 100%;
   pointer-events: none;
   display: block;
+  transition: opacity 700ms var(--ease-in-out);
+}
+
+/* En las secciones de lectura la escultura se vuelve ambiente y deja el protagonismo al texto. */
+:global(html[data-section='craft']) .backdropCanvas,
+:global(html[data-section='about']) .backdropCanvas {
+  opacity: 0.38;
+}
+
+:global(html[data-section='education']) .backdropCanvas {
+  opacity: 0.5;
+}
+
+:global(html[data-section='contact']) .backdropCanvas {
+  opacity: 0.62;
 }
 
 .cssFallback {

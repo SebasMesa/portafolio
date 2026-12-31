@@ -26,10 +26,11 @@ export function HeroStatus({ availability, locationLabel, locale, revealReady }:
   const [time, setTime] = useState<string>('');
 
   useEffect(() => {
-    setTime(formatLocalTime(locale));
-    const id = window.setInterval(() => {
+    const update = () => {
       setTime(formatLocalTime(locale));
-    }, 20_000);
+    };
+    update();
+    const id = window.setInterval(update, 20_000);
     return () => {
       window.clearInterval(id);
     };
