@@ -81,10 +81,17 @@ export function SiteHeader({ sections, reducedMotion }: SiteHeaderProps) {
       }
     };
     window.addEventListener('keydown', onKey);
+    const menuButton = menuButtonRef.current;
+    const panel = panelRef.current;
     return () => {
       window.removeEventListener('keydown', onKey);
       main?.removeAttribute('inert');
       document.documentElement.style.overflow = prevOverflow;
+      // Al cerrar, el foco vuelve al botón del menú, salvo que un enlace lo haya movido a otra sección.
+      const active = document.activeElement;
+      if (active === null || active === document.body || panel?.contains(active) === true) {
+        menuButton?.focus();
+      }
     };
   }, [menuOpen]);
 
